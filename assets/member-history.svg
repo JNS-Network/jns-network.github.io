@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="520" height="326" viewBox="0 0 520 326" role="img" aria-labelledby="title desc">
 <title id="title">Discord参加者数の推移</title>
-<desc id="desc">2026年9月26日ごろ約20人から、2026年11月19日時点で約70人までの大まかな推移。Botを除く概数です。</desc>
+<desc id="desc">2026年9月26日ごろ約20人から、2026年11月29日時点で約80人までの大まかな推移。Botを除く概数です。</desc>
 <rect width="520" height="326" fill="#FFFFFF"/>
 <rect x="48" y="44" width="420" height="220" fill="#F5F1FB"/>
 <g fill="#3B3B4A" font-family="Arial, sans-serif" font-size="22">
@@ -10,9 +10,9 @@
 <path d="M48,99H468" stroke="#E4DDEF"/><text x="37" y="106" text-anchor="end">60</text>
 <path d="M48,44H468" stroke="#E4DDEF"/><text x="37" y="51" text-anchor="end">80</text>
 <text x="48.00" y="302" text-anchor="start">9/26</text>
-<text x="258.00" y="302" text-anchor="middle">10/23</text>
-<text x="468.00" y="302" text-anchor="end">11/19</text>
-<path d="M48.00,209.00C50.59,199.83 53.19,183.78 55.78,181.50C86.89,154.19 118.00,157.25 149.11,154.00C206.15,148.05 263.19,133.03 320.22,126.50C364.30,121.46 408.37,126.03 452.44,99.00C457.63,95.82 462.81,80.67 468.00,71.50" fill="none" stroke="#3B3B4A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-<text x="458.00" y="54.50" text-anchor="end" font-size="28" font-weight="700">約70人</text>
+<text x="258.00" y="302" text-anchor="middle">10/28</text>
+<text x="468.00" y="302" text-anchor="end">11/29</text>
+<path d="M48.00,209.00C50.19,199.83 52.38,183.78 54.56,181.50C80.81,154.19 107.06,157.25 133.31,154.00C181.44,148.05 229.56,129.99 277.69,126.50C314.88,123.80 352.06,126.37 389.25,99.00C391.44,97.39 393.63,73.97 395.81,71.50C419.88,44.37 443.94,48.52 468.00,44.00" fill="none" stroke="#3B3B4A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<text x="458.00" y="27.00" text-anchor="end" font-size="28" font-weight="700">約80人</text>
 </g>
 </svg>
