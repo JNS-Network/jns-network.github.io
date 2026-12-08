@@ -121,8 +121,20 @@ font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 800;
 font-size: clamp(22px, 4vw, 32px); margin: 0;
 }
 .overlay p { margin: 0; max-width: 32em; font-size: 14.5px; color: #c9d2e0;}
-.overlay .big-btn { margin-top: 4px;}
-.ov-share { color: #aee0f8; text-underline-offset: .25em; padding: 8px; }
+.ov-actions, .ov-links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%;
+}
+.ov-actions { margin-top: 4px; }
+.ov-links { max-width: 30em; }
+.ov-share[hidden], .ov-links[hidden] { display: none; }
+.ov-share, .ov-links a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
+  padding: 8px 12px; border: 1px solid #536278; border-radius: 9px;
+  color: #f2f5fa; text-decoration: none; font-size: 14px; font-weight: 700;
+}
+.ov-share { background: #05080e; }
+.ov-links a { background: #192638; }
+.ov-share:hover, .ov-links a:hover { filter: brightness(1.2); }
 .ov-score {
 font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 800;
 font-size: clamp(30px, 6vw, 44px); line-height: 1.15; color: #7fe3ae;
@@ -307,8 +319,15 @@ footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; text-align: c
 </div>
 <p class="ov-final" id="ovFinal"></p>
 </div>
-<button class="primary big-btn" id="ovButton" type="button">ゲームスタート</button>
-          <a class="ov-share" id="ovShare" target="_blank" rel="noopener noreferrer" hidden>X（Twitter）でスコアを共有</a>
+<div class="ov-actions">
+  <a class="ov-share" id="ovShare" target="_blank" rel="noopener noreferrer" hidden>Xで共有</a>
+  <button class="primary big-btn" id="ovButton" type="button">ゲームスタート</button>
+</div>
+<nav class="ov-links" id="ovLinks" aria-label="関連ページ" hidden>
+  <a href="../index.html" target="_top">遊び方と原子炉の解説</a>
+  <a href="../../../games.html" target="_top">ゲーム一覧</a>
+  <a href="../../../index.html" target="_top">原子力学生ネットワークメインページ</a>
+</nav>
 </div>
 <div class="hud" id="hud" hidden>
 <div class="hud-panel hud-tl">
@@ -1395,6 +1414,7 @@ var ovText = document.getElementById("ovText");
 var ovScore = document.getElementById("ovScore");
 var ovButton = document.getElementById("ovButton");
 var ovShare = document.getElementById("ovShare");
+var ovLinks = document.getElementById("ovLinks");
 var stageEl = document.getElementById("stage");
 
 function fmtClock(t) {
@@ -1474,10 +1494,17 @@ function finishGame(won, cause) {
   sfx.lose();
   ovButton.textContent = "もう一度挑戦";
   var shareUrl = new URL("https://twitter.com/intent/tweet");
-  shareUrl.searchParams.set("text", "中性子脱走ゲームで " + score.toLocaleString("ja-JP") + " 点！\n脱走 " + escapes.toLocaleString("ja-JP") + " 回");
+  shareUrl.searchParams.set("text", [
+    "『中性子脱走ゲーム』",
+    "スコア " + score.toLocaleString("ja-JP") + "点",
+    "脱走 " + escapes.toLocaleString("ja-JP") + "回 ／ " + p.gen.toLocaleString("ja-JP") +
+      "代目 ／ 総分裂 " + fissStats.total.toLocaleString("ja-JP") + "回",
+    "#中性子脱走ゲーム"
+  ].join("\n"));
   shareUrl.searchParams.set("url", "https://jns-network.github.io/games/neutron-escape/play.html");
   ovShare.href = shareUrl.href;
   ovShare.hidden = false;
+  ovLinks.hidden = false;
   overlay.hidden = false;
 }
 /* スタート操作のついでにブラウザの全画面化も試みる（失敗してもゲームはそのまま始まる） */
@@ -1498,6 +1525,7 @@ function startGame() {
   state = "playing";
   ovScore.hidden = true;
   ovShare.hidden = true;
+  ovLinks.hidden = true;
   document.getElementById("ovResult").hidden = true;
   overlay.hidden = true;
   canvas.focus();
