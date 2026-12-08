@@ -98,6 +98,11 @@ max-width: calc(100vw - 16px);
 .stage:fullscreen .hud-bl, .stage.pseudo-fs .hud-bl { bottom: 8px; }
 .stage:fullscreen .hud-warn2, .stage.pseudo-fs .hud-warn2 { bottom: 64px; }
 .canvas-wrap { position: relative; width: 100%; max-width: 760px; margin: 0 auto;}
+.game-playing, .game-playing body, canvas#game {
+-webkit-user-select: none;
+user-select: none;
+-webkit-touch-callout: none;
+}
 canvas#game {
 display: block; width: 100%; height: auto; aspect-ratio: 1 / 1;
 background: #10151d;
@@ -826,6 +831,14 @@ function canvasPos(ev) {
   var r = canvas.getBoundingClientRect();
   return { x: (ev.clientX - r.left) / r.width * CW, y: (ev.clientY - r.top) / r.height * CH };
 }
+/* 長押しの既定動作を止める。スティックは既存のPointer Eventsで操作する。 */
+function preventPlaySelection(e) {
+  if (state === "playing" && e.cancelable) e.preventDefault();
+}
+canvas.addEventListener("touchstart", preventPlaySelection, { passive: false });
+canvas.addEventListener("contextmenu", preventPlaySelection);
+document.addEventListener("selectstart", preventPlaySelection);
+
 canvas.addEventListener("pointerdown", function (e) {
   if (drag.active) return; /* 2本目の指ではスティックを取り直さない（押し始めの中心を保持する） */
   var p = canvasPos(e);
@@ -1446,6 +1459,7 @@ function doEscape() {
 }
 function finishGame(won, cause) {
   state = "lost";
+  document.documentElement.classList.remove("game-playing");
   var p = player;
   var dist = Math.round(travel / PX_PER_M);
   var causeText = "";
@@ -1523,6 +1537,7 @@ function startGame() {
   tryFullscreen();
   resetGame();
   state = "playing";
+  document.documentElement.classList.add("game-playing");
   ovScore.hidden = true;
   ovShare.hidden = true;
   ovLinks.hidden = true;
