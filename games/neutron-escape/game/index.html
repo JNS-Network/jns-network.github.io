@@ -122,6 +122,7 @@ font-size: clamp(22px, 4vw, 32px); margin: 0;
 }
 .overlay p { margin: 0; max-width: 32em; font-size: 14.5px; color: #c9d2e0;}
 .overlay .big-btn { margin-top: 4px;}
+.ov-share { color: #aee0f8; text-underline-offset: .25em; padding: 8px; }
 .ov-score {
 font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 800;
 font-size: clamp(30px, 6vw, 44px); line-height: 1.15; color: #7fe3ae;
@@ -307,6 +308,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; text-align: c
 <p class="ov-final" id="ovFinal"></p>
 </div>
 <button class="primary big-btn" id="ovButton" type="button">ゲームスタート</button>
+          <a class="ov-share" id="ovShare" target="_blank" rel="noopener noreferrer" hidden>X（Twitter）でスコアを共有</a>
 </div>
 <div class="hud" id="hud" hidden>
 <div class="hud-panel hud-tl">
@@ -1392,6 +1394,7 @@ var ovTitle = document.getElementById("ovTitle");
 var ovText = document.getElementById("ovText");
 var ovScore = document.getElementById("ovScore");
 var ovButton = document.getElementById("ovButton");
+var ovShare = document.getElementById("ovShare");
 var stageEl = document.getElementById("stage");
 
 function fmtClock(t) {
@@ -1470,6 +1473,11 @@ function finishGame(won, cause) {
   document.getElementById("ovResult").hidden = false;
   sfx.lose();
   ovButton.textContent = "もう一度挑戦";
+  var shareUrl = new URL("https://twitter.com/intent/tweet");
+  shareUrl.searchParams.set("text", "中性子脱走ゲームで " + score.toLocaleString("ja-JP") + " 点！\n脱走 " + escapes.toLocaleString("ja-JP") + " 回");
+  shareUrl.searchParams.set("url", "https://jns-network.github.io/games/neutron-escape/play.html");
+  ovShare.href = shareUrl.href;
+  ovShare.hidden = false;
   overlay.hidden = false;
 }
 /* スタート操作のついでにブラウザの全画面化も試みる（失敗してもゲームはそのまま始まる） */
@@ -1489,6 +1497,7 @@ function startGame() {
   resetGame();
   state = "playing";
   ovScore.hidden = true;
+  ovShare.hidden = true;
   document.getElementById("ovResult").hidden = true;
   overlay.hidden = true;
   canvas.focus();
