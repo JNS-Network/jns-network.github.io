@@ -1,99 +1,2229 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>中性子脱走ゲームの解説 | JNS-Net 原子力学生ネットワーク</title>
-  <meta name="description" content="あなたは原子炉の中の中性子。ホウ素や制御棒をかわし、反射材と圧力容器の壁を抜けて何回脱走できるかに挑みます。">
-  <meta property="og:title" content="中性子脱走ゲームの解説 | JNS-Net 原子力学生ネットワーク">
-  <meta property="og:description" content="あなたは原子炉の中の中性子。ホウ素や制御棒をかわし、反射材と圧力容器の壁を抜けて何回脱走できるかに挑みます。">
-  <meta property="og:image" content="https://jns-network.github.io/assets/JNS-Net_%E6%AD%A3%E5%BC%8F%E3%83%AD%E3%82%B4%E3%82%BB%E3%83%83%E3%83%88/02_%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3/JNS-Net_%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3_%E7%99%BD%E8%83%8C%E6%99%AF_256px.png">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://jns-network.github.io/games/neutron-escape/index.html">
-  <link rel="canonical" href="https://jns-network.github.io/games/neutron-escape/index.html">
-  <link rel="icon" type="image/svg+xml" href="../../assets/JNS-Net_正式ロゴセット/02_アイコン/JNS-Net_アイコン.svg">
-  <link rel="icon" type="image/png" sizes="256x256" href="../../assets/JNS-Net_正式ロゴセット/02_アイコン/JNS-Net_アイコン_白背景_256px.png">
-  <link rel="apple-touch-icon" href="../../assets/JNS-Net_正式ロゴセット/02_アイコン/JNS-Net_アイコン_白背景_256px.png">
-  <link rel="stylesheet" href="../../style.css">
-  <script src="../../script.js" defer></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>中性子脱走ゲーム｜炉心マップ版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem;}
+* { box-sizing: border-box;}
+:root {
+--bg: #f2f4f8;
+--panel: #ffffff;
+--panel-2: #eef1f6;
+--ink: #23232e;
+--muted: #596070;
+--line: #d9dfe9;
+--accent: #1668a0;
+--accent-ink: #0d4d78;
+--pink: #f3a7c3;
+--sky: #8fd3ec;
+--lav: #c8bce6;
+--char: #3b3b4a;
+--danger: #cf3f3f;
+--ok: #178a5f;
+--warn: #b97a12;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #13151c;
+--panel: #1d2029;
+--panel-2: #262a36;
+--ink: #eef0f5;
+--muted: #a3a9b8;
+--line: #313645;
+--accent: #8fd3ec;
+--accent-ink: #bfe7f7;
+--danger: #ff7a72;
+--ok: #4cc38a;
+--warn: #f0b95a;
+}
+}
+html, body { margin: 0; padding: 0;}
+body {
+background: var(--bg);
+color: var(--ink);
+font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
+line-height: 1.65;
+-webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px;}
+header.top { margin: 6px 0 18px;}
+header.top h1 {
+font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
+font-weight: 800;
+font-size: clamp(26px, 4.5vw, 38px);
+margin: 0 0 6px;
+letter-spacing:.02em;
+}
+header.top h1 .n-mark {
+display: inline-grid; place-items: center;
+width: 1.35em; height: 1.35em; border-radius: 50%;
+background: var(--char); color: #fff;
+font-size:.62em; vertical-align:.18em; margin-right:.18em;
+box-shadow: 0 0 0.09em var(--sky), 0 0 0.16em var(--panel);
+}
+header.top p { margin: 0; color: var(--muted); max-width: 46em; font-size: 15px;}
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start;}
+@media (max-width: 900px) {.layout { grid-template-columns: minmax(0, 1fr);}}
+
+.stage {
+background: var(--panel);
+border: 1px solid var(--line);
+border-radius: 14px;
+padding: 12px;
+}
+.stage:fullscreen {
+background: #0b0f16; border: none; border-radius: 0; padding: 8px;
+display: flex; flex-direction: column; justify-content: center; gap: 8px;
+overflow: auto;
+}
+.stage.pseudo-fs {
+position: fixed; inset: 0; z-index: 60; border: none; border-radius: 0;
+background: #0b0f16; padding: 8px; overflow: auto;
+display: flex; flex-direction: column; justify-content: center; gap: 8px;
+}
+.stage:fullscreen .canvas-wrap, .stage.pseudo-fs .canvas-wrap { width: fit-content; max-width: calc(100vw - 16px); margin: auto; }
+.stage:fullscreen canvas#game, .stage.pseudo-fs canvas#game {
+aspect-ratio: auto;
+width: auto;
+height: calc(100dvh - 24px);
+max-width: calc(100vw - 16px);
+}
+.stage:fullscreen .hud-bl, .stage.pseudo-fs .hud-bl { bottom: 8px; }
+.stage:fullscreen .hud-warn2, .stage.pseudo-fs .hud-warn2 { bottom: 64px; }
+.canvas-wrap { position: relative; width: 100%; max-width: 760px; margin: 0 auto;}
+canvas#game {
+display: block; width: 100%; height: auto; aspect-ratio: 1 / 1;
+background: #10151d;
+border-radius: 10px;
+touch-action: none;
+outline: none;
+}
+.overlay {
+position: absolute; inset: 0;
+display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+text-align: center; gap: 10px;
+background: rgba(10, 13, 20,.78);
+border-radius: 10px;
+padding: 20px;
+color: #f2f5fa;
+overflow-y: auto;
+}
+.overlay[hidden] { display: none;}
+.overlay h2 {
+font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 800;
+font-size: clamp(22px, 4vw, 32px); margin: 0;
+}
+.overlay p { margin: 0; max-width: 32em; font-size: 14.5px; color: #c9d2e0;}
+.overlay .big-btn { margin-top: 4px;}
+.ov-score {
+font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 800;
+font-size: clamp(30px, 6vw, 44px); line-height: 1.15; color: #7fe3ae;
+}
+.ov-score[hidden] { display: none;}
+/* ゲームオーバー結果：記録リスト＋スコア内訳表（左寄せで項目ごとに読めるように） */
+.ov-result { width: 100%; max-width: 30em; text-align: left; display: flex; flex-direction: column; gap: 12px; }
+.ov-result[hidden] { display: none; }
+.ov-sec-head {
+font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 700; font-size: 14px;
+color: #9fb2c8; letter-spacing: .08em; margin: 0 0 5px;
+}
+.ov-rec { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; color: #dbe4f0; }
+.ov-rec .row { display: flex; gap: 10px; align-items: baseline; }
+.ov-rec .k { flex: none; min-width: 6.2em; color: #8fa3bd; font-size: 12.5px; font-weight: 700; }
+.ov-rec .v { font-variant-numeric: tabular-nums; }
+.ov-score-table { width: 100%; border-collapse: collapse; font-size: 14.5px; color: #dbe4f0; font-variant-numeric: tabular-nums; }
+.ov-score-table td { padding: 3px 0; }
+.ov-score-table td.calc { color: #8fa3bd; font-size: 13px; }
+.ov-score-table td.n { text-align: right; font-weight: 700; white-space: nowrap; }
+.ov-score-table tr.total td { border-top: 1px solid rgba(255,255,255,.35); padding-top: 6px; font-weight: 700; color: #f2f5fa; }
+.ov-score-table tr.total td.n { color: #7fe3ae; }
+.ov-final { margin: 0; text-align: center; font-size: 14px; color: #c9d2e0; }
+button {
+font-family: inherit; font-size: 14.5px; font-weight: 700;
+border-radius: 9px; border: 1px solid var(--line);
+background: var(--panel-2); color: var(--ink);
+padding: 8px 16px; cursor: pointer; min-height: 40px;
+}
+button:hover { filter: brightness(1.05);}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff;}
+@media (prefers-color-scheme: dark) { button.primary { color: #0d1520;}}
+button:disabled { opacity:.45; cursor: default;}
+
+aside { display: flex; flex-direction: column; gap: 14px;}
+.card {
+background: var(--panel);
+border: 1px solid var(--line);
+border-radius: 14px;
+padding: 14px 16px;
+}
+.card h2 {
+font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 700;
+font-size: 16px; margin: 0 0 10px;
+display: flex; align-items: center; gap: 8px;
+}
+.card h2::before {
+content: ""; width: 9px; height: 9px; border-radius: 50%;
+background: var(--sky); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 30%, transparent);
+flex: none;
+}
+.energy-big {
+font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 800;
+font-size: 34px; line-height: 1.1; margin: 2px 0 0;
+font-variant-numeric: tabular-nums;
+}
+.energy-big small { font-size: 17px; font-weight: 700; color: var(--muted); margin-left: 2px;}
+.energy-class { font-weight: 700; font-size: 15px; margin-top: 2px;}
+.ebar {
+position: relative; height: 12px; border-radius: 6px; margin: 12px 0 4px;
+background: linear-gradient(90deg, #57b7e8 0%, #8fd3ec 30%, #f0b95a 62%, #ef7d54 82%, #e2483d 100%);
+}
+.ebar .needle {
+position: absolute; top: -4px; width: 4px; height: 20px; border-radius: 2px;
+background: var(--ink); transform: translateX(-2px);
+transition: left .12s linear;
+}
+.ebar-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);}
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px;}
+.stat { background: var(--panel-2); border-radius: 9px; padding: 7px 10px;}
+.stat .k { font-size: 11.5px; color: var(--muted); display: block;}
+.stat .v { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums;}
+.warn {
+margin-top: 10px; border-radius: 9px; padding: 8px 11px;
+font-size: 13.5px; font-weight: 700; display: none;
+}
+.warn.show { display: block;}
+.warn.danger { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger);}
+.warn.caution { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn);}
+@keyframes warnblink { 0%, 100% { opacity: 1;} 50% { opacity: .45;}}
+.warn.blink { animation: warnblink .8s steps(2, start) infinite;}
+.sigma { font-variant-numeric: tabular-nums; font-size: 14px;}
+.sigma table { width: 100%; border-collapse: collapse;}
+.sigma td { padding: 4px 0; border-bottom: 1px dashed var(--line);}
+.sigma tr:last-child td { border-bottom: none;}
+.sigma td:last-child { text-align: right; font-weight: 700;}
+.legend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 14px;}
+.legend-list .chip {
+display: inline-block; width: 16px; height: 16px; border-radius: 4px;
+vertical-align: -3px; margin-right: 8px; border: 1px solid rgba(0,0,0,.18);
+}
+.legend-list .chip.round { border-radius: 50%;}
+.howto p, .physics p { margin: 0 0 8px; font-size: 14px;}
+.howto p:last-child, .physics p:last-child { margin-bottom: 0;}
+kbd {
+font-family: inherit; font-size: 12.5px; font-weight: 700;
+background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 2px;
+border-radius: 5px; padding: 1px 6px;
+}
+/* ---------- ゲーム画面上のHUD（重ならないよう四隅＋下部1行バーに整理） ---------- */
+.hud { position: absolute; inset: 0; pointer-events: none; font-size: 12.5px; }
+.hud[hidden] { display: none; }
+.hud-panel {
+position: absolute; background: rgba(10, 14, 22,.84); color: #eef3fa;
+border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 7px 10px;
+}
+/* 左上：エネルギーだけ（断面積の詳細はサイドパネル側に一本化） */
+.hud-tl { top: 8px; left: 8px; width: 236px; max-width: 52%; }
+.hud-tr { top: 8px; right: 8px; padding: 5px; text-align: center; }
+.hud-tr canvas { width: 108px; height: 108px; display: block; }
+/* 下部：1行ステータスバー（全幅・折り返しなし） */
+.hud-bl {
+bottom: 8px; left: 8px; right: 8px;
+display: flex; gap: 6px 14px; flex-wrap: wrap; white-space: normal;
+align-items: center; line-height: 1.5;
+}
+.hud-bl b, .hud-tl b { font-variant-numeric: tabular-nums; }
+.hud-bl .sep { color: #5f7189; }
+.hud-row { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.hud-label { color: #9fb2c8; font-size: 11px; }
+.hud-val { font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+.hud-class { color: #ffd166; font-weight: 700; font-size: 11.5px; }
+.hud-gauge { position: relative; height: 8px; border-radius: 5px; margin-top: 5px;
+background: linear-gradient(90deg, #57b7e8 0%, #8fd3ec 30%, #f0b95a 62%, #ef7d54 82%, #e2483d 100%); }
+.hud-gauge-needle { position: absolute; top: -3px; width: 3px; height: 14px; border-radius: 2px; background: #fff; transform: translateX(-1px); }
+.sigma td.hot { color: var(--danger); }
+.hud-mm-label { font-size: 9.5px; color: #9fb2c8; margin-top: 2px; white-space: nowrap; }
+/* 警告は画面中央下寄りに分離して出す（下部バーとは重ならない） */
+.hud-warn2 {
+position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
+background: rgba(120, 18, 12,.92); color: #ffe9e6; font-weight: 700; font-size: 12.5px;
+border-radius: 9px; padding: 6px 12px; max-width: 88%; text-align: center;
+}
+.hud-warn2[hidden] { display: none; }
+@media (max-width: 560px) {
+.wrap { padding: 10px 6px 28px; }
+header.top { margin: 2px 4px 10px; }
+header.top p { font-size: 13.5px; }
+.stage { padding: 6px; border-radius: 10px; }
+.hud { font-size: 11px; }
+.hud-tl { width: auto; max-width: 47%; padding: 5px 8px; }
+.hud-val { font-size: 14.5px; }
+.hud-class { font-size: 10px; }
+.hud-gauge { height: 6px; margin-top: 4px; }
+.hud-tr { padding: 4px; }
+.hud-tr canvas { width: 74px; height: 74px; }
+.hud-mm-label { display: none; }
+.hud-bl { gap: 4px 9px; padding: 5px 8px; font-size: 10.5px; bottom: 6px; left: 6px; right: 6px; }
+.hud-bl .hud-xe-item { display: none; }
+.hud-warn2 { bottom: 60px; font-size: 11.5px; max-width: 92%; }
+}
+footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; text-align: center;}
+@media (prefers-reduced-motion: reduce) {
+.ebar .needle { transition: none;}
+.warn.blink { animation: none;}
+}
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main">本文へ</a>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="logo-link" href="../../index.html" aria-label="JNS-Net トップページ">
-        <img src="../../assets/JNS-Net_正式ロゴセット/01_推奨ロゴ/JNS-Net_基本ロゴ.svg" alt="" width="36" height="43">
-        <span class="logo-text">JNS-Net</span>
-      </a>
-      <button class="nav-toggle" id="navToggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="siteNav">メニュー</button>
-      <nav class="site-nav" id="siteNav" aria-label="主要ナビゲーション">
-        <a href="../../index.html#about">JNS-Netとは</a>
-        <a href="../../philosophy.html">目的・理念・方針</a>
-        <a href="../../activities.html">活動紹介</a>
-        <a href="../../discord.html">Discord紹介</a>
-        <a href="../../games.html">ゲーム</a>
-        <a href="../../index.html#join">参加案内</a>
-        <a href="../../index.html#contact">お問い合わせ</a>
-      </nav>
-    </div>
-  </header>
-  <main id="main">
-    <header class="page-heading container document">
-      <p class="breadcrumb"><a href="../../index.html">ホーム</a> / <a href="../../games.html">ゲーム</a> / 解説</p>
-      <h1>中性子脱走ゲーム</h1>
-      <p class="page-lead">あなたは原子炉の中の中性子。ホウ素や制御棒をかわし、反射材と圧力容器の壁を抜けて何回脱走できるかに挑みます。</p>
-      <div class="actions">
-        <a class="button button-primary" href="play.html">ゲームをプレイ</a>
-      </div>
-    </header>
-    <div class="container document page-body">
-      <section class="section" aria-labelledby="how-to-play">
-        <h2 id="how-to-play">遊び方</h2>
-        <p>スマホでは画面を押し、その位置から指をずらした方向へ進みます。PCではキーボードでも操作できます。</p>
-        <p>ホウ素や制御棒などに吸収される前に、反射材と圧力容器の壁を抜けましょう。脱走するたびに炉心の中央から再スタートします。脱走回数に加えて、分裂の回数や発生した中性子の数などもスコアに反映されます。</p>
-      </section>
-      <section class="section" aria-labelledby="background">
-        <h2 id="background">ゲームに出てくる原子炉のしくみ</h2>
-        <h3>核分裂すると世代交代</h3>
-        <p>ウラン235の原子核が中性子を吸収すると、核分裂が起こることがあります。核分裂ではエネルギーが放出され、通常は新たな中性子が2〜3個生まれます。ゲームでは、生まれた中性子のうち1個に操作が移り、世代が進みます。</p>
-        <h3>水で中性子が減速する</h3>
-        <p>核分裂で生まれた中性子は、水に含まれる水素の原子核などと衝突を繰り返してエネルギーを失います。十分に減速した熱中性子は、高速中性子よりもウラン235の核分裂を起こしやすくなります。衝突で失うエネルギーは毎回変わり、ゲームでは約半分になるようにしています。</p>
-        <h3>吸収体が中性子の数を調整する</h3>
-        <p>制御棒は中性子を吸収する材料を含み、核分裂の連鎖反応を調整します。ホウ素10や、一部の燃料に混ぜるガドリニウムも中性子を吸収します。燃料中のウラン238は、特定のエネルギーの中性子を吸収しやすくなります。これを共鳴捕獲といいます。</p>
-        <p>キセノン135も中性子をよく吸収します。多くは核分裂で生じたヨウ素135が時間をかけて崩壊することで生まれます。ゲームではすぐに現れる雲として描いています。</p>
-      </section>
-      <section class="section" aria-labelledby="model">
-        <h2 id="model">実際の原子炉との違い</h2>
-        <p>反射材は、炉心から出る中性子の一部を散乱させて炉心に戻します。圧力容器は炉心を収める厚い壁の容器で、ノズルは配管との接続部です。反射材や容器壁の通過確率、ノズルの抜けやすさ、ホウ素の突進はゲームのルールです。画面に表示される距離や断面積などの数値は、ゲーム用に単純化しています。</p>
-        <p>スコアに使う累計エネルギーは、核分裂で生じるエネルギーの換算値です。実際の発電では、核分裂で生じる熱の一部を電気に変換します。</p>
-      </section>
-      <section class="section" aria-labelledby="references">
-        <h2 id="references">参考資料</h2>
-        <ul>
-          <li><a href="https://atomica.jaea.go.jp/data/detail/dat_detail_03-06-04-01.html">日本原子力研究開発機構「原子炉の構造と核分裂連鎖反応」</a></li>
-          <li><a href="https://atomica.jaea.go.jp/dic/detail/dic_detail_1204.html">日本原子力研究開発機構「ポイズン」</a></li>
-          <li><a href="https://www.energy.gov/documents/doe-hdbk-1019-93vol2#page=60">米国エネルギー省『Nuclear Physics and Reactor Theory』第2巻</a></li>
-          <li><a href="https://www.nrc.gov/reading-rm/basic-ref/glossary/nozzle">米国原子力規制委員会「Nozzle」</a></li>
-        </ul>
-      </section>
-    </div>
-  </main>
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p class="footer-name">JNS-Net 原子力学生ネットワーク</p>
-      <nav class="footer-links" aria-label="フッターナビゲーション">
-        <a href="../../index.html#about">JNS-Netとは</a>
-        <a href="../../philosophy.html" aria-current="page">目的・理念・方針</a>
-        <a href="../../activities.html">活動紹介</a>
-        <a href="../../discord.html">Discord紹介</a>
-        <a href="../../games.html">ゲーム</a>
-        <a href="../../index.html#join">参加案内</a>
-        <a href="../../index.html#contact">お問い合わせ</a>
-        <a href="../../index.html#information">入力情報の取り扱い</a>
-      </nav>
-      <p class="footer-social"><a class="social-link" href="https://x.com/JNS_Network" target="_blank" rel="noopener noreferrer" aria-label="X @JNS_Network（別タブで開く）"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span>@JNS_Network</span></a></p>
-      <p class="copyright">© 2026 JNS-Net</p>
-    </div>
-  </footer>
+<div class="wrap">
+<header class="top">
+<h1><span class="n-mark">n</span>中性子脱走ゲーム</h1>
+<p>君は炉心で生まれた中性子。水分子にぶつかると減速し、U-235 に当たると分裂して次の世代に操作が移ります。ホウ素・制御棒・Xe-135・Gd に吸収されると終わり。反射材と圧力容器の壁を抜けて外へ出れば脱走成功で、中心から次の周回が始まります。</p>
+</header>
+
+<div class="layout">
+<section class="stage" id="stage" aria-label="ゲーム画面">
+<div class="canvas-wrap">
+<canvas id="game" width="920" height="920" tabindex="0" aria-label="炉心断面マップ。画面を押すとその場所にスティックの円が出て、押し始めの位置からずらした方向へ中性子が進みます"></canvas>
+<div class="overlay" id="overlay">
+<h2 id="ovTitle">炉心から脱走せよ</h2>
+<div class="ov-score" id="ovScore" hidden>脱走 0 回</div>
+<p id="ovText">反射材と容器壁を抜けて外に出れば脱走成功。中心にリスポーンして周回が続き、脱走するたびにホウ素が増えます。ホウ素は感知すると直線で突進してくるので横にかわして。スコアは脱走回数＋分裂の実績です。</p>
+<div class="ov-result" id="ovResult" hidden>
+<div>
+<p class="ov-sec-head">記録</p>
+<div class="ov-rec" id="ovRec"></div>
+</div>
+<div>
+<p class="ov-sec-head">スコア内訳</p>
+<table class="ov-score-table" id="ovBreakdown"></table>
+</div>
+<p class="ov-final" id="ovFinal"></p>
+</div>
+<button class="primary big-btn" id="ovButton" type="button">ゲームスタート</button>
+</div>
+<div class="hud" id="hud" hidden>
+<div class="hud-panel hud-tl">
+<div class="hud-row"><span class="hud-label">エネルギー</span><span class="hud-val" id="hudE2">2.00 MeV</span><span class="hud-class" id="hudClass2">高速中性子</span></div>
+<div class="hud-gauge"><div class="hud-gauge-needle" id="hudGaugeNeedle" style="left:100%"></div></div>
+</div>
+<div class="hud-panel hud-tr"><canvas id="minimap" width="148" height="148" aria-hidden="true"></canvas><div class="hud-mm-label">炉心マップ（白＝あなた／緑＝出口ノズル）</div></div>
+<div class="hud-panel hud-bl">
+<span style="color:#7fe3ae;">脱走 <b id="hudEsc2" style="font-size:1.25em;">0 回</b></span><span class="sep">|</span>
+<span>スコア <b id="hudScore2">0</b></span><span class="sep">|</span>
+<span>分裂倍率 <b id="hudMult2">×1</b></span><span class="sep">|</span>
+<span>世代 <b id="hudGen2">1 代目</b></span><span class="sep">|</span>
+<span>経過 <b id="hudTime2">0.0秒</b></span><span class="sep">|</span>
+<span>容器壁まで <b id="hudWall2">―</b></span><span class="sep">|</span>
+<span>ホウ素 <b id="hudBoron2">0 体</b></span><span class="sep hud-xe-item">|</span>
+<span class="hud-xe-item">Xe雲 <b id="hudXe2">0</b></span>
+</div>
+<div class="hud-warn2" id="hudWarn2" hidden></div>
+</div>
+</div>
+</section>
+
+<aside>
+<section class="card" aria-label="中性子の状態">
+<h2>記録と状態</h2>
+<p style="font-size:12.5px;color:var(--muted);margin:0 0 4px;">エネルギーはゲーム画面左上に表示しています。</p>
+<div class="stat-grid">
+<div class="stat"><span class="k">脱走回数（スコア）</span><span class="v" id="hudEscapes">0 回</span></div>
+<div class="stat"><span class="k">分裂カウント倍率</span><span class="v" id="hudMult">×1</span></div>
+<div class="stat"><span class="k">世代</span><span class="v" id="hudGen">1 代目</span></div>
+<div class="stat"><span class="k">経過時間</span><span class="v" id="hudTime">0.0 秒</span></div>
+<div class="stat"><span class="k">出口まであと</span><span class="v" id="hudExit">―</span></div>
+<div class="stat"><span class="k">移動距離</span><span class="v" id="hudTravel">0 m</span></div>
+<div class="stat"><span class="k">物理速度（実スケール）</span><span class="v" id="hudSpeed">19,600,000 m/s</span></div>
+<div class="stat"><span class="k">起こした分裂（自分）</span><span class="v" id="hudFission">0 回</span></div>
+<div class="stat"><span class="k">総分裂数（子孫含む）</span><span class="v" id="hudFissAll">0 回</span></div>
+<div class="stat"><span class="k">発生させた中性子（総数）</span><span class="v" id="hudNeutrons">0 個</span></div>
+<div class="stat"><span class="k">累計発生エネルギー</span><span class="v" id="hudEnergy">0 MeV</span></div>
+<div class="stat"><span class="k">スコア</span><span class="v" id="hudScore">0 点</span></div>
+</div>
+<p style="font-size:12.5px;color:var(--muted);margin:10px 0 0;" id="hudNuBreak">分裂1回で出た中性子の数の内訳： 2個 ×0 ／ 3個 ×0 ／ 4個 ×0 ／ 1個 ×0 ／ 5個 ×0</p>
+<p style="font-size:12.5px;color:var(--muted);margin:4px 0 0;">スコア ＝ 脱走ボーナス（1回目 10,000点、以降は倍々で増える）＋ 総分裂 ×10 ＋ 発生中性子 ×5 ＋ 累計エネルギー（100 MeVごとに +2）。分裂の集計には子孫の分裂も含み、脱走するたびに1回の分裂のカウント倍率が2倍になります。</p>
+<div class="warn" id="hudWarn" role="status"></div>
+</section>
+
+<section class="card sigma" aria-label="反応断面積">
+<h2>反応断面積（内部計算中）</h2>
+<table>
+<tr><td>U-235 核分裂 σ<sub>f</sub></td><td id="sigF">1.2 barn</td></tr>
+<tr><td>U-238 共鳴捕獲 σ<sub>res</sub></td><td id="sigRes">0 barn</td></tr>
+<tr><td>B-10 吸収 σ<sub>a</sub>（制御棒）</td><td id="sigA">0.9 barn</td></tr>
+<tr><td>Xe-135 吸収 σ<sub>a</sub>（毒物）</td><td id="sigXe">―</td></tr>
+</table>
+<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0;">断面積はエネルギーで毎フレーム計算し、確率判定に使っています。遅い中性子ほど分裂・吸収されやすくなります。</p>
+</section>
+
+<section class="card" aria-label="マップの見方">
+<h2>炉心マップの見方</h2>
+<ul class="legend-list">
+<li><span class="chip" style="background:#f5a83d"></span>燃料集合体（Uペレット入り）</li>
+<li><span class="chip" style="background:#eec27f"></span>外周の燃料集合体（低濃縮度・まばら）</li>
+<li><span class="chip" style="background:#23262e"></span>制御棒クラスタ（B-10入り）</li>
+<li><span class="chip round" style="background:#5b4a68"></span>ホウ素 B（感知すると身構えて直線突進。接触で即吸収。反射材ゾーンには入らない）</li>
+<li><span class="chip round" style="background:#5fc46a"></span>Xe-135 の雲（分裂跡に残る毒物。熱くなくても吸収されやすい）</li>
+<li><span class="chip round" style="background:#b45fd0"></span>Gd（燃料集合体内の紫スポットの中だけ吸収判定。熱くなくても危ない）</li>
+<li><span class="chip round" style="background:#d95f4b"></span>水分子 H<sub>2</sub>O（当たるとエネルギー約半分）</li>
+<li><span class="chip" style="background:#4a5563"></span>バッフル板（反射材ゾーンの障害物）</li>
+<li><span class="chip" style="background:#a79bdb"></span>反射材リング</li>
+<li><span class="chip" style="background:#dfeef5"></span>ボイド（蒸気泡。中では減速しない）</li>
+<li><span class="chip" style="background:#7ec3e8"></span>減速材・冷却材（水）の領域</li>
+<li><span class="chip" style="background:#9aa3ad"></span>原子炉圧力容器（どこからでもほぼ通り抜け可能。抜ければすぐ脱走成立）</li>
+<li><span class="chip" style="background:#4cc38a"></span>ノズル（特に抜けやすいスポット）</li>
+<li><span class="chip round" style="background:#ffffff"></span>あなた（白く光る輪の中性子）</li>
+</ul>
+</section>
+
+<section class="card howto" aria-label="遊び方">
+<h2>遊び方のコツ</h2>
+<p>生まれた直後は 2 MeV の高速中性子。水分子にぶつかるたびエネルギーは約半分に。遅くなるほど分裂・吸収されやすくなります。</p>
+<p>操作はフローティング・スティック／キー。押した場所に出る円がスティックの中心で、そこからずらした方向へ進みます。指の下にキャラがワープすることはありません。操舵はキビキビ効きます。熱中性子になると進路がふらつきます。</p>
+<p>ホウ素は感知すると「！」で身構えてから直線突進。突進中は曲がらないので横にかわす。接触で即吸収。</p>
+<p>反射材を抜けたら、ダウンカマーはすぐ容器壁。壁を抜ければ即・脱走成功で中心にリスポーン。Xe の雲と Gd スポットは、熱中性子でなくても少し通るだけで吸収されることがあります。</p>
+</section>
+
+<section class="card physics" aria-label="物理メモ">
+<h2>物理メモ</h2>
+<p>減速は水素との弾性散乱が主役。このゲームでは水分子1回でエネルギー約半分に模式化しています。</p>
+<p>反射材は漏れ出る中性子を跳ね返す部材。通過を確率で決めるのは模式化です。</p>
+<p>Xe-135 は熱中性子への吸収断面積が約265万 barn の毒物。世代交代は本物どおり、分裂した中性子は消えて娘中性子の1個に操作が移ります。1回の分裂で出る中性子数 ν は平均約2.4個の分布です。</p>
+</section>
+</aside>
+</div>
+
+<footer>原子力学生ネットワーク JNS-Net の遊び企画 ／ 断面積・エネルギーの数値は模式化した概算です</footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+中性子脱走ゲーム（炉心マップ版）
+- 大きな炉心断面マップ＋追従カメラ
+- 操作: フローティング・スティック（押した場所に土台円が出て、押し始め位置からの相対ベクトルだけで操舵。指の絶対位置へはワープしない。同操作のゲーム共通方式）／ 鋭い操舵＋小さな慣性（キャラコン仕様）
+- 減速: 水分子 H2O に衝突するたびエネルギーが約半減
+- 反射材リング: 外縁で反射／通り抜けを確率判定
+- 反応: 断面積(1/v則・共鳴)を内部計算して確率判定
+============================================================ */
+var canvas = document.getElementById("game");
+var ctx = canvas.getContext("2d");
+var CW = 920, CH = 920; // キャンバスの内部解像度（全画面時は画面比に合わせた縦長に切り替える）
+function setCanvasSize(w, h) {
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  CW = w; CH = h;
+}
+function viewH() { return viewCur * CH / CW; } // 縦長画面では視野の高さが幅より大きくなる
+var REDUCED = false;
+if (window.matchMedia) { try { REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {} }
+
+/* ---------- ワールド定数 ---------- */
+var VIEW = 1200;             // カメラが映す幅 [world単位]（マップ拡大後も据え置き＝画面の流れが速く感じられる）
+var WORLD = 130000, C = 65000; // ワールドは 130000x130000、中心 (65000,65000)（マップ拡大で従来版から4倍）
+var R_CORE = 30333;          // 炉心半径（従来比2/3。位置・間隔だけを同率で詰め、要素のサイズは従来どおり）
+var R_REFL_OUT = 32933;      // 反射材リング外縁
+var R_VESSEL_IN = 33433;     // 圧力容器 内半径（反射材外縁からのダウンカマー帯は幅500に縮小：反射材を抜けたら短い移動ですぐ容器壁に届く）
+var R_VESSEL_OUT = 34647;    // 圧力容器 外半径（壁の厚みは従来どおり1214）
+var ESCAPE_R = 34950;        // ここを越えたら脱走成功（容器外縁の約300先：壁を抜けたらほぼ即・脱走成立。円周のどこからでも可）
+var PIPE_END = 41947;        // ノズル配管の描画端
+var FLOW_IN = 200;           // 反射材ゾーンの冷却材流れ（内向き）[world単位/s]。熱中性子の最低速度（約336）より小さくし、端の反射材ゾーンで流れに押し戻され続けて身動きが取れなくなる（はまる）ことがないようにする
+var SPEED_MULT = 10;         // 全体の速度倍率（初代基準で10倍＝現行の公開版の速度を維持）
+var NOZZLE_HALF = 0.16;      // ノズルの半開き角 [rad]
+var E_THERMAL = 0.025, E_BORN = 2.0e6;
+var E_MIN = E_THERMAL, E_MAX = E_BORN;
+var PX_PER_M = 10;           // HUD距離表示用: 10 world単位 = 1 m
+/* 難易度チューニング（成功まで概ね1〜2分を狙う） */
+var TUNE = { fiss: 2.0, abs: 1, cap: 1, pass: 0.50, speed: 0.58 }; // fiss=2.0：分裂率 rateFission を従来の2倍に引き上げ（熱 5.05→10.1/s、2MeV 1.04→2.08/s）。反射材は当たるたび約50%で通り抜け／50%で反射
+var TURN_RATE = 3.4;         // 最大旋回速度 [rad/s]（キャラコン仕様：入力に鋭く追従する強めの操舵）
+var VEL_TAU = 0.32;          // 速度の慣性時定数 [s]（小さめ＝加速・減速・切替がキビキビ効く）
+
+/* ---------- 炉心マップ生成 ---------- */
+var PITCH = 500, ASM_SIZE = 420; // 間隔（PITCH）は2/3に詰め、集合体ブロックはピッチ内に収まる大きさ（旧 750:630 と同じ比率）にして重ならないようにする
+var assemblies = [];
+var asmGrid = {};
+(function buildCore() {
+  for (var i = -60; i <= 60; i++) {
+    for (var j = -60; j <= 60; j++) {
+      var x = C + i * PITCH + (Math.abs(j) % 2 === 1 ? PITCH / 2 : 0), y = C + j * PITCH;
+      var d = Math.hypot(x - C, y - C);
+      if (d > 28400) continue;
+      var a = Math.abs(i), b = Math.abs(j);
+      var isControl = false;
+      if (!(i === 0 && j === 0)) {
+        var m = (a * 7 + b * 11) % 6;
+        isControl = (m === 3);
+      }
+      var isGd = !isControl && ((a * 13 + b * 5) % 17 === 4); // 一部の燃料集合体に Gd（可燃性毒物）を埋め込む
+      var asm = { x: x, y: y, size: ASM_SIZE, type: isControl ? "control" : "fuel", seed: ((i * 31 + j * 17) & 7), gd: isGd };
+      assemblies.push(asm);
+      asmGrid[i + "," + j] = asm;
+    }
+  }
+})();
+/* 外周リングの低濃縮度燃料＋ノズル手前のガード制御棒（グリッド外の追加集合体） */
+var extras = [];
+(function buildExtras() {
+  for (var q = 0; q < 36; q++) {
+    var a = q / 36 * Math.PI * 2 + 0.35;
+    extras.push({ x: C + Math.cos(a) * 29333, y: C + Math.sin(a) * 29333, size: 560, type: "fuel", seed: q % 8, lowEnrich: true });
+  }
+  var guards = [0.25, -0.25, Math.PI - 0.25, Math.PI + 0.25];
+  for (var g = 0; g < guards.length; g++) {
+    extras.push({ x: C + Math.cos(guards[g]) * 32000, y: C + Math.sin(guards[g]) * 32000, size: 540, type: "control", seed: g, guard: true });
+  }
+})();
+var allAsm = assemblies.concat(extras);
+/* Gdスポットの集合体内オフセット候補（四隅・中央・辺寄り）。集合体ごとに座標ハッシュ（決定式）で1つ選ぶので、
+   全集合体で右上固定にならず位置がばらける。描画と当たり判定は必ずこの同じ gdSpotPos() を使うこと */
+var GD_OFFS = [[0.33, -0.33], [-0.33, -0.33], [0.33, 0.33], [-0.33, 0.33], [0, 0], [0.31, 0], [-0.31, 0], [0, -0.31], [0, 0.31]];
+function gdSpotPos(a) {
+  var hx = Math.round((a.x - C) * 2 / PITCH), hy = Math.round((a.y - C) * 2 / PITCH);
+  var h = (hx * 73856093) ^ (hy * 19349663) ^ ((hx + hy) * 83492791);
+  var o = GD_OFFS[Math.abs(h) % GD_OFFS.length];
+  return { x: a.x + a.size * o[0], y: a.y + a.size * o[1] };
+}
+/* 反射材ゾーンのバッフル板（障害物） */
+var baffles = [];
+(function buildBaffles() {
+  var angs = [0.75, 1.45, 2.35, -0.75, -1.45, -2.35];
+  for (var i = 0; i < angs.length; i++) baffles.push({ ang: angs[i], r: (R_CORE + R_REFL_OUT) / 2, halfAng: 0.0138, halfThick: 130 });
+})();
+function assemblyAt(x, y) {
+  var a = assemblyAtGrid(x, y);
+  if (a) return a;
+  for (var e = 0; e < extras.length; e++) {
+    var ex = extras[e], eh = ex.size / 2;
+    if (Math.abs(x - ex.x) <= eh && Math.abs(y - ex.y) <= eh) return ex;
+  }
+  return null;
+}
+/* グリッドだけを見る高速版（分子など大量に呼ばれる場所用。NPCはプレイヤーと同等の assemblyAt を使う） */
+function assemblyAtGrid(x, y) {
+  var j = Math.round((y - C) / PITCH);
+  var xoff = (Math.abs(j) % 2 === 1 ? PITCH / 2 : 0);
+  var i = Math.round((x - C - xoff) / PITCH);
+  var a = asmGrid[i + "," + j];
+  if (a) {
+    var h = a.size / 2;
+    if (Math.abs(x - a.x) <= h && Math.abs(y - a.y) <= h) return a;
+  }
+  return null;
+}
+/* 制御棒だけのリスト（近接チェックを全集合体ループにしないための最適化） */
+var controlList = [];
+(function buildControlList() {
+  for (var i = 0; i < allAsm.length; i++) if (allAsm[i].type === "control") controlList.push(allAsm[i]);
+})();
+
+/* ---------- 水分子 H2O ---------- */
+var molecules = [];
+function placeMolecule(x, y, zone, chase) {
+  molecules.push({ x: x, y: y, vx: 0, vy: 0, r: 46, cool: 0, zone: zone, ph: Math.random() * Math.PI * 2, chase: !!chase });
+}
+function buildMolecules() {
+  molecules = [];
+  var tries = 0, placed = 0;
+  while (placed < 2600 && tries < 60000) { // 炉心の水路（水分子の総数は従来の半分）
+    tries++;
+    var ang = Math.random() * Math.PI * 2, rr2 = Math.sqrt(Math.random()) * (R_CORE - 200);
+    var x = C + Math.cos(ang) * rr2, y = C + Math.sin(ang) * rr2;
+    if (assemblyAt(x, y)) continue;
+    placeMolecule(x, y, "core", Math.random() < 0.38); placed++;
+  }
+  for (var b = 0; b < 180; b++) { // 反射材リング内（従来の半分）
+    var ba = Math.random() * Math.PI * 2, br = R_CORE + 125 + Math.random() * (R_REFL_OUT - R_CORE - 250);
+    placeMolecule(C + Math.cos(ba) * br, C + Math.sin(ba) * br, "refl");
+  }
+  for (var d2 = 0; d2 < 32; d2++) { // ダウンカマー（帯の幅が500に縮んだので、その内側に収まる範囲で配置）
+    var da = Math.random() * Math.PI * 2, dr = R_REFL_OUT + 60 + Math.random() * (R_VESSEL_IN - R_REFL_OUT - 120);
+    placeMolecule(C + Math.cos(da) * dr, C + Math.sin(da) * dr, "down");
+  }
+  for (var s = -1; s <= 1; s += 2) { // ノズル配管内
+    for (var q = 0; q < 3; q++) {
+      placeMolecule(C + s * (R_VESSEL_OUT + 250 + Math.random() * 1300), C + (Math.random() - 0.5) * 280, "pipe");
+    }
+  }
+}
+
+/* ---------- 反応断面積 [barn]（模式式） ---------- */
+function sigmaFission(E) { var s = 585 * Math.sqrt(E_THERMAL / E); return Math.min(690, Math.max(1.2, s)); }
+function sigmaAbsorbB10(E) { var s = 7674 * Math.sqrt(E_THERMAL / E); return Math.min(7680, Math.max(0.8, s)); }
+function sigmaResonance(E) {
+  /* U-238 共鳴捕獲：6.7 eV 中心のピーク（ピーク 900 barn）の基礎値のみ。ドップラー効果（加熱による拡大）は廃止 */
+  var lg = Math.log10(E), mu = Math.log10(6.7), sg = 0.55;
+  return 900 * Math.exp(-((lg - mu) * (lg - mu)) / (2 * sg * sg));
+}
+function sigmaXe135(E) { var s = 2650000 * Math.sqrt(E_THERMAL / E); return Math.min(2650000, Math.max(30, s)); }
+/* 反応率 [/s]：断面積から模式化。高速では控えめ、熱ではほぼ確実に */
+function rateFission(E) { return Math.min(14, (0.85 + 4.2 * Math.sqrt(sigmaFission(E) / 585))) * TUNE.fiss; }
+function rateCapture(E) { return sigmaResonance(E) * 0.0042 * TUNE.cap; }
+/* 制御棒の吸収率 [/s]：σa×0.02 の換算式はやめ、エネルギーのアンカー点で指定する曲線にした。
+   アンカー：100 eV=1.0、1 keV=0.8、500 keV=0.6、2 MeV=0.4（当初指定値 10/8/6/4 の0.1倍）。アンカー間は log-log 補間。
+   100 eV 未満は、熱〜1 eV で 1.5/s に接続する（1 eV 以下は 1.5/s 一定、1〜100 eV は 1.5→1.0 へ補間）。
+   2 MeV 超は 0.4/s で一定。集合体内の判定・近接判定（見た目の縁から ROD_PROX 以内、×0.55×距離係数）・NPCの吸収判定（×0.3）は
+   すべてこの率を基礎に使う。σa（B-10）の表示そのものは従来どおり */
+var ABSORB_ANCHORS = [[1, 1.5], [100, 1.0], [1000, 0.8], [5e5, 0.6], [2e6, 0.4]];
+var ROD_PROX = 30; // 制御棒の近接判定が見た目の縁からはみ出す幅 [world単位]（集合体間の水路の半幅40より小さく保つ）
+function rateAbsorb(E) {
+  var A = ABSORB_ANCHORS;
+  if (E <= A[0][0]) return A[0][1] * TUNE.abs;
+  for (var ai = 1; ai < A.length; ai++) {
+    if (E <= A[ai][0]) {
+      var f = (Math.log(E) - Math.log(A[ai - 1][0])) / (Math.log(A[ai][0]) - Math.log(A[ai - 1][0]));
+      return Math.exp(Math.log(A[ai - 1][1]) + f * (Math.log(A[ai][1]) - Math.log(A[ai - 1][1]))) * TUNE.abs;
+    }
+  }
+  return A[A.length - 1][1] * TUNE.abs;
+}
+/* Xe-135 の吸収率：熱では最大 80/s。エネルギー依存は浅くし（指数 1/4）、下限フロア 1.6/s を設ける。
+   中性子は基本的に熱化しないので、熱外（1 eV〜数 keV）でも雲を少し横切るだけで無視できない吸収確率が残るようにする。
+   係数・上限・フロアとも従来（40/s・0.8/s）の2倍＝エネルギー領域全体で断面積2倍に相当 */
+function rateXe(E) { return Math.max(1.6, Math.min(80, 80 * Math.pow(E_THERMAL / Math.max(E, E_THERMAL), 0.25))); }
+/* Gd の吸収率：熱では最大 2,500/s。Xe と同じく依存を浅くし（指数 1/4）、下限フロア 50.0/s を設けて熱外でもスポットの通過が危なくなるようにする。
+   係数・上限・フロアとも前回（1,250/s・25.0/s）の一律2倍＝エネルギー領域全体で断面積2倍に相当（初回強化からは累計50倍） */
+function rateGd(E) { return Math.max(50.0, Math.min(2500, 2500 * Math.pow(E_THERMAL / Math.max(E, E_THERMAL), 0.25))); }
+
+/* ---------- 物理ユーティリティ ---------- */
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function gameSpeed(E) {
+  var t = (Math.log10(E) - Math.log10(E_MIN)) / (Math.log10(E_MAX) - Math.log10(E_MIN));
+  t = clamp01(t);
+  return (58 + (218 - 58) * Math.pow(t, 0.92)) * TUNE.speed * SPEED_MULT;
+}
+function realSpeed(E) { return 13830 * Math.sqrt(E); }
+function angleDiff(a, b) {
+  var d = (a - b) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+function inNozzle(angle) {
+  var a = Math.atan2(Math.sin(angle), Math.cos(angle));
+  return Math.abs(a) < NOZZLE_HALF || Math.abs(Math.abs(a) - Math.PI) < NOZZLE_HALF;
+}
+function reflV(vx, vy, nx, ny) { var d = vx * nx + vy * ny; return [vx - 2 * d * nx, vy - 2 * d * ny]; }
+
+/* ---------- 効果音（Web Audio 簡易シンセ） ---------- */
+var audioCtx = null, soundOn = true;
+function ensureAudio() {
+  if (!soundOn) return;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!audioCtx) { try { audioCtx = new AC(); } catch (e) { audioCtx = null; } }
+  if (audioCtx && audioCtx.state === "suspended") { audioCtx.resume(); }
+}
+function tone(f0, f1, dur, type, vol, delay) {
+  if (!audioCtx || !soundOn) return;
+  var t0 = audioCtx.currentTime + (delay || 0);
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t0);
+  if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noiseBurst(dur, vol, freq) {
+  if (!audioCtx || !soundOn) return;
+  var t0 = audioCtx.currentTime;
+  var len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+  var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  var ch = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  var src = audioCtx.createBufferSource(); src.buffer = buf;
+  var f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 1200;
+  var g = audioCtx.createGain();
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+  src.start(t0);
+}
+var sfx = {
+  fission: function () { noiseBurst(0.28, 0.20, 2600); tone(880, 160, 0.30, "triangle", 0.16); },
+  hit: function (E) { var f = 130 + 300 * clamp01(Math.log10(Math.max(E, 1)) / 6.3); tone(f, f * 0.55, 0.13, "sine", 0.20); },
+  bounce: function () { tone(150, 110, 0.07, "square", 0.05); },
+  pass: function () { tone(300, 720, 0.22, "sine", 0.14); },
+  reflect: function () { tone(240, 150, 0.14, "triangle", 0.14); },
+  win: function () { var n = [523, 659, 784, 1047]; for (var i = 0; i < n.length; i++) tone(n[i], n[i], 0.22, "triangle", 0.16, i * 0.11); },
+  lose: function () { tone(170, 55, 0.55, "sawtooth", 0.13); noiseBurst(0.3, 0.08, 500); }
+};
+/* NPC中性子の分裂音：プレイヤーの分裂音と同じ音色を、プレイヤー（カメラ中心）からの距離で減衰して鳴らす。
+   2,000以上離れた（画面外の）分裂は無音、近くでも二乗で急めに落とす。同時発音は直近0.3秒で最大3回までに制限 */
+var npcSfxLog = [];
+function sfxNpcFission(x, y) {
+  if (!soundOn || !audioCtx || state !== "playing") return;
+  var d = Math.hypot(x - player.x, y - player.y);
+  var att = clamp01(1 - d / 2000);
+  if (att <= 0.03) return;
+  var now = audioCtx.currentTime;
+  while (npcSfxLog.length && npcSfxLog[0] < now - 0.3) npcSfxLog.shift();
+  if (npcSfxLog.length >= 3) return;
+  npcSfxLog.push(now);
+  var v = att * att;
+  noiseBurst(0.28, 0.20 * v, 2600);
+  tone(880, 160, 0.30, "triangle", 0.16 * v);
+}
+
+/* ---------- ゲーム状態 ---------- */
+var state = "ready"; // ready | playing | paused | lost（脱走しても終わらず中心にリスポーンする周回形式）
+var player, npcs, particles, ripples, elapsed, travel;
+var escapes = 0; // スコアの主軸：吸収されて終わるまでに脱走できた回数
+/* ---------- 分裂の統計（自分＋子孫のNPC中性子が起こした分裂をすべて集計） ---------- */
+var fissStats = { total: 0, byNu: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, neutrons: 0, energyMeV: 0 };
+function resetFissStats() { fissStats = { total: 0, byNu: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, neutrons: 0, energyMeV: 0 }; }
+/* 1回の分裂で出る中性子の数 ν：U-235の実際の多重度（平均約2.4個）のイメージ。2個が最頻、次いで3個、たまに4個、まれに1個・5個（期待値 約2.45） */
+function rollNu() {
+  var r = Math.random();
+  if (r < 0.16) return 1;
+  if (r < 0.58) return 2;
+  if (r < 0.85) return 3;
+  if (r < 0.96) return 4;
+  return 5;
+}
+/* 仮想倍率：脱走（漏洩）回数を n として、分裂イベント1回を統計上 2^n 回分として数える。
+   脱走するたび倍率は2倍になる（n=0で×1、n=1で×2、n=2で×4…）。実エンティティ（NPC中性子）は増やさず、
+   統計・累計エネルギー・発生中性子数・スコアだけを倍増させるので、動作は重くならない */
+function fissionMultiplier() { return Math.pow(2, escapes); }
+function fissionMultText() { return "×" + fissionMultiplier().toLocaleString("ja-JP"); } /* 表示は「×2」「×4」の数字だけ（2^n 表記は使わない） */
+function recordFission(nu) {
+  var mult = fissionMultiplier();
+  fissStats.total += mult;
+  fissStats.byNu[nu] = (fissStats.byNu[nu] || 0) + mult;
+  fissStats.neutrons += nu * mult;
+  fissStats.energyMeV += 200 * mult; /* 発生エネルギーは分裂1回あたり約200 MeV ×倍率 */
+}
+/* スコア：脱走ボーナス（1回目10,000点、以降は倍々。n回までの累計は 10,000×(2^n−1) 点）
+   ＋ 総分裂 ×10 ＋ 発生中性子 ×5 ＋ 発電エネルギー（累計100 MeVごとに +2） */
+function escapeBonus() { return 10000 * (Math.pow(2, escapes) - 1); }
+function energyPoints() { return Math.floor(fissStats.energyMeV / 100) * 2; }
+function calcScore() {
+  return escapeBonus() + fissStats.total * 10 + fissStats.neutrons * 5 + energyPoints();
+}
+var boron = [], summonAcc = 0, beepT = 0, boronTick = 0;
+var BORON_SENSE = 800, BORON_SENSE_OUT = 1150; // ホウ素の感知範囲（この内側に入ると追跡モードに切替。画面内に破線円として見える大きさに設定）
+var boronChasing = 0, boronWinding = 0, nearestChaseDist = 1e9;
+var xenon = [], xeNear = false;
+var voids = [], voidSpawnT = 5, inVoidNow = false;
+var hazardNow = 0, hazardKind = "", nearRodDist = 1e9, nearRodEdge = 1e9;
+var flashMsg = "", flashTime = 0, flashX = 0, flashY = 0;
+var reflArmed = true;
+var vesselArmed = true, vesselPass = false;
+var cam = { x: C, y: C };
+var viewCur = VIEW;
+var keys = {};
+/* フローティング・スティック（全ゲーム共通の操作方式）：
+   押した場所にスティックの土台円が出て、操作は「押し始めの位置からの相対ベクトル」だけで決まる。
+   指の絶対位置へプレイヤーがワープすることは決してない（指でキャラが隠れて見えなくなるのを防ぐ）。
+   土台円は指より大きく描くので、指で押さえていても円の縁とノブの向きが見える */
+var drag = { active: false, id: null, ox: 0, oy: 0, cx: 0, cy: 0 };
+function joyScale() { var w = canvas.clientWidth || CW; return CW / Math.max(1, w); } /* 内部座標→画面px換算（画面上の見た目の大きさを端末によらず一定にする） */
+function joyRadius() { return 56 * joyScale(); }  /* 土台円の半径（画面上で約56px＝指より大きく、縁が指の外にはみ出して見える） */
+function joyDead() { return 11 * joyScale(); }    /* 不感帯（画面上で約11px）：これ未満のずれでは進路を変えない */
+function joyVec() {
+  var dx = drag.cx - drag.ox, dy = drag.cy - drag.oy;
+  var dl = Math.hypot(dx, dy), R = joyRadius();
+  var cl = dl > R ? R : dl; /* ノブは土台円の内側にクランプする */
+  return { dx: dx, dy: dy, dl: dl, R: R, kx: drag.ox + (dl > 0 ? dx / dl * cl : 0), ky: drag.oy + (dl > 0 ? dy / dl * cl : 0), strength: R > 0 ? Math.min(1, dl / R) : 0 };
+}
+
+function newPlayer() {
+  var hd = -Math.PI / 2, sp = gameSpeed(E_BORN) * 0.6;
+  return {
+    x: C, y: C, heading: hd,
+    vx: Math.cos(hd) * sp, vy: Math.sin(hd) * sp,
+    E: E_BORN, gen: 1, fissions: 0,
+    shield: 2.5, molCool: 0, boost: 0, trail: []
+  };
+}
+function spawnNpc(x, y, E) {
+  /* warm：分裂判定の猶予タイマ（秒）。初期配置のNPCにランダムに付け、開始直後の一斉分裂（バースト）を分散する */
+  return { x: x, y: y, heading: Math.random() * Math.PI * 2, E: E || E_BORN, life: 20 + Math.random() * 25, warm: 0 };
+}
+/* ホウ素の出現方式：炉心全体への事前散布はやめ、プレイヤーの周囲へ確率で「召喚」する。
+   召喚位置はプレイヤーから画面約2つ分先のリング上（画面外）のランダムな方向で、炉心内（反射材ゾーン外）に限る。
+   密度の調整パラメータは SUMMON_FREQ の1つだけ：脱走回数を n として召喚頻度は SUMMON_FREQ×(n+1) 回/秒になり、
+   旧方式の総数 120×(n+1) 体が作っていた圧を頻度の (n+1) 倍化で表現する。
+   プレイヤーから遠くなりすぎた個体は消去し、実在個体数は BORON_MAX で頭打ちにして重くならないようにする */
+var SUMMON_FREQ = 6.0;   // 召喚頻度 [回/秒]（脱走回数 n=0 のとき）。実際の頻度は SUMMON_FREQ×(n+1)＝6.0×(n+1) 回/秒
+var BORON_MAX = 240;     // 実在ホウ素の上限（性能上の安全弁）
+function screenDiag() { return Math.hypot(viewCur, viewH()); } // 画面1つ分の大きさ（対角）[world単位]
+function summonDistMin() { return screenDiag() * 2.0; }        // 召喚リング内縁＝画面2つ分先
+function summonDistMax() { return screenDiag() * 2.6; }        // 召喚リング外縁
+function boronDespawnDist() { return screenDiag() * 3.4; }     // これよりプレイヤーから遠い個体は消去する
+/* プレイヤーから画面約2つ分先のリング上へホウ素を1体召喚する（炉心内・反射材ゾーン外の場所が見つからなければ見送る） */
+function summonBoron() {
+  var p = player;
+  for (var t = 0; t < 16; t++) {
+    var a = Math.random() * Math.PI * 2;
+    var r = summonDistMin() + Math.random() * (summonDistMax() - summonDistMin());
+    var x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
+    if (Math.hypot(x - C, y - C) > R_CORE - 250) continue; /* 炉心の外・反射材ゾーンには置かない */
+    boron.push({ x: x, y: y, heading: Math.random() * Math.PI * 2, ph: Math.random() * Math.PI * 2, mode: "wander", wt: 0, ct: 0, cd: 0, aim: 0 });
+    return;
+  }
+}
+function resetGame() {
+  player = newPlayer();
+  npcs = [];
+  for (var i = 0; i < 12; i++) {
+    var a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 1700;
+    var nn = spawnNpc(C + Math.cos(a) * r, C + Math.sin(a) * r, Math.pow(10, -1 + Math.random() * 6));
+    nn.warm = Math.random() * 3; // 初期NPCだけ分裂開始を0〜3秒に分散し、開始直後の分裂バースト（とXe雲の一斉発生）を防ぐ
+    npcs.push(nn);
+  }
+  particles = []; ripples = [];
+  boron = []; summonAcc = 0; beepT = 0;
+  xenon = []; xeNear = false; boronChasing = 0; nearestChaseDist = 1e9;
+  voids = []; voidSpawnT = 4; inVoidNow = false;
+  buildMolecules();
+  /* ホウ素は事前配置しない：プレイ中、プレイヤーの周囲へ確率で召喚される（updateBoron 内） */
+  elapsed = 0; travel = 0; escapes = 0;
+  resetFissStats();
+  hazardNow = 0; hazardKind = ""; nearRodDist = 1e9; nearRodEdge = 1e9;
+  flashMsg = ""; flashTime = 0; reflArmed = true;
+  vesselArmed = true; vesselPass = false;
+  cam.x = player.x; cam.y = player.y;
+}
+resetGame();
+
+/* ---------- 入力 ---------- */
+window.addEventListener("keydown", function (e) {
+  var k = e.key.toLowerCase();
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
+  keys[k] = true;
+});
+window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+
+function canvasPos(ev) {
+  var r = canvas.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) / r.width * CW, y: (ev.clientY - r.top) / r.height * CH };
+}
+canvas.addEventListener("pointerdown", function (e) {
+  if (drag.active) return; /* 2本目の指ではスティックを取り直さない（押し始めの中心を保持する） */
+  var p = canvasPos(e);
+  drag.active = true; drag.id = e.pointerId; drag.ox = p.x; drag.oy = p.y; drag.cx = p.x; drag.cy = p.y;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+});
+canvas.addEventListener("pointermove", function (e) {
+  if (!drag.active || e.pointerId !== drag.id) return;
+  var p = canvasPos(e); drag.cx = p.x; drag.cy = p.y;
+});
+function endDrag(e) { if (e && drag.active && e.pointerId !== drag.id) return; drag.active = false; drag.id = null; }
+canvas.addEventListener("pointerup", endDrag);
+canvas.addEventListener("pointercancel", endDrag);
+
+function desiredAngle() {
+  var kx = (keys["arrowright"] || keys["d"] ? 1 : 0) - (keys["arrowleft"] || keys["a"] ? 1 : 0);
+  var ky = (keys["arrowdown"] || keys["s"] ? 1 : 0) - (keys["arrowup"] || keys["w"] ? 1 : 0);
+  if (kx !== 0 || ky !== 0) return Math.atan2(ky, kx);
+  if (drag.active) {
+    var jv = joyVec();
+    if (jv.dl > joyDead()) return Math.atan2(jv.dy, jv.dx); /* 向きは押し始めからの相対ベクトルのみ。指の絶対位置は使わない */
+  }
+  return null;
+}
+
+/* ---------- エフェクト ---------- */
+function burst(x, y, color, n) {
+  for (var i = 0; i < n; i++) {
+    var a = Math.random() * Math.PI * 2, s = 200 + Math.random() * 850;
+    particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.55, max: 0.55, color: color });
+  }
+}
+function ripple(x, y, color, big) {
+  ripples.push({ x: x, y: y, r: 20, life: big ? 0.7 : 0.45, max: big ? 0.7 : 0.45, color: color, big: !!big });
+}
+
+
+/* ---------- ボイド（蒸気泡） ---------- */
+function inVoidAt(x, y) {
+  for (var i = 0; i < voids.length; i++) {
+    var v = voids[i];
+    var fadeIn = Math.min(1, v.age / 1.2), fadeOut = Math.min(1, (v.maxLife - v.age) / 2.5);
+    var f = Math.max(0, Math.min(fadeIn, fadeOut));
+    if (f < 0.25) continue;
+    var d = Math.hypot(x - v.x, y - v.y);
+    if (d < v.r * (0.55 + 0.45 * f)) return true;
+  }
+  return false;
+}
+function spawnVoid() {
+  for (var t = 0; t < 10; t++) {
+    var ang = Math.random() * Math.PI * 2, rr2 = Math.sqrt(Math.random()) * (R_CORE - 900);
+    var x = C + Math.cos(ang) * rr2, y = C + Math.sin(ang) * rr2;
+    if (assemblyAt(x, y)) continue;
+    voids.push({ x: x, y: y, r: 1050 + Math.random() * 650, age: 0, maxLife: 13 + Math.random() * 8, ph: Math.random() * Math.PI * 2 });
+    ripple(x, y, "#dfeef5", true);
+    return;
+  }
+}
+function updateVoids(dt) {
+  voidSpawnT -= dt;
+  if (voidSpawnT <= 0) {
+    if (voids.length < 3) spawnVoid();
+    voidSpawnT = 7 + Math.random() * 6;
+  }
+  for (var i = voids.length - 1; i >= 0; i--) {
+    voids[i].age += dt;
+    if (voids[i].age >= voids[i].maxLife) voids.splice(i, 1);
+  }
+  inVoidNow = inVoidAt(player.x, player.y);
+}
+/* ---------- メイン更新 ---------- */
+function update(dt) {
+  elapsed += dt;
+  if (flashTime > 0) flashTime -= dt;
+  var p = player;
+  updateVoids(dt);
+
+  /* --- 操舵：目標方位へ鋭く旋回（キャラコン仕様）。逆向き入力ではさらに速く切り返す --- */
+  var want = desiredAngle();
+  var spd = Math.hypot(p.vx, p.vy);
+  if (spd < 1) { p.vx = Math.cos(p.heading); p.vy = Math.sin(p.heading); spd = 1; }
+  if (want !== null) {
+    var dA = angleDiff(want, p.heading);
+    var turnNow = TURN_RATE * (Math.abs(dA) > 2.1 ? 1.5 : 1);
+    var mx = turnNow * dt;
+    p.heading += Math.max(-mx, Math.min(mx, dA));
+  }
+  /* ふらつき：エネルギーが低いほど大きい（ブラウン運動）。反射材の中では散乱でさらに乱れる */
+  var dxC0 = p.x - C, dyC0 = p.y - C, distC0 = Math.hypot(dxC0, dyC0);
+  var eT = clamp01((Math.log10(p.E) - Math.log10(E_MIN)) / (Math.log10(E_MAX) - Math.log10(E_MIN)));
+  var jit = 0.10 + 0.85 * (1 - eT);
+  if (distC0 > R_CORE && distC0 < R_REFL_OUT) jit += 0.8;
+  p.heading += (Math.random() - 0.5) * jit * dt * 2;
+  /* 速度ベクトル：向きは heading、大きさは目標速度へ小さな慣性で追随 */
+  var target = gameSpeed(p.E) * (p.boost > 0 ? 1.3 : 1);
+  var tauNow = VEL_TAU;
+  var ns = spd + (target - spd) * (1 - Math.exp(-dt / tauNow));
+  p.vx = Math.cos(p.heading) * ns; p.vy = Math.sin(p.heading) * ns;
+
+  /* --- 移動 --- */
+  p.x += p.vx * dt; p.y += p.vy * dt;
+  travel += ns * dt;
+  /* 反射材ゾーンの冷却材の流れ：内向きに押される */
+  var fdx = p.x - C, fdy = p.y - C, fd = Math.hypot(fdx, fdy);
+  if (fd > R_CORE && fd < R_REFL_OUT && fd > 1) {
+    p.x -= fdx / fd * FLOW_IN * dt; p.y -= fdy / fd * FLOW_IN * dt;
+  }
+  p.trail.push({ x: p.x, y: p.y });
+  if (p.trail.length > 40) p.trail.shift();
+  if (p.shield > 0) p.shield -= dt;
+  if (p.molCool > 0) p.molCool -= dt;
+  if (p.boost > 0) p.boost -= dt;
+
+  /* --- 水分子との衝突：エネルギーが約半減（ボイドの中では水が薄く減速しない） --- */
+  for (var mi = 0; mi < molecules.length; mi++) {
+    if (inVoidNow) break;
+    var mo = molecules[mi];
+    if (mo.cool > 0) continue;
+    var mdx = mo.x - p.x, mdy = mo.y - p.y;
+    if (mdx * mdx + mdy * mdy < 118 * 118 && p.molCool <= 0) {
+      p.E = Math.max(E_MIN, p.E * (0.46 + Math.random() * 0.10));
+      mo.cool = 1.2; p.molCool = 0.12;
+      ripple(p.x, p.y, "#8fd3ec", false);
+      burst(p.x, p.y, "#bfe7f7", 4);
+      sfx.hit(p.E);
+      /* 水分子に弾かれて少し跳ねる */
+      var kux = p.x - mo.x, kuy = p.y - mo.y, kul = Math.hypot(kux, kuy) || 1;
+      p.heading += angleDiff(Math.atan2(kuy / kul, kux / kul), p.heading) * 0.55;
+      p.boost = 0.28;
+    }
+  }
+
+  /* --- 壁・反射材・ノズル・脱走判定 --- */
+  var dxC = p.x - C, dyC = p.y - C;
+  var distC = Math.hypot(dxC, dyC);
+  var ang = Math.atan2(dyC, dxC);
+  var nx = dxC / (distC || 1), ny = dyC / (distC || 1);
+  var vRad = p.vx * nx + p.vy * ny;
+
+  /* 反射材の外縁：外向きに抜けようとしたら確率判定（約50%で通り抜け／約50%で反射） */
+  if (distC > R_REFL_OUT && distC <= R_VESSEL_IN && vRad > 0 && reflArmed) {
+    if (Math.random() < TUNE.pass) {
+      reflArmed = false;
+      ripple(C + nx * R_REFL_OUT, C + ny * R_REFL_OUT, "#8fc7d9", true);
+      sfx.pass();
+      flashMsg = "反射材を通り抜けた！"; flashTime = 0.9; flashX = p.x; flashY = p.y;
+    } else {
+      var rv = reflV(p.vx, p.vy, nx, ny);
+      p.vx = rv[0]; p.vy = rv[1];
+      p.x = C + nx * (R_REFL_OUT - 3); p.y = C + ny * (R_REFL_OUT - 3);
+      p.heading = Math.atan2(p.vy, p.vx);
+      reflArmed = false;
+      ripple(p.x, p.y, "#8fc7d9", true);
+      burst(p.x, p.y, "#8fc7d9", 6);
+      sfx.reflect();
+      flashMsg = "反射材に跳ね返された！"; flashTime = 0.9; flashX = p.x; flashY = p.y;
+      distC = R_REFL_OUT - 3;
+    }
+  }
+  if (distC < R_REFL_OUT - 200) reflArmed = true;
+
+  /* 脱走成功：容器の外まで出たら、円周のどこからでも成功。終了ではなく中心にリスポーンして周回が続く */
+  if (distC > ESCAPE_R) { doEscape(); return; }
+
+  /* 圧力容器の壁：円周のどこからでも確率で通り抜け（ノズル付近は高確率）。外向きの接近ごとに1回判定 */
+  if (distC > R_VESSEL_IN && !vesselPass) {
+    if (vesselArmed && vRad > 0) {
+      vesselArmed = false;
+      var vPassP = inNozzle(ang) ? 0.97 : 0.9; /* 容器壁は円周のどこでもほぼ通り抜けられる（ノズル付近はさらに抜けやすい）。実質的には反射材を抜ければほぼ脱走成立 */
+      if (Math.random() < vPassP) {
+        vesselPass = true;
+        ripple(C + nx * R_VESSEL_IN, C + ny * R_VESSEL_IN, "#4cc38a", true);
+        burst(p.x, p.y, "#4cc38a", 8);
+        sfx.pass();
+        flashMsg = "容器壁を抜けた！"; flashTime = 0.9; flashX = p.x; flashY = p.y;
+      }
+    }
+    if (!vesselPass) {
+      /* 抜けられなかったら壁で反射 */
+      p.x = C + nx * R_VESSEL_IN; p.y = C + ny * R_VESSEL_IN;
+      var bv = reflV(p.vx, p.vy, nx, ny);
+      p.vx = bv[0]; p.vy = bv[1];
+      p.heading = Math.atan2(p.vy, p.vx);
+      ripple(p.x, p.y, "#9aa3ad", false);
+      burst(p.x, p.y, "#9aa3ad", 3);
+      sfx.bounce();
+      flashMsg = "容器壁に跳ね返された！"; flashTime = 0.9; flashX = p.x; flashY = p.y;
+      distC = R_VESSEL_IN;
+    }
+  }
+  if (distC < R_VESSEL_IN - 500) { vesselArmed = true; vesselPass = false; }
+  /* ノズル管の中にいる間は側壁を越えない */
+  if (distC > R_VESSEL_IN && vesselPass && inNozzle(ang)) {
+    var axis = Math.round(ang / Math.PI) * Math.PI;
+    var off = angleDiff(ang, axis);
+    if (Math.abs(off) > NOZZLE_HALF) {
+      var na = axis + Math.sign(off) * NOZZLE_HALF;
+      p.x = C + Math.cos(na) * distC; p.y = C + Math.sin(na) * distC;
+      var wv = reflV(p.vx, p.vy, -Math.sin(na), Math.cos(na));
+      p.vx = wv[0]; p.vy = wv[1];
+      p.heading = Math.atan2(p.vy, p.vx);
+      ripple(p.x, p.y, "#9aa3ad", false);
+      sfx.bounce();
+    }
+  }
+
+  /* --- バッフル板との衝突（反射材ゾーンの障害物） --- */
+  var bdx = p.x - C, bdy = p.y - C, bd = Math.hypot(bdx, bdy);
+  if (bd > R_CORE - 150 && bd < R_REFL_OUT + 150 && bd > 1) {
+    var ba2 = Math.atan2(bdy, bdx);
+    for (var bf = 0; bf < baffles.length; bf++) {
+      var bp = baffles[bf];
+      if (Math.abs(angleDiff(ba2, bp.ang)) < bp.halfAng && Math.abs(bd - bp.r) < bp.halfThick + 45) {
+        var bnx = bdx / bd, bny = bdy / bd;
+        var bvr = p.vx * bnx + p.vy * bny;
+        if ((bd < bp.r && bvr > 0) || (bd > bp.r && bvr < 0)) {
+          var brv = reflV(p.vx, p.vy, bnx, bny);
+          p.vx = brv[0]; p.vy = brv[1];
+          p.heading = Math.atan2(p.vy, p.vx);
+        }
+        var bpush = bd < bp.r ? bp.r - bp.halfThick - 50 : bp.r + bp.halfThick + 50;
+        p.x = C + bnx * bpush; p.y = C + bny * bpush;
+        ripple(p.x, p.y, "#aeb9c4", false);
+        sfx.bounce();
+      }
+    }
+  }
+
+  /* --- 集合体との反応（確率判定） --- */
+  hazardNow = 0; hazardKind = ""; nearRodDist = 1e9; nearRodEdge = 1e9;
+  for (var ci = 0; ci < controlList.length; ci++) {
+    var ca = controlList[ci];
+    var cdx = ca.x - p.x, cdy = ca.y - p.y;
+    if (Math.abs(cdx) > 900 || Math.abs(cdy) > 900) continue;
+    var cd = Math.hypot(cdx, cdy);
+    if (cd < nearRodDist) nearRodDist = cd;
+    /* 見た目（正方形ブロック）の縁からの距離。近接判定はこちらで測る（中心距離だと集合体間の水路でも大きく効いてしまうため） */
+    var edx = Math.max(Math.abs(p.x - ca.x) - ca.size / 2, 0);
+    var edy = Math.max(Math.abs(p.y - ca.y) - ca.size / 2, 0);
+    var ed = Math.hypot(edx, edy);
+    if (ed < nearRodEdge) nearRodEdge = ed;
+  }
+  var asm = assemblyAt(p.x, p.y);
+  if (asm && p.shield <= 0) {
+    if (asm.type === "fuel") {
+      var lf = rateFission(p.E), lc = rateCapture(p.E);
+      if (asm.lowEnrich) { lf *= 0.45; lc *= 0.6; } // 外周の低濃縮度燃料は反応が穏やか
+      hazardNow = lf + lc; hazardKind = lc > lf ? "capture" : "fission";
+      /* Gdの吸収判定はここでは行わない：集合体の内側にいるだけでは判定せず、下のスポット距離ベースの判定（1か所だけ）で行う */
+      if (Math.random() < 1 - Math.exp(-lf * dt)) { doFission(asm); }
+      else if (Math.random() < 1 - Math.exp(-lc * dt)) { finishGame(false, "resonance"); return; }
+    } else if (asm.type === "control") {
+      var la = rateAbsorb(p.E);
+      hazardNow = la; hazardKind = "absorb";
+      if (Math.random() < 1 - Math.exp(-la * dt)) { finishGame(false, "rod"); return; }
+    }
+  }
+  /* 制御棒の吸収範囲拡大：見た目の縁から ROD_PROX までは、近さに応じて吸収判定が及ぶ。
+     旧仕様（中心距離800以内）は集合体（420四方・間隔500）の間の水路を通るだけでも最大級の近接率が掛かる
+     不可視の広範囲判定だったため、縁からの距離ベースに改めた。水路の半幅は40なので、ROD_PROX=30 なら
+     水路の中央付近を通る限り判定は一切掛からない */
+  if (p.shield <= 0 && !(asm && asm.type === "control") && nearRodEdge < ROD_PROX) {
+    var proxF = 1 - nearRodEdge / ROD_PROX;
+    var lp = rateAbsorb(p.E) * 0.55 * proxF;
+    if (lp > hazardNow) { hazardNow = lp; hazardKind = "absorb"; }
+    if (Math.random() < 1 - Math.exp(-lp * dt)) { finishGame(false, "rod"); return; }
+  }
+  /* Gdの当たり判定はこのスポット距離ベースの1か所だけ：描画された紫のスポット円（半径 size*0.27）の中心からの距離 < size*0.27*0.8（見た目の約8割）のときだけ判定する。集合体単位の判定はしない */
+  if (p.shield <= 0) {
+    var pGj = Math.round((p.y - C) / PITCH);
+    for (var gjj = pGj - 1; gjj <= pGj + 1; gjj++) {
+      var gXoff = (Math.abs(gjj) % 2 === 1 ? PITCH / 2 : 0);
+      var pGi = Math.round((p.x - C - gXoff) / PITCH);
+      for (var gii = pGi - 1; gii <= pGi + 1; gii++) {
+        var ga = asmGrid[gii + "," + gjj];
+        if (!ga || !ga.gd) continue;
+        var gsp = gdSpotPos(ga);
+        if (Math.hypot(gsp.x - p.x, gsp.y - p.y) < ga.size * 0.27 * 0.8) {
+          var lgs = rateGd(p.E);
+          if (lgs > hazardNow) { hazardNow = lgs; hazardKind = "gd"; }
+          if (Math.random() < 1 - Math.exp(-lgs * dt)) { finishGame(false, "gd"); return; }
+        }
+      }
+    }
+  }
+
+  updateNpcs(dt);
+  updateBoron(dt);
+  if (state !== "playing") return;
+  updateXenon(dt);
+  if (state !== "playing") return;
+  updateMolecules(dt);
+  updateParticles(dt);
+  updateRipples(dt);
+}
+
+/* 刺客 Xe-135 の出現（プレイヤーの分裂でも、他の＝NPC中性子の分裂でも同じ）。
+   出現確率は 100%（分裂が起きれば必ず雲が残る）、上限は 18 個、寿命は 90 秒。
+   分裂のたびに必ず残り、長く漂うので、プレイ中はほぼ常時どこかに雲がある状態になる */
+var XE_MAX = 18, XE_LIFE = 90;
+var XE_GRACE = 1.0; // 発生直後1秒間は吸収判定なし（分裂直後の世代交代した中性子や周囲のNPCが、出現した雲に即吸われるのを防ぐ）。その間、雲は薄くフェードイン表示する
+function spawnXenon(x, y) {
+  if (xenon.length >= XE_MAX) {
+    /* 上限に張り付いたままだと、新しい雲はスロットが空いた瞬間の分裂（大抵は遠方）に取られ、
+       プレイヤーの周りでは時間経過後に雲が新規発生しなくなる。そのため、プレイヤー近傍（2,600以内）の
+       分裂跡に限り、発生から15秒以上経った最も遠くの雲を置き換えて残す（総数・上限は変えない） */
+    var dp = Math.hypot(x - player.x, y - player.y);
+    if (dp > 2600) return;
+    var vi = -1, vd = 2600;
+    for (var i = 0; i < xenon.length; i++) {
+      if (xenon[i].age < 15) continue;
+      var dd = Math.hypot(xenon[i].x - player.x, xenon[i].y - player.y);
+      if (dd > vd) { vd = dd; vi = i; }
+    }
+    if (vi < 0) return;
+    xenon.splice(vi, 1);
+  }
+  xenon.push({ x: x + (Math.random() - 0.5) * 160, y: y + (Math.random() - 0.5) * 160, r: 215, age: 0, maxLife: XE_LIFE, ph: Math.random() * Math.PI * 2 });
+  ripple(x, y, "#5fc46a", true);
+}
+function doFission(srcAsm) {
+  var p = player;
+  burst(p.x, p.y, "#ffb454", 22);
+  burst(p.x, p.y, "#ffffff", 8);
+  ripple(p.x, p.y, "#ffb454", true);
+  sfx.fission();
+  /* 放出される中性子の数 ν は多重度の分布に従う。うち1個に操作が移り（世代交代）、残りはNPCとして生まれる */
+  var nu = rollNu();
+  recordFission(nu);
+  for (var fi = 0; fi < nu - 1; fi++) npcs.push(spawnNpc(p.x, p.y, E_BORN));
+  while (npcs.length > 42) npcs.shift();
+  /* 刺客 Xe-135：分裂が起きた場所の近くに毒物の雲が必ず残る */
+  spawnXenon(p.x, p.y);
+  p.gen++; p.fissions++;
+  p.E = E_BORN;
+  /* 世代交代で操作が移る新中性子の進行方向は、元の進行方向から±45°以内に制限する */
+  p.heading = p.heading + (Math.random() - 0.5) * (Math.PI / 2);
+  var sp = Math.hypot(p.vx, p.vy);
+  p.vx = Math.cos(p.heading) * sp; p.vy = Math.sin(p.heading) * sp;
+  p.shield = 0.9;
+  flashMsg = p.gen + " 代目に世代交代！"; /* 演出テキストに倍率注記は出さない（倍率の内部計算は維持） */
+  flashTime = 1.0; flashX = p.x; flashY = p.y;
+}
+
+function updateAmbient(dt) {
+  for (var vi = voids.length - 1; vi >= 0; vi--) { voids[vi].age += dt; if (voids[vi].age >= voids[vi].maxLife) voids.splice(vi, 1); }
+  updateNpcs(dt); updateMolecules(dt); updateParticles(dt); updateRipples(dt);
+  for (var xi = xenon.length - 1; xi >= 0; xi--) { xenon[xi].age += dt; if (xenon[xi].age > xenon[xi].maxLife) xenon.splice(xi, 1); }
+  if (flashTime > 0) flashTime -= dt;
+}
+/* ---------- 刺客：Xe-135 の雲（毒物） ---------- */
+function updateXenon(dt) {
+  var p = player;
+  xeNear = false;
+  for (var i = xenon.length - 1; i >= 0; i--) {
+    var xe = xenon[i];
+    xe.age += dt;
+    /* 半減期のイメージ：時間がたつほど薄くなり、寿命で消える（崩壊の確率減衰も加える） */
+    if (xe.age > xe.maxLife || Math.random() < dt * 0.012) { xenon.splice(i, 1); continue; }
+    var dx = p.x - xe.x, dy = p.y - xe.y, d = Math.hypot(dx, dy);
+    /* ゆっくり漂いながら中性子に寄ってくる */
+    if (d > 1 && d < 2600) {
+      var drift = 130;
+      xe.x += dx / d * drift * dt + (Math.random() - 0.5) * 26 * dt;
+      xe.y += dy / d * drift * dt + (Math.random() - 0.5) * 26 * dt;
+    }
+    var fade = 1 - xe.age / xe.maxLife;
+    var effR = xe.r * (0.55 + 0.45 * fade);
+    if (d < effR + 170) xeNear = true;
+    if (d < effR && p.shield <= 0 && xe.age >= XE_GRACE) { // 発生直後 XE_GRACE 秒は吸収判定を無効化（危険度表示も出さない）
+      var lx = rateXe(p.E) * (0.4 + 0.6 * fade);
+      if (lx > hazardNow) { hazardNow = lx; hazardKind = "xenon"; }
+      if (Math.random() < 1 - Math.exp(-lx * dt)) { finishGame(false, "xenon"); return; }
+    }
+  }
+}
+/* NPC中性子専用の分裂率倍率：NPCの分裂判定には rateFission × 0.25 × この倍率を使う。
+   3.0 なので NPC の分裂頻度は従来の3倍（実効係数 0.25→0.75）。プレイヤー自身の分裂率（rateFission そのまま）には影響しない */
+var NPC_FISS_MULT = 3.0;
+/* NPCの「プレイヤー近傍」維持パラメータ。NPCは分裂を繰り返しながら炉心全体（半径 約30,000）へ拡散するので、
+   初期配置（中心から半径1,820以内）だけだと開始直後しかプレイヤーの周りで分裂が起きず、
+   あとは遠方で連鎖が続くだけになって「最初だけ分裂する」ように見える。
+   補充判定が総数ベース（6体未満）だと総数は上限42に張り付いたまま発動しないため、
+   近傍の個体数を直接見て、足りなければ遠方の余剰個体を画面外の近傍へ再配置する（総数は増やさない） */
+var NPC_NEAR_R = 3000;   // プレイヤーからこの範囲内を「近傍」とみなす
+var NPC_NEAR_MIN = 7;    // 近傍に最低これだけのNPCを保つ
+var NPC_FAR_R = 7000;    // プレイヤーからこれより遠い個体だけを再配置の対象にする（画面内・ミニマップの見た目が跳ばない距離）
+var npcKeepT = 0;        // 近傍チェックの間引きタイマ
+function updateNpcs(dt) {
+  for (var i = npcs.length - 1; i >= 0; i--) {
+    var n = npcs[i];
+    n.E += (E_THERMAL - n.E) * (1 - Math.exp(-dt / 7));
+    if (n.E < E_THERMAL) n.E = E_THERMAL;
+    n.heading += (Math.random() - 0.5) * 1.6 * dt;
+    var v = gameSpeed(n.E) * 0.8;
+    n.x += Math.cos(n.heading) * v * dt;
+    n.y += Math.sin(n.heading) * v * dt;
+    n.life -= dt;
+    if (n.warm > 0) n.warm -= dt;
+    var d = Math.hypot(n.x - C, n.y - C);
+    if (d > R_CORE + 200) { n.heading = Math.atan2(C - n.y, C - n.x) + (Math.random() - 0.5); }
+    /* 集合体の判定はプレイヤーと同じ assemblyAt を使う（グリッド外の外周リング低濃縮度燃料・ガード制御棒も対象）。
+       以前はグリッド専用の assemblyAtGrid だったため、外周リングの燃料集合体に触れても分裂ロール自体が走らず、
+       「集合体に当たっているのに増えない」状態になっていた。確率式もプレイヤーと同じ 1-exp(-率×dt) に統一する */
+    var a = assemblyAt(n.x, n.y);
+    if (a && a.type === "control" && Math.random() < 1 - Math.exp(-rateAbsorb(n.E) * 0.3 * dt)) { npcs.splice(i, 1); continue; }
+    if (a && a.type === "fuel" && !(n.warm > 0) && Math.random() < 1 - Math.exp(-rateFission(n.E) * (a.lowEnrich ? 0.45 : 1) * 0.25 * NPC_FISS_MULT * dt)) {
+      /* 他の中性子（NPC）が起こした分裂でも、その跡に Xe-135 が出る */
+      spawnXenon(n.x, n.y);
+      sfxNpcFission(n.x, n.y); /* NPCの分裂音（距離減衰＋同時発音数の上限つき） */
+      /* 子孫の分裂も統計に含める：放出数 ν の分だけ新しい中性子が生まれる（集計はプレイ中のみ） */
+      var nuN = rollNu();
+      if (state === "playing") recordFission(nuN);
+      burst(n.x, n.y, "#ffb454", 6);
+      for (var nf = 0; nf < nuN && npcs.length < 42; nf++) npcs.push(spawnNpc(n.x, n.y, E_BORN));
+      npcs.splice(i, 1); continue;
+    }
+    if (n.life <= 0) npcs.splice(i, 1);
+  }
+  if (state === "playing" && npcs.length < 6 && Math.random() < dt * 0.2) {
+    var a2 = Math.random() * Math.PI * 2;
+    npcs.push(spawnNpc(C + Math.cos(a2) * 520, C + Math.sin(a2) * 520, E_BORN));
+  }
+  /* プレイヤー近傍のNPC維持：近傍の個体数が下限を割っていたら、最も遠くの余剰個体を
+     画面の少し外（プレイヤーから 1,900〜2,600 のリング上）へ再配置して連鎖反応をプレイヤーの周りでも持続させる。
+     遠方の個体がなければ上限の範囲で新規スポーンする。再配置先が炉心の外に出る場合は中心寄りに丸める */
+  if (state === "playing") {
+    npcKeepT -= dt;
+    if (npcKeepT <= 0) {
+      npcKeepT = 0.4;
+      var nearCnt = 0, farIdx = -1, farD = NPC_FAR_R;
+      for (var qi = 0; qi < npcs.length; qi++) {
+        var qd = Math.hypot(npcs[qi].x - player.x, npcs[qi].y - player.y);
+        if (qd < NPC_NEAR_R) nearCnt++;
+        else if (qd > farD) { farD = qd; farIdx = qi; }
+      }
+      if (nearCnt < NPC_NEAR_MIN) {
+        var qa = Math.random() * Math.PI * 2, qr = 1900 + Math.random() * 700;
+        var qx = player.x + Math.cos(qa) * qr, qy = player.y + Math.sin(qa) * qr;
+        var qc = Math.hypot(qx - C, qy - C);
+        if (qc > 27000) { qx = C + (qx - C) / qc * 27000; qy = C + (qy - C) / qc * 27000; }
+        var qe = Math.pow(10, -1 + Math.random() * 6); // 初期配置と同じ 0.1 eV〜100 keV の一様（対数）エネルギー
+        if (farIdx >= 0) {
+          var qn = npcs[farIdx];
+          qn.x = qx; qn.y = qy; qn.E = qe; qn.life = 20 + Math.random() * 25; qn.heading = Math.random() * Math.PI * 2;
+          qn.warm = Math.random() * 1.5; // 再配置直後の即分裂も軽く分散する
+        } else if (npcs.length < 42) {
+          npcs.push(spawnNpc(qx, qy, qe));
+        }
+      }
+    }
+  }
+}
+var molTick = 0;
+function updateMolecules(dt) {
+  molTick++;
+  var molSpd = gameSpeed(E_THERMAL); // 水分子の移動速度は漂流・追跡とも「0.025 eV（熱中性子）相当」の速さ（約336 unit/s）に統一する
+  for (var i = 0; i < molecules.length; i++) {
+    var m = molecules[i];
+    if (m.cool > 0) m.cool -= dt;
+    m.vx += (Math.random() - 0.5) * 70 * dt;
+    m.vy += (Math.random() - 0.5) * 70 * dt;
+    if (m.chase && state === "playing") { // 追跡型の水分子：0.025 eV相当の速さで中性子を追う（熱化した中性子とは同速、高速中性子には追いつけない）
+      var pdx = player.x - m.x, pdy = player.y - m.y, pd = Math.sqrt(pdx * pdx + pdy * pdy) || 1;
+      if (pd < 2150) { m.vx += pdx / pd * molSpd * 2.4 * dt; m.vy += pdy / pd * molSpd * 2.4 * dt; }
+    }
+    var sp = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
+    var cap = molSpd;
+    if (sp > cap) { m.vx *= cap / sp; m.vy *= cap / sp; }
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    if (m.zone === "core") {
+      /* 集合体の押し出しチェックは重いので、分子ごとに数フレームに1回へ間引く（分子は遅いので十分） */
+      if ((i + molTick) % 4 === 0) {
+        var a = assemblyAtGrid(m.x, m.y);
+        if (a) { // 集合体の中に入ったら最寄りの外へ押し出す
+          var ox = m.x - a.x, oy = m.y - a.y, h = a.size / 2 + 20;
+          if (Math.abs(ox) > Math.abs(oy)) { m.x = a.x + Math.sign(ox || 1) * h; m.vx = -m.vx; }
+          else { m.y = a.y + Math.sign(oy || 1) * h; m.vy = -m.vy; }
+        }
+      }
+      var ddx = m.x - C, ddy = m.y - C, d = Math.sqrt(ddx * ddx + ddy * ddy);
+      if (d > R_CORE - 80) { m.x = C + ddx / d * (R_CORE - 80); m.y = C + ddy / d * (R_CORE - 80); }
+    }
+  }
+}
+/* ---------- 敵：ホウ素（吸収役） ----------
+通常時：0.5 MeV相当の速さでランダムウォーク。
+感知したら：その時点のプレイヤー方向を狙いとして固定し、短い予備動作（身構え）のあと直線で突進する。
+突進中は一切方向転換しないので、横にかわせる。接触したら即吸収（猶予なし）。 */
+function updateBoron(dt) {
+  var p = player;
+  boronTick++;
+  var wanderSpd = gameSpeed(0.5e6);        // 通常時の速さは「0.5 MeVの中性子相当」に固定
+  var chargeSpd = gameSpeed(1.0e6) * 1.3;  // 突進速度（直線のみ）
+  var pd0 = Math.hypot(p.x - C, p.y - C);
+  /* 召喚：頻度 SUMMON_FREQ×(escapes+1) 回/秒で、プレイヤーから画面約2つ分先へ確率的に出現させる。
+     脱走（漏洩）するごとに頻度が上がり、周回ごとに圧が増す。襲ってくるのは感知範囲内の個体だけ */
+  summonAcc += SUMMON_FREQ * (escapes + 1) * dt;
+  while (summonAcc >= 1) {
+    summonAcc -= 1;
+    if (boron.length < BORON_MAX) summonBoron();
+  }
+  if (beepT > 0) beepT -= dt;
+  boronChasing = 0; boronWinding = 0; nearestChaseDist = 1e9;
+  for (var i = boron.length - 1; i >= 0; i--) {
+    var b = boron[i];
+    var dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy);
+    /* プレイヤーから遠くなりすぎた個体は消去する（実在個体数を抑えて重くしない） */
+    if (d > boronDespawnDist()) { boron.splice(i, 1); continue; }
+    /* 反射材〜容器壁のゾーンにはホウ素は入らない（入った個体は取り除く） */
+    if (Math.hypot(b.x - C, b.y - C) >= R_CORE - 40) { boron.splice(i, 1); continue; }
+    /* 接触したら即吸収でゲームオーバー（従来の接触猶予は廃止。シールド中だけは例外）。プレイヤーが反射材〜容器壁のゾーンにいる間はホウ素に捕まらない */
+    if (d < 118 && p.shield <= 0 && pd0 < R_CORE) { finishGame(false, "boron"); return; }
+    if (b.cd > 0) b.cd -= dt;
+    var bd2 = Math.hypot(b.x - C, b.y - C);
+    if (b.mode === "windup") {
+      /* 予備動作：狙い（感知した瞬間の方向）を固定したまま身構える。少し後ろへ引くのが合図 */
+      boronWinding++; boronChasing++;
+      if (d < nearestChaseDist) nearestChaseDist = d;
+      b.x -= Math.cos(b.aim) * 70 * dt;
+      b.y -= Math.sin(b.aim) * 70 * dt;
+      b.wt -= dt;
+      if (b.wt <= 0) { b.mode = "charge"; b.ct = 1.5; tone(240, 680, 0.12, "square", 0.05); }
+    } else if (b.mode === "charge") {
+      /* 突進：狙いの方向へ直進するだけ。方向転換は一切しない */
+      boronChasing++;
+      if (d < nearestChaseDist) nearestChaseDist = d;
+      b.x += Math.cos(b.aim) * chargeSpd * dt;
+      b.y += Math.sin(b.aim) * chargeSpd * dt;
+      b.ct -= dt;
+      if (b.ct <= 0 || bd2 > R_CORE - 60) {
+        b.mode = "wander"; b.cd = 2.5; /* 突進し終わったあとは少し間を置かないと再感知しない */
+        b.heading = b.aim + (Math.random() - 0.5) * 1.2;
+      }
+    } else { /* wander */
+      /* 感知：範囲内に入ったら、その瞬間のプレイヤー方向を狙いにして予備動作へ */
+      if (d < BORON_SENSE && b.cd <= 0) {
+        b.mode = "windup"; b.wt = 0.45; b.aim = Math.atan2(dy, dx);
+        ripple(b.x, b.y, "#ff8a5f", false);
+        continue;
+      }
+      /* 負荷対策：遠方の漂流個体は4フレームに1回だけ移動更新する（感知と接触の判定は毎フレーム） */
+      if (d > 3400 && ((i + boronTick) % 4) !== 0) continue;
+      /* ランダムウォーク：0.5 MeV相当の速さで不規則に漂う */
+      b.heading += (Math.random() - 0.5) * 2.4 * dt;
+      b.x += Math.cos(b.heading) * wanderSpd * dt;
+      b.y += Math.sin(b.heading) * wanderSpd * dt;
+      if (bd2 > R_CORE - 160) b.heading = Math.atan2(C - b.y, C - b.x);
+    }
+  }
+  if (boronChasing > 0 && nearestChaseDist < 1100 && beepT <= 0) { tone(1180, 880, 0.06, "square", 0.045); beepT = 0.5; }
+}
+function updateParticles(dt) {
+  for (var i = particles.length - 1; i >= 0; i--) {
+    var q = particles[i];
+    q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
+    if (q.life <= 0) particles.splice(i, 1);
+  }
+}
+function updateRipples(dt) {
+  for (var i = ripples.length - 1; i >= 0; i--) {
+    var r = ripples[i];
+    r.r += (r.big ? 1050 : 600) * dt; r.life -= dt;
+    if (r.life <= 0) ripples.splice(i, 1);
+  }
+}
+function updateCamera(dt) {
+  var k = 1 - Math.exp(-dt / 0.35);
+  /* カメラの先行移動：速度方向の少し先を映す（高速移動では先行量を抑えてプレイヤーが画面外に寄りすぎないようにする） */
+  var leadX = player.vx * 0.38, leadY = player.vy * 0.38;
+  var leadL = Math.hypot(leadX, leadY);
+  if (leadL > 380) { leadX *= 380 / leadL; leadY *= 380 / leadL; }
+  var tx = player.x + leadX, ty = player.y + leadY;
+  cam.x += (tx - cam.x) * k;
+  cam.y += (ty - cam.y) * k;
+  var halfW = viewCur / 2, halfH = viewH() / 2;
+  cam.x = Math.max(halfW, Math.min(WORLD - halfW, cam.x));
+  cam.y = Math.max(halfH, Math.min(WORLD - halfH, cam.y));
+}
+
+/* ---------- 終了処理 ---------- */
+var overlay = document.getElementById("overlay");
+var ovTitle = document.getElementById("ovTitle");
+var ovText = document.getElementById("ovText");
+var ovScore = document.getElementById("ovScore");
+var ovButton = document.getElementById("ovButton");
+var stageEl = document.getElementById("stage");
+
+function fmtClock(t) {
+  var m = Math.floor(t / 60), s = t - m * 60;
+  return (m > 0 ? m + "分" : "") + s.toFixed(1) + "秒";
+}
+/* 脱走成功（周回形式）：スコア+1し、中心に新しい中性子としてリスポーンしてプレイ続行 */
+function doEscape() {
+  var p = player;
+  escapes++;
+  sfx.win();
+  burst(p.x, p.y, "#4cc38a", 26);
+  burst(p.x, p.y, "#ffffff", 10);
+  /* リスポーン：位置は中心、エネルギーは初期値（分裂直後の高速中性子）に戻す。世代・分裂回数・経過時間は通算のまま */
+  p.x = C; p.y = C;
+  p.E = E_BORN;
+  p.heading = Math.random() * Math.PI * 2;
+  var sp = gameSpeed(p.E) * 0.6;
+  p.vx = Math.cos(p.heading) * sp; p.vy = Math.sin(p.heading) * sp;
+  p.trail = [];
+  p.shield = 2.5; p.molCool = 0; p.boost = 0;
+  /* リスポーン時はホウ素をリセット（全消去）し、召喚方式で再開する。召喚頻度は新しい脱走回数ぶん上がった状態で続く */
+  boron = [];
+  summonAcc = 0;
+  reflArmed = true; vesselArmed = true; vesselPass = false;
+  cam.x = p.x; cam.y = p.y;
+  flashMsg = "脱走成功！" + escapes + " 回目（ホウ素の出現頻度アップ／配置リセット）"; /* 演出テキストに倍率表示は出さない */
+  flashTime = 1.8; flashX = p.x; flashY = p.y;
+}
+function finishGame(won, cause) {
+  state = "lost";
+  var p = player;
+  var dist = Math.round(travel / PX_PER_M);
+  var causeText = "";
+  if (cause === "rod") causeText = "制御棒の B-10 に吸収された…。制御棒の近くでは吸収判定が及び、熱中性子は特に吸収されやすいので、高速のうちに離れるか、近づかないのが正解。";
+  if (cause === "resonance") causeText = "共鳴エネルギー帯で U-238 に捕獲された…。数 eV〜数百 eV は危険な帯域です。";
+  if (cause === "boron") causeText = "ホウ素（B-10）に吸収された…。ホウ素は普段ゆっくり漂い、感知すると身構えてから直線で突進してきます。突進中は曲がってこないので、予告の破線を見て横にかわすのが正解。接触した時点で即吸収です。";
+  if (cause === "xenon") causeText = "Xe-135（キセノン135）の雲に吸収された…。分裂で生まれる毒物で、熱中性子への吸収断面積は約265万 barn と桁違い。分裂した場所の近くには近づかないのが正解。";
+  if (cause === "gd") causeText = "Gd（ガドリニウム、可燃性毒物）に吸収された…。燃料集合体に埋め込まれた固定型の毒物で、特に熱中性子をよく吸います。";
+  var score = calcScore();
+  var nuB = fissStats.byNu;
+  ovTitle.textContent = "吸収された…";
+  ovScore.hidden = false;
+  ovScore.textContent = "スコア " + score.toLocaleString("ja-JP") + " 点";
+  /* 結果表示は構造化する：死因は独立した段落、記録は項目ごとの行、スコア内訳は表、締めの一言は独立行。
+     数値・文言自体は従来どおり */
+  ovText.textContent = causeText;
+  var recRows = [
+    ["脱走", escapes + " 回（最終の分裂倍率 " + fissionMultText() + "）"],
+    ["世代・時間", p.gen + " 代目 ／ " + fmtClock(elapsed) + " で終了 ／ 移動距離 約" + dist + " m"],
+    ["総分裂", fissStats.total.toLocaleString("ja-JP") + " 回（自分 " + p.fissions + " 回＋子孫の分裂）"],
+    ["発生中性子", "合計 " + fissStats.neutrons.toLocaleString("ja-JP") + " 個"],
+    ["ν 内訳", "2個 ×" + nuB[2] + " ／ 3個 ×" + nuB[3] + " ／ 4個 ×" + nuB[4] + " ／ 1個 ×" + nuB[1] + " ／ 5個 ×" + nuB[5]],
+    ["累計エネルギー", Math.round(fissStats.energyMeV).toLocaleString("ja-JP") + " MeV（約 " + fmtJ(fissStats.energyMeV) + "）"]
+  ];
+  var recHtml = "";
+  for (var ri = 0; ri < recRows.length; ri++) {
+    recHtml += '<div class="row"><span class="k">' + recRows[ri][0] + '</span><span class="v">' + recRows[ri][1] + "</span></div>";
+  }
+  document.getElementById("ovRec").innerHTML = recHtml;
+  var ePts = energyPoints();
+  var escCalc;
+  if (escapes === 0) { escCalc = "0 回"; }
+  else {
+    var escParts = [], escLim = Math.min(escapes, 6);
+    for (var ei = 0; ei < escLim; ei++) escParts.push((10000 * Math.pow(2, ei)).toLocaleString("ja-JP"));
+    escCalc = escParts.join("＋") + (escapes > 6 ? "＋…" : "") + "（倍々）";
+  }
+  document.getElementById("ovBreakdown").innerHTML =
+    "<tr><td>脱走</td><td class=\"calc\">" + escCalc + "</td><td class=\"n\">" + escapeBonus().toLocaleString("ja-JP") + "</td></tr>" +
+    "<tr><td>総分裂</td><td class=\"calc\">" + fissStats.total.toLocaleString("ja-JP") + " × 10</td><td class=\"n\">" + (fissStats.total * 10).toLocaleString("ja-JP") + "</td></tr>" +
+    "<tr><td>発生中性子</td><td class=\"calc\">" + fissStats.neutrons.toLocaleString("ja-JP") + " × 5</td><td class=\"n\">" + (fissStats.neutrons * 5).toLocaleString("ja-JP") + "</td></tr>" +
+    "<tr><td>発電エネルギー</td><td class=\"calc\">100 MeV ごとに +2</td><td class=\"n\">" + ePts.toLocaleString("ja-JP") + "</td></tr>" +
+    "<tr class=\"total\"><td>合計</td><td></td><td class=\"n\">" + score.toLocaleString("ja-JP") + " 点</td></tr>";
+  document.getElementById("ovFinal").textContent = "漏れ出た中性子は臨界の維持には使えませんが、この記録は君のものです。";
+  document.getElementById("ovResult").hidden = false;
+  sfx.lose();
+  ovButton.textContent = "もう一度挑戦";
+  overlay.hidden = false;
+}
+/* スタート操作のついでにブラウザの全画面化も試みる（失敗してもゲームはそのまま始まる） */
+function tryFullscreen() {
+  if (document.fullscreenElement) return;
+  if (stageEl.classList.contains("pseudo-fs") && !stageEl.requestFullscreen) return;
+  if (stageEl.requestFullscreen) {
+    try {
+      var pr = stageEl.requestFullscreen();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+}
+function startGame() {
+  ensureAudio();
+  tryFullscreen();
+  resetGame();
+  state = "playing";
+  ovScore.hidden = true;
+  document.getElementById("ovResult").hidden = true;
+  overlay.hidden = true;
+  canvas.focus();
+}
+ovButton.addEventListener("click", startGame);
+/* 表示は全画面のみ：キャンバスを縦長にしてビューポートの高さいっぱい（100dvh）に使う。
+   内部解像度は画面のアスペクト比に合わせて縦長化し、ウィンドウのリサイズ時も追随させる */
+function syncFsSize() {
+  var fw = Math.round(1240 * window.innerWidth / Math.max(1, window.innerHeight));
+  fw = Math.max(520, Math.min(1240, fw));
+  setCanvasSize(fw, 1240);
+}
+document.addEventListener("fullscreenchange", syncFsSize);
+stageEl.classList.add("pseudo-fs");
+syncFsSize();
+window.addEventListener("resize", syncFsSize);
+
+
+/* ---------- 描画（俯瞰・疑似3D：色面＋影と高さで奥行き） ---------- */
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function vis(x, y, m) {
+  return Math.abs(x - cam.x) < viewCur / 2 + m && Math.abs(y - cam.y) < viewH() / 2 + m;
+}
+function shadowEllipse(x, y, rx, ry) {
+  ctx.beginPath();
+  ctx.ellipse(x + 6, y + 10, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fill();
+}
+function drawScene(now) {
+  var S = CW / viewCur, vH = viewH();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, CW, CH);
+  ctx.fillStyle = "#10151d"; ctx.fillRect(0, 0, CW, CH);
+  ctx.save();
+  ctx.scale(S, S);
+  ctx.translate(viewCur / 2 - cam.x, vH / 2 - cam.y);
+
+  /* 格納容器内の床 */
+  var vx0 = cam.x - viewCur / 2 - 200, vy0 = cam.y - vH / 2 - 200;
+  ctx.fillStyle = "#151b25"; ctx.fillRect(vx0, vy0, viewCur + 400, vH + 400);
+  ctx.strokeStyle = "rgba(255,255,255,0.045)"; ctx.lineWidth = 2;
+  var g0 = Math.floor(vx0 / 150) * 150;
+  for (var gx = g0; gx < vx0 + viewCur + 400; gx += 150) { ctx.beginPath(); ctx.moveTo(gx, vy0); ctx.lineTo(gx, vy0 + vH + 400); ctx.stroke(); }
+  var g1 = Math.floor(vy0 / 150) * 150;
+  for (var gy = g1; gy < vy0 + vH + 400; gy += 150) { ctx.beginPath(); ctx.moveTo(vx0, gy); ctx.lineTo(vx0 + viewCur + 400, gy); ctx.stroke(); }
+
+  drawPipes(now);
+
+  /* 反射材リング（下地） */
+  ctx.beginPath(); ctx.arc(C, C, R_REFL_OUT, 0, Math.PI * 2); ctx.fillStyle = "#a79bdb"; ctx.fill();
+  /* ダウンカマー（水） */
+  ctx.beginPath(); ctx.arc(C, C, R_VESSEL_IN, 0, Math.PI * 2); ctx.fillStyle = "#2c546e"; ctx.fill();
+  /* 炉心（水） */
+  ctx.beginPath(); ctx.arc(C, C, R_CORE, 0, Math.PI * 2); ctx.fillStyle = "#35648c"; ctx.fill();
+  ctx.beginPath(); ctx.arc(C, C, R_CORE * 0.55, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.fill();
+
+  /* 反射材ゾーン：冷却材（青）とはっきり区別できる帯として描く（ラベンダー地＋斜めストライプ＋両端の縁取り＋「反射材」ラベルを円周上に配置） */
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(C, C, R_REFL_OUT, 0, Math.PI * 2);
+  ctx.arc(C, C, R_CORE, 0, Math.PI * 2, true);
+  ctx.fillStyle = "#a79bdb"; ctx.fill();
+  ctx.clip();
+  ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 34;
+  for (var hx = C - R_REFL_OUT - 400; hx < C + R_REFL_OUT + 400; hx += 340) {
+    ctx.beginPath(); ctx.moveTo(hx, C - R_REFL_OUT - 200); ctx.lineTo(hx + R_REFL_OUT * 0.55, C + R_REFL_OUT + 200); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(C, C, R_CORE, 0, Math.PI * 2);
+  ctx.strokeStyle = "#6f5fb8"; ctx.lineWidth = 9; ctx.stroke();
+  ctx.beginPath(); ctx.arc(C, C, R_REFL_OUT, 0, Math.PI * 2);
+  ctx.strokeStyle = "#6f5fb8"; ctx.lineWidth = 9; ctx.stroke();
+  ctx.fillStyle = "rgba(32,22,64,.88)";
+  ctx.font = "800 40px 'Noto Sans JP', sans-serif"; ctx.textAlign = "center";
+  for (var la2 = 0; la2 < 8; la2++) {
+    var lang = la2 * Math.PI / 4 + Math.PI / 8, lrm = (R_CORE + R_REFL_OUT) / 2;
+    ctx.fillText("反射材", C + Math.cos(lang) * lrm, C + Math.sin(lang) * lrm + 14);
+  }
+
+  drawBaffles(now);
+  drawAssemblies(now);
+  drawVoids(now);
+  drawMolecules(now);
+  drawBoron(now);
+  drawXenon(now);
+
+  /* 圧力容器（ノズル部を除いて描く。落影で重みを出す） */
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 12;
+  ctx.strokeStyle = "#9aa3ad"; ctx.lineWidth = R_VESSEL_OUT - R_VESSEL_IN;
+  ctx.beginPath(); ctx.arc(C, C, (R_VESSEL_IN + R_VESSEL_OUT) / 2, NOZZLE_HALF, Math.PI - NOZZLE_HALF); ctx.stroke();
+  ctx.beginPath(); ctx.arc(C, C, (R_VESSEL_IN + R_VESSEL_OUT) / 2, Math.PI + NOZZLE_HALF, Math.PI * 2 - NOZZLE_HALF); ctx.stroke();
+  ctx.beginPath(); ctx.arc(C, C, R_VESSEL_OUT - 2, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(C, C, R_VESSEL_IN + 2, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 4; ctx.stroke();
+  ctx.restore();
+
+  /* 領域ラベル */
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(255,255,255,.6)";
+  ctx.font = "500 24px 'Noto Sans JP', sans-serif";
+  ctx.fillText("炉心（燃料集合体＋水）", C, C - R_CORE + 40);
+  ctx.fillText("原子炉圧力容器", C, C + R_VESSEL_OUT + 220);
+
+  /* NPC中性子 */
+  for (var i = 0; i < npcs.length; i++) {
+    var n = npcs[i];
+    if (!vis(n.x, n.y, 60)) continue;
+    shadowEllipse(n.x, n.y, 17, 8);
+    ctx.beginPath(); ctx.arc(n.x, n.y, 13, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(215,230,242,.8)"; ctx.fill();
+  }
+  /* 波紋 */
+  for (var rj = 0; rj < ripples.length; rj++) {
+    var rp = ripples[rj];
+    ctx.globalAlpha = Math.max(0, rp.life / rp.max) * 0.8;
+    ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+    ctx.strokeStyle = rp.color; ctx.lineWidth = rp.big ? 6 : 4; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  /* パーティクル */
+  for (var pj = 0; pj < particles.length; pj++) {
+    var q = particles[pj];
+    ctx.globalAlpha = Math.max(0, q.life / q.max);
+    ctx.beginPath(); ctx.arc(q.x, q.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = q.color; ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  drawPlayer(now);
+  ctx.restore();
+
+  drawScreenFx(now);
+}
+function drawPipes(now) {
+  var nw = Math.tan(NOZZLE_HALF) * (PIPE_END - R_VESSEL_OUT);
+  var sides = [1, -1];
+  for (var si = 0; si < 2; si++) {
+    var s = sides[si];
+    var x0 = s > 0 ? C + R_VESSEL_OUT - 10 : C - PIPE_END;
+    var w = PIPE_END - R_VESSEL_OUT + 10;
+    /* 影と側面 */
+    ctx.fillStyle = "rgba(0,0,0,.30)"; ctx.fillRect(x0 + 16, C - nw + 30, w, nw * 2);
+    ctx.fillStyle = "#39424e"; ctx.fillRect(x0, C - nw + 18, w, nw * 2);
+    ctx.fillStyle = "#4b5766"; ctx.fillRect(x0, C - nw, w, nw * 2);
+    ctx.fillStyle = "#20262e"; ctx.fillRect(x0 + (s > 0 ? 85 : 20), C - nw + 20, w - 105, nw * 2 - 40);
+    /* 出口の緑の光 */
+    var ex = s > 0 ? C + PIPE_END - 40 : C - PIPE_END;
+    ctx.fillStyle = "#4cc38a"; ctx.fillRect(ex, C - nw + 10, 40, nw * 2 - 20);
+    /* ノズル位置のビーコン：出口で脈動する二重リング＋外向きの大きな矢印で、遠くからでも場所が分かるようにする */
+    var bx = C + s * (PIPE_END - 60), pulse = REDUCED ? 0 : Math.sin(now / 300) * 26;
+    ctx.beginPath(); ctx.arc(bx, C, 150 + pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(76,195,138,.85)"; ctx.lineWidth = 13; ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, C, 235 - pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(76,195,138,.45)"; ctx.lineWidth = 8; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx + s * 300, C);
+    ctx.lineTo(bx + s * 120, C - 95);
+    ctx.lineTo(bx + s * 120, C + 95);
+    ctx.closePath(); ctx.fillStyle = "#4cc38a"; ctx.fill();
+    /* ラベル：暗いピル地に大きな文字で「出口ノズル」 */
+    ctx.font = "800 52px 'Noto Sans JP', sans-serif"; ctx.textAlign = "center";
+    var ltxt = "出口ノズル";
+    var lw2 = ctx.measureText(ltxt).width + 56;
+    var lx = C + s * (R_VESSEL_OUT + 340), ly = C - nw - 128;
+    rr(lx - lw2 / 2, ly - 46, lw2, 76, 16); ctx.fillStyle = "rgba(6,26,16,.88)"; ctx.fill();
+    ctx.strokeStyle = "#4cc38a"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#b9f4d4";
+    ctx.fillText(ltxt, lx, ly + 14);
+  }
+}
+function drawVoids(now) {
+  for (var i = 0; i < voids.length; i++) {
+    var v = voids[i];
+    if (!vis(v.x, v.y, v.r + 120)) continue;
+    var fadeIn = Math.min(1, v.age / 1.2), fadeOut = Math.min(1, (v.maxLife - v.age) / 2.5);
+    var f = Math.max(0, Math.min(fadeIn, fadeOut));
+    if (f <= 0) continue;
+    var R = v.r * (0.55 + 0.45 * f);
+    var g = ctx.createRadialGradient(v.x, v.y, 4, v.x, v.y, R);
+    g.addColorStop(0, "rgba(235,248,255," + (0.30 * f) + ")");
+    g.addColorStop(0.7, "rgba(200,235,250," + (0.20 * f) + ")");
+    g.addColorStop(1, "rgba(200,235,250,0)");
+    ctx.beginPath(); ctx.arc(v.x, v.y, R, 0, Math.PI * 2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); ctx.arc(v.x, v.y, R, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(235,248,255," + (0.55 * f) + ")"; ctx.lineWidth = 3; ctx.setLineDash([18, 14]); ctx.stroke(); ctx.setLineDash([]);
+    /* 上昇する泡 */
+    for (var bi = 0; bi < 16; bi++) {
+      var seed = bi * 2.399 + v.ph;
+      var bx0 = Math.cos(seed) * R * 0.78, bxr = 9 + (bi % 5) * 4;
+      var rise = ((now / (26 + (bi % 4) * 7) + bi * 67) % (R * 1.7)) - R * 0.85;
+      var bx = v.x + bx0 + Math.sin(now / 500 + seed * 3) * 14;
+      var by = v.y + rise;
+      var bd = Math.hypot(bx - v.x, by - v.y);
+      if (bd > R - 12) continue;
+      ctx.beginPath(); ctx.arc(bx, by, bxr, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255," + (0.35 * f) + ")"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255," + (0.7 * f) + ")"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx - bxr * 0.3, by - bxr * 0.3, bxr * 0.32, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255," + (0.8 * f) + ")"; ctx.fill();
+    }
+    ctx.fillStyle = "rgba(240,250,255," + (0.9 * f) + ")";
+    ctx.font = "700 24px 'Noto Sans JP', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("ボイド（蒸気）減速なし", v.x, v.y - R - 12);
+  }
+}
+function drawBaffles(now) {
+  /* 冷却材の流れ（内向きの矢印） */
+  ctx.fillStyle = "rgba(220,245,255,.5)";
+  var fr = (R_CORE + R_REFL_OUT) / 2;
+  for (var a = 0; a < Math.PI * 2; a += 0.42) {
+    var off = Math.sin(now / 600 + a * 3) * 30;
+    var fx = C + Math.cos(a) * (fr + off), fy = C + Math.sin(a) * (fr + off);
+    if (!vis(fx, fy, 150)) continue;
+    ctx.save();
+    ctx.translate(fx, fy); ctx.rotate(a + Math.PI);
+    ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(-17, -15); ctx.lineTo(-17, 15); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  /* バッフル板：側面（暗色）と落影で高さを出す */
+  for (var i = 0; i < baffles.length; i++) {
+    var bp = baffles[i];
+    var bx = C + Math.cos(bp.ang) * bp.r, by = C + Math.sin(bp.ang) * bp.r;
+    if (!vis(bx, by, 800)) continue;
+    var w = 2 * bp.halfAng * bp.r, t = bp.halfThick * 2;
+    ctx.save();
+    ctx.translate(bx, by); ctx.rotate(bp.ang + Math.PI / 2);
+    ctx.fillStyle = "rgba(0,0,0,.32)"; ctx.fillRect(-w / 2 + 18, -t / 2 + 33, w, t);
+    ctx.fillStyle = "#272e37"; ctx.fillRect(-w / 2, -t / 2 + 20, w, t);
+    var bg2 = ctx.createLinearGradient(0, -t / 2, 0, t / 2);
+    bg2.addColorStop(0, "#57626f"); bg2.addColorStop(1, "#39424e");
+    ctx.fillStyle = bg2; ctx.fillRect(-w / 2, -t / 2, w, t);
+    ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(-w / 2, -t / 2, w, 6);
+    ctx.restore();
+  }
+}
+function drawBoron(now) {
+  for (var i = 0; i < boron.length; i++) {
+    var b = boron[i];
+    if (!vis(b.x, b.y, 150)) continue;
+    shadowEllipse(b.x, b.y, 47, 18);
+    var winding = b.mode === "windup", charging = b.mode === "charge";
+    if ((winding || charging) && state === "playing") {
+      /* 突進の予告／軌道：太く明るい赤〜オレンジの線で、燃料集合体（茶）や冷却材（水色）の上でも埋もれないようにする。
+         暗い縁取りの下地＋流れるダッシュ（アニメーション）＋矢印の先端＋終点マーカーで、細い破線でも視認できるようにする。
+         突進中も同じ軌道を表示し続けるので、来る方向が最後まで読める */
+      var aimLen = 1500;
+      var ex = b.x + Math.cos(b.aim) * aimLen, ey = b.y + Math.sin(b.aim) * aimLen;
+      var dashOff = REDUCED ? 0 : -((now / 28) % 64);
+      var lineAlpha = winding ? (REDUCED ? 0.95 : 0.78 + 0.22 * Math.sin(now / 70 + b.ph)) : 0.62;
+      ctx.lineCap = "round";
+      /* 下地（暗い縁取り）：明るい線を背景から浮かせる */
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ex, ey);
+      ctx.strokeStyle = "rgba(30,4,0,.62)"; ctx.lineWidth = 17; ctx.setLineDash([40, 24]); ctx.lineDashOffset = dashOff; ctx.stroke();
+      /* 本線：太く明るいオレンジレッド */
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ex, ey);
+      ctx.strokeStyle = "rgba(255,84,20," + lineAlpha + ")"; ctx.lineWidth = 10; ctx.setLineDash([40, 24]); ctx.lineDashOffset = dashOff; ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      /* 矢印の先端（終点方向） */
+      var ah = 58, aw = 30;
+      var ux = Math.cos(b.aim), uy = Math.sin(b.aim), px2 = -uy, py2 = ux;
+      ctx.beginPath();
+      ctx.moveTo(ex + ux * ah * 0.55, ey + uy * ah * 0.55);
+      ctx.lineTo(ex - ux * ah * 0.45 + px2 * aw, ey - uy * ah * 0.45 + py2 * aw);
+      ctx.lineTo(ex - ux * ah * 0.45 - px2 * aw, ey - uy * ah * 0.45 - py2 * aw);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(255,84,20," + Math.min(1, lineAlpha + 0.15) + ")"; ctx.fill();
+      ctx.strokeStyle = "rgba(30,4,0,.7)"; ctx.lineWidth = 4; ctx.stroke();
+      /* 終点マーカー：二重丸＋十字で着弾点を示す */
+      ctx.beginPath(); ctx.arc(ex, ey, 30, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,120,40,.95)"; ctx.lineWidth = 7; ctx.stroke();
+      ctx.beginPath(); ctx.arc(ex, ey, 13, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,214,120,.95)"; ctx.fill();
+      ctx.strokeStyle = "rgba(30,4,0,.65)"; ctx.lineWidth = 3; ctx.stroke();
+      if (charging && !REDUCED) {
+        /* 突進中：後方に残像ラインを引いて直進の勢いを見せる */
+        ctx.strokeStyle = "rgba(255,120,80,.5)"; ctx.lineWidth = 4;
+        for (var tl = 1; tl <= 3; tl++) {
+          ctx.beginPath();
+          ctx.moveTo(b.x - Math.cos(b.aim) * 52 * tl, b.y - Math.sin(b.aim) * 52 * tl);
+          ctx.lineTo(b.x - Math.cos(b.aim) * 52 * (tl + 0.7), b.y - Math.sin(b.aim) * 52 * (tl + 0.7));
+          ctx.stroke();
+        }
+      }
+      /* 予備動作中は速く点滅、突進中は赤い脈動リング＋「！」 */
+      var al = REDUCED ? 0.6 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(now / (winding ? 55 : 110) + b.ph));
+      ctx.beginPath(); ctx.arc(b.x, b.y, 78, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,64,40," + al + ")"; ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillStyle = winding ? "#ffb03a" : "#ff5340";
+      ctx.font = "800 56px 'M PLUS Rounded 1c', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("!", b.x, b.y - 68);
+    }
+    var g = ctx.createRadialGradient(b.x - 16, b.y - 18, 6, b.x, b.y, 50);
+    if (charging) { g.addColorStop(0, "#ffb59a"); g.addColorStop(0.55, "#c8452c"); g.addColorStop(1, "#571f14"); }
+    else if (winding) { g.addColorStop(0, "#ffe1a8"); g.addColorStop(0.55, "#e07b24"); g.addColorStop(1, "#5e2c08"); }
+    else { g.addColorStop(0, "#9a86b8"); g.addColorStop(0.55, "#5b4a68"); g.addColorStop(1, "#2e2438"); }
+    ctx.beginPath(); ctx.arc(b.x, b.y, 47, 0, Math.PI * 2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = charging ? "#571f14" : (winding ? "#5e2c08" : "#171021"); ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.fillStyle = "#f3e9ff";
+    ctx.font = "800 34px 'M PLUS Rounded 1c', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("B", b.x, b.y + 12);
+  }
+}
+function drawXenon(now) {
+  for (var i = 0; i < xenon.length; i++) {
+    var xe = xenon[i];
+    if (!vis(xe.x, xe.y, 420)) continue;
+    var fade = 1 - xe.age / xe.maxLife;
+    var appear = xe.age >= XE_GRACE ? 1 : 0.2 + 0.8 * Math.max(0, xe.age / XE_GRACE); // 発生直後1秒は薄くフェードイン＝まだ吸収判定が無効な合図
+    var R = xe.r * (0.55 + 0.45 * fade);
+    var pulse = REDUCED ? 1 : 1 + Math.sin(now / 420 + xe.ph) * 0.07;
+    var blobs = [[0, 0, 1], [0.55, 0.2, 0.62], [-0.5, 0.28, 0.58], [0.18, -0.5, 0.55], [-0.3, -0.42, 0.5]];
+    for (var bi = 0; bi < blobs.length; bi++) {
+      var bx = xe.x + blobs[bi][0] * R, by = xe.y + blobs[bi][1] * R, br = blobs[bi][2] * R * pulse;
+      var g = ctx.createRadialGradient(bx, by, 2, bx, by, br);
+      g.addColorStop(0, "rgba(140,240,150," + ((0.5 * fade + 0.12) * appear) + ")");
+      g.addColorStop(0.65, "rgba(70,190,90," + ((0.34 * fade + 0.08) * appear) + ")");
+      g.addColorStop(1, "rgba(40,150,70,0)");
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = g; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(xe.x, xe.y, R * pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(120,230,140," + ((0.4 * fade + 0.1) * appear) + ")"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "rgba(225,255,230," + ((0.75 * fade + 0.2) * appear) + ")";
+    ctx.font = "800 25px 'M PLUS Rounded 1c', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Xe", xe.x, xe.y + 8);
+  }
+}
+function drawAssemblies(now) {
+  var dangerPulse = 0.5 + 0.5 * Math.sin(now / 130);
+  for (var k = 0; k < allAsm.length; k++) {
+    var a = allAsm[k], h = a.size / 2;
+    if (!vis(a.x, a.y, a.size)) continue;
+    /* 影＋側面で高さを出す */
+    rr(a.x - h + 24, a.y - h + 44, a.size, a.size, 26);
+    ctx.fillStyle = "rgba(0,0,0,.30)"; ctx.fill();
+    if (a.type === "fuel") {
+      rr(a.x - h, a.y - h + 44, a.size, a.size, 26); ctx.fillStyle = "#6e4f1e"; ctx.fill();
+      var fg = ctx.createLinearGradient(a.x, a.y - h, a.x, a.y + h);
+      fg.addColorStop(0, "#6b5228"); fg.addColorStop(1, "#453219");
+      rr(a.x - h, a.y - h, a.size, a.size, 26); ctx.fillStyle = fg; ctx.fill();
+      ctx.strokeStyle = "rgba(255,200,120,.4)"; ctx.lineWidth = 3; ctx.stroke();
+      /* Uペレット */
+      for (var pi = -2; pi <= 2; pi++) for (var pj = -2; pj <= 2; pj++) {
+        var px = a.x + pi * (a.size / 5.2), py = a.y + pj * (a.size / 5.2);
+        ctx.beginPath(); ctx.arc(px, py, a.size * 0.032, 0, Math.PI * 2);
+        ctx.fillStyle = a.lowEnrich ? "#eec27f" : "#f5a83d"; ctx.fill();
+        ctx.strokeStyle = "#8a5a13"; ctx.lineWidth = 3; ctx.stroke();
+      }
+      if (a.gd) { // Gd（可燃性毒物）入り：紫のスポット円が固定型吸収スポット（当たり判定はこの円の中だけ。位置は集合体ごとに gdSpotPos で決定し、判定と一致させる）
+        var dsp = gdSpotPos(a);
+        ctx.beginPath(); ctx.arc(dsp.x, dsp.y, a.size * 0.27, 0, Math.PI * 2);
+        ctx.fillStyle = "#b45fd0"; ctx.fill();
+        ctx.strokeStyle = "#5e2472"; ctx.lineWidth = 4; ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 " + Math.round(a.size * 0.082) + "px 'M PLUS Rounded 1c', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Gd", dsp.x, dsp.y + a.size * 0.028);
+      }
+    } else {
+      rr(a.x - h, a.y - h + 44, a.size, a.size, 26); ctx.fillStyle = "#101216"; ctx.fill();
+      var cg = ctx.createLinearGradient(a.x, a.y - h, a.x, a.y + h);
+      cg.addColorStop(0, "#4a515b"); cg.addColorStop(1, "#2f343b");
+      rr(a.x - h, a.y - h, a.size, a.size, 26); ctx.fillStyle = cg; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#c8cdd4";
+      for (var qi = -2; qi <= 2; qi++) for (var qj = -2; qj <= 2; qj++) {
+        ctx.beginPath(); ctx.arc(a.x + qi * (a.size / 5.2), a.y + qj * (a.size / 5.2), a.size * 0.024, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#14161c";
+      var rods = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+      for (var ri = 0; ri < rods.length; ri++) {
+        ctx.beginPath(); ctx.arc(a.x + rods[ri][0] * a.size * 0.27, a.y + rods[ri][1] * a.size * 0.27, a.size * 0.047, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#e8b4c8"; ctx.lineWidth = 3; ctx.stroke();
+      }
+      /* 危険な制御棒は赤く点滅して警告 */
+      var pd = Math.hypot(a.x - player.x, a.y - player.y);
+      if (state === "playing" && pd < 820 && rateAbsorb(player.E) > 0.05) {
+        var al = REDUCED ? 0.55 : 0.25 + 0.55 * dangerPulse;
+        rr(a.x - h - 12, a.y - h - 12, a.size + 24, a.size + 24, 30);
+        ctx.strokeStyle = "rgba(255,64,48," + al + ")"; ctx.lineWidth = 5; ctx.stroke();
+      }
+    }
+  }
+}
+function drawMolecules(now) {
+  for (var i = 0; i < molecules.length; i++) {
+    var m = molecules[i];
+    if (!vis(m.x, m.y, 130)) continue;
+    shadowEllipse(m.x, m.y, 46, 18);
+    var wob = Math.sin(now / 300 + m.ph) * 0.15;
+    /* 水素2つは酸素を中心に実在の結合角104.5°（半角≒0.912 rad）で下向きに配置 */
+    var h1x = m.x + Math.cos(2.483 + wob) * 44, h1y = m.y + Math.sin(2.483 + wob) * 44;
+    var h2x = m.x + Math.cos(0.659 - wob) * 44, h2y = m.y + Math.sin(0.659 - wob) * 44;
+    ctx.fillStyle = "#eef3f6";
+    ctx.beginPath(); ctx.arc(h1x, h1y, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(h2x, h2y, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#7d8894"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(h1x, h1y, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(h2x, h2y, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(m.x, m.y, 34, 0, Math.PI * 2);
+    ctx.fillStyle = m.cool > 0 ? "#f0927f" : "#d95f4b"; ctx.fill();
+    ctx.strokeStyle = "#8f3226"; ctx.lineWidth = 3.4; ctx.stroke();
+  }
+}
+function drawPlayer(now) {
+  var p = player;
+  if (state === "won" || state === "lost") return;
+  for (var i = 0; i < p.trail.length; i++) {
+    var t = p.trail[i], f = i / p.trail.length;
+    ctx.beginPath(); ctx.arc(t.x, t.y, 7 + f * 8, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255," + (f * 0.35) + ")"; ctx.fill();
+  }
+  /* 残像：少し前の位置に半透明の球を残してスピード感を出す */
+  if (!REDUCED) {
+    for (var gi = 5; gi < p.trail.length; gi += 6) {
+      var gt = p.trail[gi], gf = gi / p.trail.length;
+      ctx.beginPath(); ctx.arc(gt.x, gt.y, 27 * gf, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255," + (gf * 0.14) + ")"; ctx.fill();
+    }
+  }
+  shadowEllipse(p.x, p.y, 31, 13);
+  /* ホウ素の感知範囲（この円に入ったホウ素が身構えて直線突進してくる） */
+  if (state === "playing") {
+    ctx.beginPath(); ctx.arc(p.x, p.y, BORON_SENSE, 0, Math.PI * 2);
+    ctx.strokeStyle = boronChasing > 0 ? "rgba(255,90,60,.35)" : "rgba(200,188,230,.16)";
+    ctx.lineWidth = 3; ctx.setLineDash([26, 30]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  var et = (Math.log10(p.E) - Math.log10(E_MIN)) / (Math.log10(E_MAX) - Math.log10(E_MIN));
+  var col = et > 0.55 ? "#ff9a3d" : (et > 0.22 ? "#ffd166" : "#7fd4ff");
+  var pulse = REDUCED ? 1 : 1 + Math.sin(now / 180) * 0.16;
+  ctx.beginPath(); ctx.arc(p.x, p.y, 59 * pulse, 0, Math.PI * 2);
+  ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.stroke();
+  ctx.beginPath(); ctx.arc(p.x, p.y, 84 * pulse, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 3.5; ctx.stroke();
+  /* 球体：グラデーションとハイライトで丸く見せる（矢印はなし） */
+  var sg = ctx.createRadialGradient(p.x - 10, p.y - 12, 3, p.x, p.y, 29);
+  sg.addColorStop(0, "#ffffff");
+  sg.addColorStop(0.45, "#fdfdfd");
+  sg.addColorStop(0.8, col);
+  sg.addColorStop(1, "rgba(20,24,34,.9)");
+  ctx.save();
+  ctx.shadowColor = col; ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.arc(p.x, p.y, 27, 0, Math.PI * 2);
+  ctx.fillStyle = sg; ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(p.x - 10, p.y - 12, 8, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.fill();
+  /* スピード線（速いときだけ後方に長く流す） */
+  var spdP = Math.hypot(p.vx, p.vy);
+  if (spdP > 700 && !REDUCED) {
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 3;
+    for (var sl = 0; sl < 11; sl++) {
+      var offA = p.heading + Math.PI + (Math.random() - 0.5) * 1.1;
+      var offD = 56 + Math.random() * 76;
+      var sx2 = p.x + Math.cos(offA) * offD, sy2 = p.y + Math.sin(offA) * offD;
+      var len = (spdP - 620) * (0.22 + Math.random() * 0.18);
+      ctx.beginPath();
+      ctx.moveTo(sx2, sy2);
+      ctx.lineTo(sx2 - Math.cos(p.heading) * len, sy2 - Math.sin(p.heading) * len);
+      ctx.stroke();
+    }
+  }
+  ctx.font = "700 21px 'Noto Sans JP', sans-serif"; ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(10,13,20,.72)";
+  var label = "あなた（" + p.gen + "代目）";
+  var tw = ctx.measureText(label).width + 16;
+  rr(p.x - tw / 2, p.y - 90, tw, 32, 12); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.fillText(label, p.x, p.y - 68);
+  if (p.shield > 0) {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 106, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(143,211,236,.7)"; ctx.lineWidth = 4;
+    ctx.setLineDash([16, 16]); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+function drawScreenFx(now) {
+  /* 周囲を落として奥行きを出すビネット */
+  var vg = ctx.createRadialGradient(CW / 2, CH / 2, Math.min(CW, CH) * 0.41, CW / 2, CH / 2, Math.hypot(CW, CH) * 0.52);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.34)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, CW, CH);
+  /* 危険時の縁取り（画面端） */
+  if (state === "playing") {
+    var prox = nearRodEdge < 250 ? (1 - nearRodEdge / 250) * clamp01(rateAbsorb(player.E) / 0.8) : 0;
+    var danger = Math.max(clamp01(hazardNow / 10), prox);
+    if (danger > 0.12) {
+      var pulseA = REDUCED ? 0.45 : 0.3 + 0.3 * (0.5 + 0.5 * Math.sin(now / 120));
+      ctx.strokeStyle = "rgba(230,50,40," + (danger * pulseA + danger * 0.25) + ")";
+      ctx.lineWidth = 16;
+      ctx.strokeRect(8, 8, CW - 16, CH - 16);
+    }
+  }
+  /* 出口方向インジケータ（出口が画面外のとき） */
+  if (state === "playing" || state === "paused") {
+    var p = player;
+    /* 出口は円周のどこでもよいので、最寄りの外方向（中心からプレイヤーを通る放射方向）を案内する */
+    var rdx = p.x - C, rdy = p.y - C, rdl = Math.hypot(rdx, rdy) || 1;
+    var tx = C + rdx / rdl * ESCAPE_R, ty = C + rdy / rdl * ESCAPE_R;
+    var sx = (tx - cam.x) * (CW / viewCur) + CW / 2, sy = (ty - cam.y) * (CH / viewH()) + CH / 2;
+    if (sx < -20 || sx > CW + 20 || sy < -20 || sy > CH + 20) {
+      var vx = sx - CW / 2, vy = sy - CH / 2, vl = Math.hypot(vx, vy) || 1;
+      var edgeR = Math.min(CW, CH) / 2 - 64;
+      var mx = CW / 2 + vx / vl * edgeR, my = CH / 2 + vy / vl * edgeR;
+      ctx.beginPath(); ctx.arc(mx, my, 27, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(10,20,16,.78)"; ctx.fill();
+      ctx.strokeStyle = "#4cc38a"; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.fillStyle = "#b9f4d4";
+      ctx.font = "700 15px 'Noto Sans JP', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("出口", mx, my + 5);
+      ctx.beginPath();
+      ctx.moveTo(mx + vx / vl * 38, my + vy / vl * 38);
+      ctx.lineTo(mx + (-vy / vl) * 9 + vx / vl * 24, my + (vx / vl) * 9 + vy / vl * 24);
+      ctx.lineTo(mx - (-vy / vl) * 9 + vx / vl * 24, my - (vx / vl) * 9 + vy / vl * 24);
+      ctx.closePath(); ctx.fillStyle = "#4cc38a"; ctx.fill();
+    }
+  }
+  /* フローティング・スティック表示：押した場所に土台円を出し、ノブは土台円の内側だけを動く。
+     土台円は指より大きく、ノブの現在位置と進行方向の矢印が指の外側からでも読める大きさにする */
+  if (drag.active && (state === "playing" || state === "paused")) {
+    var jv2 = joyVec(), sc = joyScale();
+    var steering = jv2.dl > joyDead();
+    /* 土台円（押し始めの位置が中心） */
+    ctx.beginPath(); ctx.arc(drag.ox, drag.oy, jv2.R, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(10,18,28,.38)"; ctx.fill();
+    ctx.strokeStyle = steering ? "rgba(143,211,236,.95)" : "rgba(255,255,255,.65)"; ctx.lineWidth = 2.5 * sc; ctx.stroke();
+    ctx.beginPath(); ctx.arc(drag.ox, drag.oy, jv2.R * 0.62, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 1.5 * sc; ctx.stroke();
+    /* 中心→ノブのガイド線と進行方向の矢印（土台円の縁まで伸ばすので指で隠れても向きが分かる） */
+    if (steering) {
+      var ja = Math.atan2(jv2.dy, jv2.dx);
+      ctx.beginPath(); ctx.moveTo(drag.ox, drag.oy);
+      ctx.lineTo(drag.ox + Math.cos(ja) * jv2.R, drag.oy + Math.sin(ja) * jv2.R);
+      ctx.strokeStyle = "rgba(143,211,236,.55)"; ctx.lineWidth = 3 * sc; ctx.stroke();
+      var tipX = drag.ox + Math.cos(ja) * (jv2.R + 9 * sc), tipY = drag.oy + Math.sin(ja) * (jv2.R + 9 * sc);
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(tipX + Math.cos(ja + 2.55) * 15 * sc, tipY + Math.sin(ja + 2.55) * 15 * sc);
+      ctx.lineTo(tipX + Math.cos(ja - 2.55) * 15 * sc, tipY + Math.sin(ja - 2.55) * 15 * sc);
+      ctx.closePath(); ctx.fillStyle = "#8fd3ec"; ctx.fill();
+    }
+    /* 中心点 */
+    ctx.beginPath(); ctx.arc(drag.ox, drag.oy, 4.5 * sc, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+    /* ノブ（指の現在位置ではなく、土台円内にクランプした相対位置に描く） */
+    var kr = jv2.R * 0.44;
+    ctx.beginPath(); ctx.arc(jv2.kx, jv2.ky, kr, 0, Math.PI * 2);
+    ctx.fillStyle = steering ? "rgba(143,211,236,.92)" : "rgba(220,232,242,.75)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2.5 * sc; ctx.stroke();
+    ctx.beginPath(); ctx.arc(jv2.kx - kr * 0.32, jv2.ky - kr * 0.34, kr * 0.30, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
+  }
+  /* 世代交代フラッシュ：プレイヤー（画面中央）に重ならないよう、画面上部寄りに表示する */
+  if (flashTime > 0 && state === "playing") {
+    var fy = Math.round(CH * 0.2);
+    ctx.fillStyle = "rgba(13,17,25,.55)";
+    ctx.fillRect(0, fy - 48, CW, 68);
+    ctx.fillStyle = "#ffd9a0";
+    ctx.font = "800 32px 'M PLUS Rounded 1c', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(flashMsg, CW / 2, fy - 4);
+  }
+  if (state === "paused") {
+    ctx.fillStyle = "rgba(13,17,25,.5)"; ctx.fillRect(0, 0, CW, CH);
+    ctx.fillStyle = "#fff"; ctx.font = "800 32px 'M PLUS Rounded 1c', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("一時停止中", CW / 2, CH / 2);
+  }
+}
+
+/* ---------- HUD更新 ---------- */
+var hudGen = document.getElementById("hudGen");
+var hudTime = document.getElementById("hudTime");
+var hudExit = document.getElementById("hudExit");
+var hudTravel = document.getElementById("hudTravel");
+var hudSpeed = document.getElementById("hudSpeed");
+var hudFission = document.getElementById("hudFission");
+var hudFissAll = document.getElementById("hudFissAll");
+var hudNeutrons = document.getElementById("hudNeutrons");
+var hudEnergy = document.getElementById("hudEnergy");
+var hudScore = document.getElementById("hudScore");
+var hudNuBreak = document.getElementById("hudNuBreak");
+var hudEscapes = document.getElementById("hudEscapes");
+var hudMult = document.getElementById("hudMult");
+var hudMult2 = document.getElementById("hudMult2");
+var hudWarn = document.getElementById("hudWarn");
+var sigF = document.getElementById("sigF"), sigRes = document.getElementById("sigRes"), sigA = document.getElementById("sigA"), sigXe = document.getElementById("sigXe");
+/* 画面内HUDの要素（エネルギー＝左上、ミニマップ＝右上、記録＝下部1行バーに整理） */
+var hudEl = document.getElementById("hud");
+var hudE2 = document.getElementById("hudE2"), hudClass2 = document.getElementById("hudClass2");
+var hudGaugeNeedle = document.getElementById("hudGaugeNeedle");
+var hudGen2 = document.getElementById("hudGen2"), hudTime2 = document.getElementById("hudTime2");
+var hudWall2 = document.getElementById("hudWall2"), hudBoron2 = document.getElementById("hudBoron2");
+var hudXe2 = document.getElementById("hudXe2"), hudEsc2 = document.getElementById("hudEsc2");
+var hudScore2 = document.getElementById("hudScore2");
+var hudWarn2 = document.getElementById("hudWarn2");
+var mmCtx = document.getElementById("minimap").getContext("2d");
+
+function drawMinimap() {
+  var g = mmCtx, S = 148, ctr = S / 2, k = ctr / (R_VESSEL_OUT + 600);
+  g.clearRect(0, 0, S, S);
+  g.beginPath(); g.arc(ctr, ctr, R_VESSEL_OUT * k, 0, Math.PI * 2); g.fillStyle = "#78828e"; g.fill();
+  g.beginPath(); g.arc(ctr, ctr, R_REFL_OUT * k, 0, Math.PI * 2); g.fillStyle = "#a79bdb"; g.fill();
+  g.beginPath(); g.arc(ctr, ctr, R_CORE * k, 0, Math.PI * 2); g.fillStyle = "#35648c"; g.fill();
+  g.fillStyle = "#4cc38a";
+  g.fillRect(ctr - PIPE_END * k, ctr - 7, (PIPE_END - R_VESSEL_OUT) * k, 14);
+  g.fillRect(ctr + R_VESSEL_OUT * k, ctr - 7, (PIPE_END - R_VESSEL_OUT) * k, 14);
+  /* ノズル位置のマーカー（ミニマップでも大きく目立たせる） */
+  g.beginPath(); g.arc(ctr - PIPE_END * k, ctr, 6, 0, Math.PI * 2); g.fillStyle = "#7fe3ae"; g.fill();
+  g.beginPath(); g.arc(ctr + PIPE_END * k, ctr, 6, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(ctr - PIPE_END * k, ctr, 10, 0, Math.PI * 2); g.strokeStyle = "#4cc38a"; g.lineWidth = 2.4; g.stroke();
+  g.beginPath(); g.arc(ctr + PIPE_END * k, ctr, 10, 0, Math.PI * 2); g.stroke();
+  /* エンティティ（ホウ素・Xe・ボイド・外周集合体など）は描かない：静的な地形だけの素朴な地図 */
+  var px = ctr + (player.x - C) * k, py = ctr + (player.y - C) * k;
+  g.beginPath(); g.arc(px, py, 4.6, 0, Math.PI * 2); g.strokeStyle = "#ffd166"; g.lineWidth = 1.6; g.stroke();
+  g.beginPath(); g.arc(px, py, 2.6, 0, Math.PI * 2); g.fillStyle = "#ffffff"; g.fill();
+}
+
+function fmtE(E) {
+  if (E >= 1e6) return [(E / 1e6).toFixed(2), "MeV"];
+  if (E >= 1e3) return [(E / 1e3).toFixed(2), "keV"];
+  if (E >= 1) return [E.toFixed(2), "eV"];
+  return [E.toFixed(3), "eV"];
+}
+function fmtBarn(s) { return (s >= 100 ? Math.round(s).toLocaleString("ja-JP") : s.toFixed(1)) + " barn"; }
+function supNum(n) {
+  var map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  return String(n).split("").map(function (c) { return map[c] || c; }).join("");
+}
+/* 累計発生エネルギーのジュール換算（1 MeV = 1.602×10⁻¹³ J） */
+function fmtJ(mev) {
+  var J = mev * 1.602e-13;
+  if (!(J > 0)) return "0 J";
+  var exp = Math.floor(Math.log10(J));
+  var mant = J / Math.pow(10, exp);
+  return mant.toFixed(1) + "×10" + supNum(exp) + " J";
+}
+var hudTick = 0;
+function updateHud() {
+  hudTick++;
+  if (hudTick % 3 !== 0) return;
+  var p = player, f = fmtE(p.E);
+  var cls = p.E >= 1e5 ? "高速中性子" : (p.E >= 0.5 ? "熱外中性子（エピサーマル）" : "熱中性子");
+  if (p.E >= 5 && p.E <= 500) cls += " ／ 共鳴エネルギー帯";
+  var t = (Math.log10(p.E) - Math.log10(E_MIN)) / (Math.log10(E_MAX) - Math.log10(E_MIN));
+  hudGen.textContent = p.gen + " 代目";
+  hudTime.textContent = fmtClock(elapsed);
+  var distC = Math.hypot(p.x - C, p.y - C);
+  hudExit.textContent = "あと " + Math.max(0, Math.round((ESCAPE_R - distC) / PX_PER_M)) + " m";
+  hudTravel.textContent = Math.round(travel / PX_PER_M) + " m";
+  hudSpeed.textContent = Math.round(realSpeed(p.E)).toLocaleString("ja-JP") + " m/s";
+  hudFission.textContent = p.fissions + " 回";
+  hudEscapes.textContent = escapes + " 回";
+  if (hudMult) hudMult.textContent = fissionMultText();
+  if (hudMult2) hudMult2.textContent = "×" + fissionMultiplier().toLocaleString("ja-JP");
+  hudFissAll.textContent = fissStats.total + " 回";
+  hudNeutrons.textContent = fissStats.neutrons + " 個";
+  hudEnergy.textContent = Math.round(fissStats.energyMeV).toLocaleString("ja-JP") + " MeV" + (fissStats.energyMeV >= 1000 ? "（約 " + fmtJ(fissStats.energyMeV) + "）" : "");
+  hudScore.textContent = calcScore().toLocaleString("ja-JP") + " 点";
+  hudNuBreak.textContent = "分裂1回で出た中性子の数の内訳： 2個 ×" + fissStats.byNu[2] + " ／ 3個 ×" + fissStats.byNu[3] + " ／ 4個 ×" + fissStats.byNu[4] + " ／ 1個 ×" + fissStats.byNu[1] + " ／ 5個 ×" + fissStats.byNu[5] + "（総分裂 " + fissStats.total + " 回、自分＋子孫の全分裂）";
+  sigF.textContent = fmtBarn(sigmaFission(p.E));
+  sigRes.textContent = fmtBarn(sigmaResonance(p.E));
+  sigA.textContent = fmtBarn(sigmaAbsorbB10(p.E));
+  sigXe.textContent = fmtBarn(sigmaXe135(p.E));
+  /* 警告 */
+  var warn = "", kind = "", blink = false;
+  if (state === "playing") {
+    var asm = assemblyAt(p.x, p.y);
+    if (asm && asm.type === "control" && rateAbsorb(p.E) > 0.06) { warn = "制御棒の中！ 吸収断面積が大きく、非常に危険です"; kind = "danger"; blink = true; }
+    else if (nearRodEdge < 250 && rateAbsorb(p.E) > 0.08) { warn = "制御棒が近い！ 吸収判定は集合体のすぐ外側にも及びます"; kind = "danger"; blink = true; }
+    else if (xeNear) { warn = "Xe-135 の雲が近い！ 特に熱中性子はほぼ吸収されます"; kind = "danger"; blink = true; }
+    else if (inVoidNow) { warn = "ボイドの中：水が薄く減速しません。速いまま抜けられます"; kind = "caution"; }
+    else if (asm && asm.type === "fuel" && p.E >= 5 && p.E <= 500) { warn = "共鳴エネルギー帯で燃料の中。U-238 捕獲の危険が上がっています"; kind = "danger"; blink = true; }
+    else if (asm && asm.type === "fuel" && rateFission(p.E) > 1.2) { warn = "燃料の中：分裂しやすいエネルギーです（世代交代が近いかも）"; kind = "caution"; }
+    else if (distC > R_CORE && distC < R_REFL_OUT) { warn = "反射材の中：外縁で反射／通り抜けの確率判定があります"; kind = "caution"; }
+    else if (distC >= R_REFL_OUT && distC <= R_VESSEL_IN) { warn = "圧力容器の内側まで来た！ 壁に当たれば確率で抜けられます（ノズル付近は高確率）"; kind = "caution"; }
+    else if (p.E < 0.5) { warn = "熱中性子：ゆっくりですが、分裂・吸収の断面積は最大級。燃料と制御棒を避けて"; kind = "caution"; }
+  }
+  if (warn) { hudWarn.textContent = warn; hudWarn.className = "warn show " + kind + (blink && !REDUCED ? " blink" : ""); }
+  else hudWarn.className = "warn";
+  /* --- 画面内HUD --- */
+  hudEl.hidden = !(state === "playing" || state === "paused");
+  hudE2.textContent = f[0] + " " + f[1];
+  hudClass2.textContent = cls;
+  hudGaugeNeedle.style.left = (clamp01(t) * 100) + "%";
+  hudEsc2.textContent = escapes + " 回";
+  hudScore2.textContent = calcScore().toLocaleString("ja-JP");
+  hudGen2.textContent = p.gen + " 代目";
+  hudTime2.textContent = fmtClock(elapsed);
+  hudWall2.textContent = distC >= R_VESSEL_IN ? "容器壁の外側" : "あと " + Math.max(0, (R_VESSEL_IN - distC) / PX_PER_M).toFixed(0) + " m";
+  hudBoron2.textContent = boron.length + " 体（構え・突進 " + boronChasing + "）";
+  hudXe2.textContent = xenon.length + "";
+  drawMinimap();
+  var w2 = "";
+  if (state === "playing") {
+    /* 赤色パネルは「エネルギー状態への解説」だけに使う。それ以外の警告系（Xe接近・ボイド・制御棒接近など）は
+       赤パネルでは出さない（危険はホウ素本体の「！」や画面端の縁取り、サイドパネル側の警告で読む） */
+    if (p.E < 0.5) w2 = "熱中性子：ゆっくりですが、分裂・吸収の断面積は最大級。燃料と制御棒を避けて";
+    else if (p.E >= 5 && p.E <= 500) w2 = "共鳴エネルギー帯：U-238 に捕獲されやすい帯域です";
+  }
+  hudWarn2.hidden = !w2;
+  if (w2) hudWarn2.textContent = w2;
+}
+
+/* ---------- メインループ ---------- */
+var lastTs = null;
+function loop(ts) {
+  if (lastTs === null) lastTs = ts;
+  var dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (state === "playing") {
+    /* 壁や分子をすり抜けないよう、速度に応じて細かく刻んで判定する */
+    var spdPre = Math.hypot(player.vx, player.vy);
+    var steps = Math.max(1, Math.min(48, Math.ceil(spdPre * dt / 14)));
+    var hStep = dt / steps;
+    for (var sti = 0; sti < steps && state === "playing"; sti++) update(hStep);
+  }
+  else updateAmbient(dt);
+  updateCamera(dt);
+  var spdNow = Math.hypot(player.vx, player.vy);
+  var vTgt = VIEW + Math.max(0, Math.min(520, (spdNow - 150) * 0.6)); // 速いときは大きく引いてスピード感を出す
+  viewCur += (vTgt - viewCur) * (1 - Math.exp(-dt / 0.45));
+  drawScene(ts);
+  updateHud();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
 </body>
 </html>
