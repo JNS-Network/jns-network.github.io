@@ -269,6 +269,7 @@ h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 90
   .play-actions button { padding-inline: .3em; }
 }
 </style>
+  <script src="../../script.js" defer></script>
 </head>
 <body>
 <div id="game">
@@ -344,7 +345,7 @@ h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 90
           <p class="breakdown" id="result-breakdown"></p>
           <div class="action-row">
             <button class="primary" id="again" type="button" data-start>もう一度加速</button>
-            <a class="button secondary" id="share" target="_blank" rel="noopener noreferrer">Xで共有</a>
+            <a class="button secondary" id="share" data-game-share target="_blank" rel="noopener noreferrer">Xで共有</a>
             <button id="copy" type="button">結果をコピー</button>
           </div>
           <p id="copy-feedback" role="status" hidden></p>
@@ -668,6 +669,7 @@ function startGame() {
   tapButton.disabled = false;
   collideButton.disabled = false;
   state = "running";
+  window.trackJnsGameEvent?.("game_start");
   showScreen(state);
   updateHud();
   tapButton.focus({ preventScroll: true });
@@ -750,6 +752,8 @@ function finishRun(transition, now, delay) {
     state = transition === "colliding" ? "result" : "loss";
     renderOutcome();
     showScreen(state);
+    window.trackJnsGameEvent?.("game_end");
+    if (state === "result") window.trackJnsGameEvent?.("game_clear");
     byId("outcome-title").focus({ preventScroll: true });
     byId("outcome").querySelector(".overlay-content").scrollIntoView({ block: "nearest" });
   }, delay);
