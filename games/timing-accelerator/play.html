@@ -164,7 +164,7 @@ h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 90
 .pips .filled { background: var(--danger); }
 #combo { color: var(--cyan); white-space: nowrap; font-size: .75rem; }
 #sound { margin-inline-start: auto; min-inline-size: 44px; min-block-size: 44px; padding: 0; font-size: 1.23rem; border-radius: 11px; }
-#sound[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+#sound[aria-pressed="false"] { opacity: .5; }
 .hint { min-block-size: 1.5em; color: var(--muted); font-size: .79rem; text-align: center; }
 .play-actions { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 8px; }
 .play-actions button { min-block-size: 76px; border-radius: 16px; font-size: clamp(.93rem, 4.6vw, 1.2rem); }
@@ -874,29 +874,63 @@ function prepareAudio() {
   }
 }
 
-function playSound(kind) {
-  if (!soundEnabled || !audio) return;
-  const tones = {
-    JUST: [740, 1330, .12, "sine", .12],
-    OK: [390, 600, .1, "sine", .09],
-    MISS: [220, 105, .17, "triangle", .1],
-    collision: [130, 44, .62, "sawtooth", .065],
-    loss: [190, 34, .55, "triangle", .14],
-  };
-  const [start, end, duration, wave, volume] = tones[kind];
-  const now = audio.currentTime;
+function tapPitch(energy) {
+  return 240 + Math.min(760, 90 * Math.log10(energy * 1000 + 10));
+}
+
+function playTone(now, { wave, frequency, duration, volume, delay = 0, sweep }) {
+  const start = now + delay;
+  const end = start + duration;
   const oscillator = audio.createOscillator();
   const envelope = audio.createGain();
   oscillator.type = wave;
-  oscillator.frequency.setValueAtTime(start, now);
-  oscillator.frequency.exponentialRampToValueAtTime(end, now + duration);
-  envelope.gain.setValueAtTime(.001, now);
-  envelope.gain.exponentialRampToValueAtTime(volume, now + .02);
-  envelope.gain.exponentialRampToValueAtTime(.001, now + duration);
+  oscillator.frequency.setValueAtTime(frequency, start);
+  if (sweep) {
+    oscillator.frequency.exponentialRampToValueAtTime(sweep.frequency, start + sweep.duration);
+  }
+
+  // A short ramp avoids a click at the start of the Muse envelope.
+  envelope.gain.setValueAtTime(0, start);
+  envelope.gain.linearRampToValueAtTime(volume, start + .003);
+  envelope.gain.exponentialRampToValueAtTime(.0001, end);
   oscillator.connect(envelope);
   envelope.connect(audio.destination);
-  oscillator.start(now);
-  oscillator.stop(now + duration);
+  oscillator.onended = () => {
+    oscillator.disconnect();
+    envelope.disconnect();
+  };
+  oscillator.start(start);
+  oscillator.stop(end);
+}
+
+function playSound(kind) {
+  if (!soundEnabled || !audio) return;
+  const now = audio.currentTime;
+  const base = tapPitch(session?.energy ?? START);
+
+  switch (kind) {
+    case "JUST":
+      playTone(now, { wave: "square", frequency: base * 1.5, duration: .09, volume: .06 });
+      playTone(now, { wave: "square", frequency: base * 2, duration: .12, volume: .05, delay: .05 });
+      break;
+    case "OK":
+      playTone(now, { wave: "square", frequency: base, duration: .06, volume: .045 });
+      break;
+    case "MISS":
+      playTone(now, { wave: "sawtooth", frequency: 130, duration: .18, volume: .06 });
+      break;
+    case "collision":
+      playTone(now, {
+        wave: "sawtooth", frequency: 1200, duration: .55, volume: .09,
+        sweep: { frequency: 60, duration: .5 },
+      });
+      playTone(now, { wave: "sine", frequency: 1800, duration: .3, volume: .05, delay: .05 });
+      break;
+    case "loss":
+      playTone(now, { wave: "sawtooth", frequency: 400, duration: .5, volume: .07 });
+      playTone(now, { wave: "sawtooth", frequency: 200, duration: .7, volume: .06, delay: .12 });
+      break;
+  }
 }
 
 function resizeRing() {
@@ -1047,7 +1081,11 @@ byId("copy").addEventListener("click", copyResult);
 soundButton.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   soundButton.setAttribute("aria-pressed", String(soundEnabled));
-  prepareAudio();
+  soundButton.textContent = soundEnabled ? "♪" : "―";
+  if (soundEnabled) {
+    prepareAudio();
+    playSound("JUST");
+  }
 });
 renderCatalog();
 new ResizeObserver(resizeRing).observe(canvas);
