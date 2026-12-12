@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイミング加速器の解説 | JNS-Net 原子力学生ネットワーク</title>
+  <meta name="description" content="陽子がRFキャビティを通る瞬間にタップして加速。衝突させると、そのエネルギー帯で作れる粒子が飛び出します。">
+  <meta property="og:title" content="タイミング加速器の解説 | JNS-Net 原子力学生ネットワーク">
+  <meta property="og:description" content="陽子がRFキャビティを通る瞬間にタップして加速。衝突させると、そのエネルギー帯で作れる粒子が飛び出します。">
+  <meta property="og:image" content="https://jns-network.github.io/assets/JNS-Net_%E6%AD%A3%E5%BC%8F%E3%83%AD%E3%82%B4%E3%82%BB%E3%83%83%E3%83%88/02_%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3/JNS-Net_%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3_%E7%99%BD%E8%83%8C%E6%99%AF_256px.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jns-network.github.io/games/timing-accelerator/index.html">
+  <link rel="canonical" href="https://jns-network.github.io/games/timing-accelerator/index.html">
+  <link rel="icon" type="image/svg+xml" href="../../assets/JNS-Net_正式ロゴセット/02_アイコン/JNS-Net_アイコン.svg">
+  <link rel="icon" type="image/png" sizes="256x256" href="../../assets/JNS-Net_正式ロゴセット/02_アイコン/JNS-Net_アイコン_白背景_256px.png">
+  <link rel="apple-touch-icon" href="../../assets/JNS-Net_正式ロゴセット/02_アイコン/JNS-Net_アイコン_白背景_256px.png">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo-link" href="../../index.html" aria-label="JNS-Net トップページ">
+        <img src="../../assets/JNS-Net_正式ロゴセット/01_推奨ロゴ/JNS-Net_基本ロゴ.svg" alt="" width="36" height="43">
+        <span class="logo-text">JNS-Net</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="siteNav">メニュー</button>
+      <nav class="site-nav" id="siteNav" aria-label="主要ナビゲーション">
+        <a href="../../index.html#about">JNS-Netとは</a>
+        <a href="../../philosophy.html">目的・理念・方針</a>
+        <a href="../../activities.html">活動紹介</a>
+        <a href="../../discord.html">Discord紹介</a>
+        <a href="../../games.html">ゲーム</a>
+        <a href="../../index.html#join">参加案内</a>
+        <a href="../../index.html#contact">お問い合わせ</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <header class="page-heading container document">
+      <p class="breadcrumb"><a href="../../index.html">ホーム</a> / <a href="../../games.html">ゲーム</a> / 解説</p>
+      <h1>タイミング加速器</h1>
+      <p class="page-lead">陽子がRFキャビティを通る瞬間にタップして加速。衝突させると、そのエネルギー帯で作れる粒子が飛び出します。</p>
+      <div class="actions">
+        <a class="button button-primary" href="play.html">ゲームをプレイ</a>
+      </div>
+    </header>
+    <div class="container document page-body">
+      <section class="section" aria-labelledby="how-to-play">
+        <h2 id="how-to-play">遊び方</h2>
+        <p>陽子がリング上部の「RF」を通る瞬間に「ピッタリタップ！」を押します。リング自体をタップするか、PCならスペースキーでも操作できます。「JUST!」では大きく加速し、「OK」でも少し加速します。</p>
+        <p>タイミングを大きく外すとビームロスゲージがたまり、3回でプレイ終了です。JUSTを連続で決めると、たまったミスを回復できます。好きなタイミングで「衝突！」を押し、生成された粒子を図鑑に集めましょう。図鑑はページを開いている間だけ記録されます。</p>
+      </section>
+      <section class="section" aria-labelledby="accelerator">
+        <h2 id="accelerator">加速器のしくみ</h2>
+        <h3>RFキャビティを通るタイミング</h3>
+        <p>RFキャビティの中では、高周波の電場の向きが周期的に変わります。粒子が加速される向きの電場があるときに通過するよう、粒子の到着と電場の変化を同期させます。円形加速器ではビームを磁石で曲げ、同じ加速器を何度も周回させます。</p>
+        <h3>光速に近い陽子</h3>
+        <p>静止エネルギーが <var>mc</var>² の粒子に運動エネルギー <var>E</var> を加えると、γ = 1 + <var>E</var>/(<var>mc</var>²) です。速度が光速に近い領域では、運動エネルギーを大きく増やしても、速度の増加はわずかです。</p>
+        <h3>医療用同位体と衝突実験</h3>
+        <p>サイクロトロンから取り出したビームを標的に当てると、PET検査に使われるフッ素18などを作れます。大型コライダーでは向かい合うビームを衝突させ、ヒッグス粒子などを調べます。</p>
+      </section>
+      <section class="section" aria-labelledby="model">
+        <h2 id="model">実際の加速器との違い</h2>
+        <p>ゲームは、標的にビームを照射する核種の製造と、ビーム同士の衝突実験を同じ操作で表しています。実際に反応が起こる条件は、ビーム粒子、標的、衝突方式によって異なります。ゲーム内のエネルギー帯・確率は遊びやすく圧縮したもので、厳密な再現ではありません。</p>
+        <p>図鑑には、実験で発見された粒子と、未発見・仮説上の粒子が登場します。未発見の項目は、それぞれの説明でその旨を示しています。</p>
+      </section>
+      <section class="section" aria-labelledby="references">
+        <h2 id="references">参考資料</h2>
+        <ul>
+          <li><a href="https://home.cern/science/accelerators/how-accelerator-works/">CERN「How an accelerator works」</a></li>
+          <li><a href="https://home.cern/science/engineering/accelerating-radiofrequency-cavities">CERN「Accelerating: Radiofrequency cavities」</a></li>
+          <li><a href="https://home.cern/science/physics/higgs-boson/how/">CERN「How did we discover the Higgs boson?」</a></li>
+          <li><a href="https://www-pub.iaea.org/MTCD/Publications/PDF/trs465_web.pdf">IAEA『Cyclotron Produced Radionuclides: Principles and Practice』</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-name">JNS-Net 原子力学生ネットワーク</p>
+      <nav class="footer-links" aria-label="フッターナビゲーション">
+        <a href="../../index.html#about">JNS-Netとは</a>
+        <a href="../../philosophy.html" aria-current="page">目的・理念・方針</a>
+        <a href="../../activities.html">活動紹介</a>
+        <a href="../../discord.html">Discord紹介</a>
+        <a href="../../games.html">ゲーム</a>
+        <a href="../../index.html#join">参加案内</a>
+        <a href="../../index.html#contact">お問い合わせ</a>
+        <a href="../../index.html#information">入力情報の取り扱い</a>
+      </nav>
+      <p class="footer-social"><a class="social-link" href="https://x.com/JNS_Network" target="_blank" rel="noopener noreferrer" aria-label="X @JNS_Network（別タブで開く）"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span>@JNS_Network</span></a></p>
+      <p class="copyright">© 2026 JNS-Net</p>
+    </div>
+  </footer>
+</body>
+</html>
