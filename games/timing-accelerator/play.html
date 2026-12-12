@@ -740,6 +740,7 @@ function finishRun(transition, now, delay) {
     renderOutcome();
     showScreen(state);
     byId("outcome-title").focus({ preventScroll: true });
+    byId("outcome").querySelector(".overlay-content").scrollIntoView({ block: "nearest" });
   }, delay);
 }
 
