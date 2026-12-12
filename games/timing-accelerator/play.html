@@ -70,7 +70,6 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 .topbar, .footer, .workspace { inline-size: min(100%, 1050px); margin-inline: auto; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 h1 { font-size: clamp(1.18rem, 5vw, 1.8rem); line-height: 1.18; }
-.subtitle { margin-top: 2px; font-size: .68rem; font-weight: 700; color: var(--muted); }
 #sound { min-block-size: 36px; font-size: .74rem; white-space: nowrap; }
 .footer {
   border-top: 1px solid var(--border);
@@ -218,7 +217,6 @@ h1 { font-size: clamp(1.18rem, 5vw, 1.8rem); line-height: 1.18; }
 @media (max-height: 510px) and (orientation: landscape) {
   #game { gap: 4px; }
   .topbar h1 { font-size: 1.05rem; }
-  .subtitle { font-size: .61rem; }
   .footer { font-size: .57rem; }
   .workspace[data-screen="idle"] { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
   .workspace[data-screen="idle"] .stage { grid-column: 2; grid-row: 1; }
@@ -250,7 +248,6 @@ h1 { font-size: clamp(1.18rem, 5vw, 1.8rem); line-height: 1.18; }
   <header class="topbar">
     <div>
       <h1>タイミング加速器</h1>
-      <p class="subtitle">原子力バカゲーシリーズ 第2弾</p>
     </div>
     <button id="sound" type="button" aria-pressed="true">効果音 ON</button>
   </header>
@@ -364,7 +361,7 @@ h1 { font-size: clamp(1.18rem, 5vw, 1.8rem); line-height: 1.18; }
     </section>
   </main>
 
-  <footer class="footer">ゲーム内のエネルギー帯・確率は遊びやすく圧縮したもので、厳密な再現ではありません。JNS-Net（原子力学生ネットワーク）「原子力バカゲー」シリーズ。</footer>
+  <footer class="footer">ゲーム内のエネルギー帯・確率は遊びやすく圧縮したもので、厳密な再現ではありません。JNS-Net（原子力学生ネットワーク）。</footer>
 </div>
 <script>
 const START = 0.05;
