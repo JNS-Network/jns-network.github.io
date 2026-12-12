@@ -11,6 +11,9 @@
 <meta property="og:description" content="タイミングよく陽子を加速して、衝突で粒子を発見しよう。">
 <meta property="og:url" content="https://jns-network.github.io/games/timing-accelerator/play.html">
 <link rel="canonical" href="https://jns-network.github.io/games/timing-accelerator/play.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap">
 <style>
 :root {
   color-scheme: dark;
@@ -21,348 +24,355 @@
   --muted: #afc2df;
   --cyan: #8ce4ff;
   --purple: #d4bbff;
-  --danger: #ff9ab1;
-  --radius: 13px;
-  font: 100% / 1.5 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif;
+  --danger: #ff7c99;
+  --mono: "JetBrains Mono", "Zen Kaku Gothic New", ui-monospace, monospace;
+  font: 100% / 1.55 "Zen Kaku Gothic New", system-ui, sans-serif;
   background: var(--background);
   color: var(--text);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; inline-size: 100%; block-size: 100%; overflow: hidden; overscroll-behavior: none; }
 [hidden] { display: none !important; }
-button, select, a { -webkit-tap-highlight-color: transparent; }
-button, select { font: inherit; }
-button, .button, select {
+body { margin: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button, .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-block-size: 42px;
+  padding: .5em .9em;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--surface);
   color: var(--text);
-  min-block-size: 42px;
-  padding: .45em .78em;
+  font: inherit;
   font-weight: 700;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
-button:disabled { opacity: .45; cursor: default; }
+button:disabled { opacity: .65; cursor: default; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 .primary { background: var(--cyan); border-color: var(--cyan); color: #061727; }
 .secondary { border-color: #826bad; background: #231c3b; color: var(--purple); }
-h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+.mono, .metric, .reaction, .energy-value, .stats dd, .breakdown, #combo, #catalog-count {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+}
 #game {
-  inline-size: 100%;
-  block-size: 100vh;
-  block-size: 100dvh;
+  min-block-size: 100vh;
+  padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    calc(16px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at center top, #14253d, #0b1425 47rem);
+}
+.topbar, main, .footer { inline-size: min(100%, 616px); margin-inline: auto; }
+.topbar { padding-block: 3px 12px; }
+h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 900; }
+.game-card {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(6px, 1.35dvh, 14px);
-  padding: max(9px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-    calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 60% 38%, #14253d 0, #0b1425 64%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-.topbar, .footer, .workspace { inline-size: min(100%, 1050px); margin-inline: auto; }
-.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-h1 { font-size: clamp(1.18rem, 5vw, 1.8rem); line-height: 1.18; }
-#sound { min-block-size: 36px; font-size: .74rem; white-space: nowrap; }
-.footer {
-  border-top: 1px solid var(--border);
-  padding-top: 5px;
-  color: var(--muted);
-  font-size: clamp(.58rem, 2.45vw, .71rem);
-  line-height: 1.45;
-}
-.workspace { display: flex; flex-direction: column; min-block-size: 0; gap: 8px; }
-.stage { display: flex; flex-direction: column; min-block-size: 0; flex: 1; gap: clamp(5px, 1dvh, 12px); }
+.stage, .overlay { grid-area: 1 / 1; min-inline-size: 0; }
+.stage { display: grid; align-content: start; min-inline-size: 0; }
 .telemetry {
   display: grid;
-  gap: 6px 12px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: baseline;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: #111e33;
-  font-variant-numeric: tabular-nums;
+  justify-items: center;
+  gap: 5px;
+  padding: 14px 7px 11px;
+  text-align: center;
 }
-.energy-row {
+.eyebrow, .label { color: var(--muted); font-size: .73rem; font-weight: 700; }
+.eyebrow { letter-spacing: .095em; }
+.energy-value { color: var(--text); font-size: clamp(1.85rem, 10vw, 3.35rem); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
+#energy-unit { color: var(--cyan); margin-inline-start: .25em; font-size: .43em; }
+.readings {
   display: flex;
-  align-items: baseline;
-  gap: 3px 10px;
+  justify-content: center;
   flex-wrap: wrap;
-  grid-column: 1 / -1;
+  gap: 2px clamp(5px, 1.5vw, 15px);
+  color: var(--muted);
+  font-size: clamp(.64rem, 2.5vw, .82rem);
 }
-.label, .eyebrow { color: var(--muted); font-weight: 750; font-size: .67rem; letter-spacing: .04em; }
-#energy { font-size: clamp(1.45rem, 6vw, 2.25rem); line-height: 1; color: var(--cyan); }
-#tier { color: var(--purple); font-size: .69rem; margin-inline-start: auto; }
-.metric { display: block; font-size: clamp(.7rem, 2.9vw, .88rem); white-space: nowrap; }
-#turns { grid-column: 1 / -1; color: var(--muted); }
+.readings span { white-space: nowrap; }
+.readings strong { color: var(--text); font-weight: 600; }
+#tier {
+  color: var(--purple);
+  background: #231e39;
+  border: 1px solid #4d3e6b;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: .73rem;
+  font-weight: 700;
+}
 .ring-plane {
   position: relative;
-  flex: 1;
-  min-block-size: 0;
+  inline-size: 100%;
+  aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid #2b405d;
-  border-radius: var(--radius);
-  background-color: #0c192c;
+  background: #0c192c;
   background-image: linear-gradient(#597ca51c 1px, transparent 1px), linear-gradient(90deg, #597ca51c 1px, transparent 1px);
   background-size: 24px 24px;
-  isolation: isolate;
 }
-#ring { display: block; inline-size: 100%; block-size: 100%; touch-action: none; }
-.workspace[data-screen="running"] #ring { cursor: pointer; }
+#ring { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; touch-action: none; }
+.game-card[data-screen="running"] #ring { cursor: pointer; }
 .ring-caption, .judgement, .impact-label { position: absolute; pointer-events: none; }
 .ring-caption {
-  text-align: center;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
   inline-size: max-content;
   color: #f5f9ff;
-  font-size: clamp(.66rem, 2.9vw, .92rem);
+  text-align: center;
+  font-size: clamp(.9rem, 3.9vw, 1.2rem);
   font-weight: 700;
 }
-.ring-caption small { display: block; color: var(--muted); font-size: .83em; }
+.ring-caption small { display: block; color: var(--muted); font: .72em / 1.65 var(--mono); }
 .judgement {
   left: 50%;
-  bottom: 9%;
+  bottom: 17%;
   transform: translateX(-50%);
-  padding: 2px 12px;
+  padding: 3px 13px;
   border-radius: 8px;
-  font-size: clamp(1rem, 6vw, 1.6rem);
+  font-size: clamp(1rem, 5vw, 1.6rem);
   font-weight: 900;
   white-space: nowrap;
   background: #071426;
   color: var(--cyan);
-  line-height: 1.2;
+  line-height: 1.25;
 }
 .judgement[data-kind="OK"] { color: var(--purple); }
-.judgement[data-kind="MISS"], .danger { color: var(--danger); }
+.judgement[data-kind="MISS"], .game-card[data-screen="loss"] #outcome-title { color: var(--danger); }
 .impact-label { color: var(--cyan); font-size: 1.12rem; font-weight: 800; top: 10px; left: 12px; }
-.controls { display: grid; gap: 6px; }
+.controls { display: grid; gap: 7px; padding: 9px clamp(8px, 2.4vw, 14px) 12px; }
 .beam {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  flex-wrap: wrap;
+  gap: 5px clamp(5px, 2vw, 12px);
   color: var(--muted);
-  font-size: .76rem;
+  font-size: .8rem;
+  font-weight: 700;
 }
-.pips { display: inline-flex; gap: 4px; }
-.pips span { width: 12px; height: 8px; border: 1px solid #7a596e; border-radius: 2px; background: #26334a; }
-.pips .filled { background: var(--danger); border-color: var(--danger); }
-#combo { margin-inline-start: auto; color: var(--cyan); white-space: nowrap; }
-.hint { min-block-size: 2.65em; font-size: clamp(.67rem, 2.8vw, .81rem); color: var(--muted); line-height: 1.35; }
-.play-actions { display: grid; grid-template-columns: 1fr minmax(5.4em, .36fr); gap: 7px; }
-#tap { display: grid; line-height: 1.17; min-block-size: 49px; touch-action: none; }
-#tap small { font-size: .69em; font-weight: 650; }
+.pips { display: inline-flex; gap: 5px; }
+.pips span { inline-size: 16px; block-size: 16px; border: 1.5px solid var(--danger); border-radius: 50%; }
+.pips .filled { background: var(--danger); }
+#combo { color: var(--cyan); white-space: nowrap; font-size: .75rem; }
+#sound { margin-inline-start: auto; min-inline-size: 44px; min-block-size: 44px; padding: 0; font-size: 1.23rem; border-radius: 11px; }
+#sound[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+.hint { min-block-size: 1.5em; color: var(--muted); font-size: .79rem; text-align: center; }
+.play-actions { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 8px; }
+.play-actions button { min-block-size: 76px; border-radius: 16px; font-size: clamp(.93rem, 4.6vw, 1.2rem); }
+#tap { display: grid; align-content: center; gap: 4px; line-height: 1.18; touch-action: none; }
+#tap small { font-size: .64em; }
 #collide { border-color: #8c658f; background: #2c1c38; color: #f2d6ff; }
-.intro, .center-panel { padding: clamp(9px, 2.2dvh, 23px); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.intro { display: grid; gap: clamp(5px, 1.15dvh, 12px); }
-.intro h2, .center-panel h2 { font-size: clamp(1rem, 4.6vw, 1.5rem); line-height: 1.23; }
-.intro p, .intro ul { font-size: clamp(.71rem, 3.1vw, .89rem); line-height: 1.45; }
-.intro ul { padding-inline-start: 1.25em; color: var(--muted); }
-.intro li + li, .lessons li + li { margin-top: .3em; }
-.action-row, .context-row { display: flex; flex-wrap: wrap; gap: 5px; }
-.action-row > *, .context-row > * { flex: 1 1 auto; }
-.action-row button, .action-row a, .context-row button, .context-row a { font-size: clamp(.7rem, 2.9vw, .86rem); }
-.context-row :is(a, button) { min-block-size: 32px; }
-.context-row .button, .context-row button { background: #0d192b; color: var(--muted); }
-.center-panel {
-  inline-size: min(100%, 590px);
-  margin: auto;
+.overlay {
+  z-index: 1;
   display: grid;
-  gap: clamp(5px, 1.25dvh, 13px);
-  align-content: center;
+  align-items: center;
+  justify-items: center;
+  min-block-size: 100%;
+  padding: clamp(13px, 5vw, 36px);
+  background: rgb(10 19 34 / 80%);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  text-align: center;
 }
-.center-panel p { font-size: clamp(.74rem, 3.25vw, .92rem); line-height: 1.45; }
-.result-head { display: grid; gap: 3px; }
-.discovery { color: var(--cyan); font-size: .75rem; font-weight: 850; letter-spacing: .075em; }
-#result-name { color: var(--cyan); font-size: clamp(1.22rem, 5.9vw, 2.35rem); line-height: 1.11; overflow-wrap: anywhere; }
-.fact, .reaction { background: #0d192b; border-radius: 8px; padding: 6px 8px; }
-.reaction { color: var(--purple); }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 9px; padding: 4px 0; }
-.stats dt { color: var(--muted); font-size: .65rem; }
-.stats dd { font-size: clamp(.71rem, 3.1vw, .9rem); font-weight: 700; overflow-wrap: anywhere; }
-.stats .span { grid-column: 1 / -1; }
-#game .breakdown { color: var(--muted); font-size: .71rem; }
+.overlay-content { display: grid; inline-size: min(100%, 455px); gap: clamp(7px, 1.8vw, 14px); justify-items: center; }
+.overlay h2 { font-size: clamp(1.2rem, 5.7vw, 1.85rem); font-weight: 900; line-height: 1.17; }
+.overlay p, .intro-list { font-size: clamp(.83rem, 2.8vw, 1rem); line-height: 1.52; }
+.intro-list {
+  list-style: none;
+  display: grid;
+  gap: .33em;
+  padding: 0;
+  color: var(--muted);
+  text-align: start;
+}
+.intro-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .5em; }
+.intro-marker { color: var(--cyan); }
+.start-button { min-block-size: 49px; padding: .55em 2.2em; border-radius: 999px; font-size: 1.02rem; }
+.result-head { display: grid; justify-items: center; gap: 6px; }
+.game-card[data-screen="result"] #outcome-title { color: var(--muted); font-size: .74rem; font-family: var(--mono); letter-spacing: .08em; }
+#game .discovery {
+  background: #133149;
+  border: 1px solid #3e6c8a;
+  border-radius: 999px;
+  padding: 3px 9px;
+  color: var(--cyan);
+  font: 700 .69rem / 1.3 var(--mono);
+  letter-spacing: .06em;
+}
+#result-name { color: var(--cyan); font-size: clamp(1.55rem, 7.3vw, 2.7rem); line-height: 1.13; overflow-wrap: anywhere; }
+.reaction { color: var(--cyan); overflow-wrap: anywhere; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; inline-size: 100%; text-align: start; }
+.stats > div { border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; background: #111e33; }
+.stats dt { color: var(--muted); font-size: .73rem; }
+.stats dd { margin-block-start: 2px; font-size: clamp(.74rem, 2.65vw, .89rem); font-weight: 700; overflow-wrap: anywhere; }
+#game .breakdown { color: var(--muted); font-size: clamp(.68rem, 2.55vw, .79rem); }
 #copy-feedback { color: var(--cyan); }
-#catalog-count { color: var(--cyan); white-space: nowrap; }
-#catalog-card { display: grid; gap: 5px; padding: 10px; border-radius: 9px; background: #0d192b; overflow-wrap: anywhere; }
-#catalog-state[data-discovered="true"] { color: var(--cyan); }
-#catalog-name { font-size: clamp(.95rem, 4.4vw, 1.24rem); line-height: 1.2; }
-#catalog-threshold { color: var(--purple); }
-.catalog-nav { display: grid; grid-template-columns: 1fr minmax(0, 1fr) 1fr; gap: 6px; }
-.catalog-nav select { inline-size: 100%; }
-.lessons { padding-inline-start: 1.5em; color: var(--muted); font-size: .9rem; }
-@media (min-width: 680px) {
-  .workspace[data-screen="idle"] { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
-  .workspace[data-screen="idle"] .stage { grid-column: 2; grid-row: 1; }
-  .workspace[data-screen="idle"] .intro { grid-column: 1; grid-row: 1; align-self: center; }
-  .workspace:is([data-screen="running"], [data-screen="colliding"], [data-screen="losing"]) .stage { inline-size: min(100%, 730px); margin-inline: auto; }
+.action-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; inline-size: 100%; }
+.action-row > * { flex: 1 0 auto; border-radius: 999px; font-size: .85rem; }
+.catalog, .learning { margin-block-start: 24px; }
+.catalog h2, .learning h2 { font-size: clamp(1.17rem, 4.3vw, 1.45rem); font-weight: 900; }
+#catalog-count { margin-inline-start: .4em; color: var(--cyan); font-size: .72em; font-weight: 700; white-space: nowrap; }
+.catalog-lead { color: var(--muted); font-size: .88rem; margin-block: 5px 10px; }
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(158px, calc((100% - 10px) / 2)), 1fr));
+  gap: 10px;
 }
-@media (max-height: 610px) {
-  #game { gap: 5px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: calc(7px + env(safe-area-inset-bottom)); }
-  .intro, .center-panel { gap: 5px; padding: 8px; }
-  .intro p, .intro ul { font-size: .71rem; line-height: 1.35; }
-  .intro li + li { margin-top: .22em; }
-  .action-row :is(button, a) { min-block-size: 35px; }
-  .context-row :is(button, a) { min-block-size: 28px; }
+.collection-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
 }
-@media (max-height: 510px) and (orientation: landscape) {
-  #game { gap: 4px; }
-  .topbar h1 { font-size: 1.05rem; }
-  .footer { font-size: .57rem; }
-  .workspace[data-screen="idle"] { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
-  .workspace[data-screen="idle"] .stage { grid-column: 2; grid-row: 1; }
-  .workspace[data-screen="idle"] .intro { grid-column: 1; grid-row: 1; align-self: center; }
-  .workspace:is([data-screen="running"], [data-screen="colliding"], [data-screen="losing"]) .stage {
-    display: grid;
-    inline-size: 100%;
-    grid-template-columns: 1fr 1.2fr;
-    grid-template-rows: auto 1fr;
-  }
-  .telemetry { grid-column: 1; }
-  .controls { grid-column: 1; align-self: end; }
-  .ring-plane { grid-column: 2; grid-row: 1 / -1; }
-  .center-panel { inline-size: min(100%, 740px); }
-  .center-panel p { font-size: .7rem; line-height: 1.3; }
-  #result-name { font-size: 1.35rem; }
+.collection-card[data-found="false"] { opacity: .74; }
+.collection-card[data-found="true"] { border-color: #6fb2d4; }
+.collection-card[data-found="true"] .eyebrow { color: var(--cyan); }
+.collection-card .eyebrow { font: 700 .63rem / 1.4 var(--mono); }
+.collection-card h3 { font-size: .98rem; line-height: 1.25; }
+.collection-card .threshold { color: var(--purple); font-family: var(--mono); }
+.collection-card p { font-size: .79rem; }
+.lessons { list-style: none; padding: 0; display: grid; gap: 5px; margin-block-start: 5px; }
+.lessons li { display: flex; align-items: baseline; gap: .65em; font-size: .91rem; }
+.lessons .mono { color: var(--cyan); font-size: .81rem; }
+.related { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-block-start: 12px; }
+.related a { color: var(--cyan); font-size: .85rem; text-underline-offset: .2em; }
+.footer { margin-block-start: 18px; padding-top: 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: .76rem; }
+@media (max-width: 510px) {
+  .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-height: 405px) and (orientation: landscape) {
-  .intro { gap: 3px; }
-  .intro ul { columns: 2; column-gap: 1.35em; }
-  .intro li { break-inside: avoid; }
-  .action-row, .context-row { flex-wrap: nowrap; }
-  .action-row :is(button, a), .context-row :is(button, a) { min-block-size: 27px; padding: .2em .4em; }
+@media (max-width: 365px) {
+  .play-actions { gap: 6px; }
+  .play-actions button { padding-inline: .3em; }
 }
 </style>
 </head>
 <body>
 <div id="game">
   <header class="topbar">
-    <div>
-      <h1>タイミング加速器</h1>
-    </div>
-    <button id="sound" type="button" aria-pressed="true">効果音 ON</button>
+    <h1>タイミング加速器</h1>
   </header>
 
-  <main class="workspace" id="workspace" data-screen="idle">
-    <section class="stage" id="stage" aria-label="円形加速器">
-      <div class="telemetry" id="telemetry" hidden>
-        <div class="energy-row">
-          <span class="eyebrow">ENERGY</span><strong id="energy"></strong><strong id="tier"></strong>
+  <main>
+    <div class="game-card" id="workspace" data-screen="idle">
+      <section class="stage" id="stage" aria-label="円形加速器" inert>
+        <div class="telemetry">
+          <p class="eyebrow">ENERGY</p>
+          <p class="energy-value"><strong id="energy">50</strong><span id="energy-unit">keV</span></p>
+          <div class="readings">
+            <span>速度 <strong class="metric" id="speed">1.03% c</strong></span>
+            <span>光速まであと <strong class="metric" id="gap">296,698 km/s</strong></span>
+            <span>γ <strong class="metric" id="gamma">1.00</strong></span>
+            <span>周回 <strong class="metric" id="turns">0</strong></span>
+          </div>
+          <p id="tier">サイクロトロン級</p>
         </div>
-        <div><span class="label">速度</span><strong class="metric" id="speed"></strong></div>
-        <div><span class="label">光速まであと</span><strong class="metric" id="gap"></strong></div>
-        <div><span class="label">γ</span><strong class="metric" id="gamma"></strong></div>
-        <p class="label" id="turns">周回数 0</p>
-      </div>
-      <div class="ring-plane">
-        <canvas id="ring" aria-label="陽子が周回するリング。RFキャビティは真上にあります。"></canvas>
-        <p class="ring-caption" id="ring-caption"><span id="beam-status">陽子ビーム待機中</span><small>p + p collision</small></p>
-        <p class="judgement" id="judgement" role="status" hidden></p>
-        <p class="impact-label" id="impact-label" hidden>衝突！</p>
-      </div>
-      <div class="controls" id="controls" hidden>
-        <div class="beam">
-          <span>ビームロスゲージ</span>
-          <span class="pips" id="pips" role="img" aria-label="0 / 3"><span></span><span></span><span></span></span>
-          <strong id="combo">JUST 0 連</strong>
+        <div class="ring-plane">
+          <canvas id="ring" aria-label="陽子が周回するリング。RFキャビティは真上にあります。"></canvas>
+          <p class="ring-caption" id="ring-caption"><span id="beam-status">陽子ビーム待機中</span><small>p + p collision</small></p>
+          <p class="judgement" id="judgement" role="status" hidden></p>
+          <p class="impact-label" id="impact-label" hidden>衝突！</p>
         </div>
-        <p class="hint" id="hint">リング上部のRFキャビティを粒子が通る瞬間にタップすると大きく加速する</p>
-        <div class="play-actions">
-          <button class="primary" id="tap" type="button">ピッタリタップ！<small>RF通過の瞬間にタップ / スペースキー</small></button>
-          <button id="collide" type="button">衝突！</button>
+        <div class="controls">
+          <div class="beam">
+            <span>ビームロス</span>
+            <span class="pips" id="pips" role="img" aria-label="0 / 3"><span></span><span></span><span></span></span>
+            <strong id="combo">JUST 0 連</strong>
+            <button id="sound" type="button" aria-label="効果音" aria-pressed="true">♪</button>
+          </div>
+          <p class="hint" id="hint">リング上部のRFキャビティを粒子が通る瞬間にタップすると大きく加速する</p>
+          <div class="play-actions">
+            <button class="primary" id="tap" type="button">ピッタリタップ！<small>RF通過の瞬間にタップ / スペースキー</small></button>
+            <button id="collide" type="button">衝突！</button>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section class="overlay" id="intro" aria-labelledby="intro-title">
+        <div class="overlay-content">
+          <h2 id="intro-title">粒子をタイミングよく加速せよ</h2>
+          <p>円形加速器の中の陽子を、タイミングよくタップしてどこまで加速できるか。好きなタイミングで衝突させれば、そのエネルギーに応じた粒子が飛び出す。</p>
+          <ul class="intro-list">
+            <li><span class="intro-marker" aria-hidden="true">▸</span><span>粒子がRFキャビティ（リング上部）を通過する瞬間のタップが「JUST」で加速効率最大</span></li>
+            <li><span class="intro-marker" aria-hidden="true">▸</span><span>タイミングを大きく外すとビームロスゲージが溜まる。3回でビームロス、全部パー。ただしJUSTを3・6・9回連続で決めると、溜まったミスが1つずつ消える。GeV級に到達すると、JUST 2回連続ごとに回復するようになる</span></li>
+            <li><span class="intro-marker" aria-hidden="true">▸</span><span>貯めるほどレアな粒子が出やすい。でも欲張りすぎると……</span></li>
+            <li><span class="intro-marker" aria-hidden="true">▸</span><span>GeV級を超えると1タップの加速効率が上がるブーストがかかる。後半ほど伸びる</span></li>
+            <li><span class="intro-marker" aria-hidden="true">▸</span><span>低エネルギー帯では、医療用同位体が作れる（サイクロトロンのお仕事）</span></li>
+          </ul>
+          <button class="primary start-button" type="button" data-start>加速開始</button>
+        </div>
+      </section>
+
+      <section class="overlay" id="outcome" aria-labelledby="outcome-title" hidden>
+        <div class="overlay-content">
+          <div class="result-head">
+            <p class="discovery" id="discovery" hidden>NEW DISCOVERY</p>
+            <h2 id="outcome-title" tabindex="-1">COLLISION RESULT</h2>
+            <h3 id="result-name"></h3>
+          </div>
+          <p class="reaction" id="result-reaction" hidden></p>
+          <p id="result-fact"></p>
+          <dl class="stats">
+            <div><dt id="result-energy-label">到達エネルギー</dt><dd id="result-energy"></dd></div>
+            <div id="result-speed-row"><dt>速度・γ（光速まであと）</dt><dd id="result-speed"></dd></div>
+            <div><dt>タップ回数（JUST回数）</dt><dd id="result-taps"></dd></div>
+            <div id="result-time-row"><dt>プレイ時間</dt><dd id="result-time"></dd></div>
+          </dl>
+          <p class="breakdown" id="result-breakdown"></p>
+          <div class="action-row">
+            <button class="primary" id="again" type="button" data-start>もう一度加速</button>
+            <a class="button secondary" id="share" target="_blank" rel="noopener noreferrer">Xで共有</a>
+            <button id="copy" type="button">結果をコピー</button>
+          </div>
+          <p id="copy-feedback" role="status" hidden></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">発見図鑑 <span id="catalog-count" aria-live="polite">0 / 36 発見</span></h2>
+      <p class="catalog-lead">衝突エネルギー帯ごとに、飛び出す粒子が変わる。低エネルギー帯は医療用同位体の製造帯で、各核種には実際の作り方（反応式）と用途を併記した。重い粒子ほど大きなエネルギーが要る——それが E = mc² の世界。この図鑑はこのページを開いている間だけ記録される。</p>
+      <div class="catalog-grid" id="catalog-grid"></div>
     </section>
 
-    <section class="intro" id="intro" aria-labelledby="intro-title">
-      <h2 id="intro-title">粒子をタイミングよく加速せよ</h2>
-      <p>円形加速器の中の陽子を、タイミングよくタップしてどこまで加速できるか。好きなタイミングで衝突させれば、そのエネルギーに応じた粒子が飛び出す。</p>
-      <ul>
-        <li>粒子がRFキャビティ（リング上部）を通過する瞬間のタップが「JUST」で加速効率最大</li>
-        <li>タイミングを大きく外すとビームロスゲージが溜まる。3回でビームロス、全部パー。ただしJUSTを3・6・9回連続で決めると、溜まったミスが1つずつ消える。GeV級に到達すると、JUST 2回連続ごとに回復するようになる</li>
-        <li>貯めるほどレアな粒子が出やすい。でも欲張りすぎると……</li>
-        <li>GeV級を超えると1タップの加速効率が上がるブーストがかかる。後半ほど伸びる</li>
-        <li>低エネルギー帯では、医療用同位体が作れる（サイクロトロンのお仕事）</li>
-      </ul>
-      <div class="action-row">
-        <button class="primary" type="button" data-start>加速開始</button>
-        <button type="button" data-catalog>発見図鑑</button>
-      </div>
-      <div class="context-row">
-        <button type="button" id="open-lessons">遊びながら分かること</button>
-        <a class="button" href="index.html">遊び方と解説</a>
-      </div>
-    </section>
-
-    <section class="center-panel" id="outcome" aria-labelledby="outcome-title" hidden>
-      <div class="result-head">
-        <p class="discovery" id="discovery" hidden>NEW DISCOVERY</p>
-        <h2 id="outcome-title" tabindex="-1">COLLISION RESULT</h2>
-        <h3 id="result-name"></h3>
-      </div>
-      <p class="reaction" id="result-reaction" hidden></p>
-      <p class="fact" id="result-fact"></p>
-      <dl class="stats">
-        <div><dt id="result-energy-label">到達エネルギー</dt><dd id="result-energy"></dd></div>
-        <div id="result-time-row"><dt>プレイ時間</dt><dd id="result-time"></dd></div>
-        <div class="span" id="result-speed-row"><dt>速度・γ（光速まであと）</dt><dd id="result-speed"></dd></div>
-        <div><dt>タップ回数（JUST回数）</dt><dd id="result-taps"></dd></div>
-      </dl>
-      <p class="breakdown" id="result-breakdown"></p>
-      <div class="action-row">
-        <button class="primary" id="again" type="button" data-start>もう一度加速</button>
-        <a class="button secondary" id="share" target="_blank" rel="noopener noreferrer">Xで共有</a>
-        <button id="copy" type="button">結果をコピー</button>
-      </div>
-      <p id="copy-feedback" role="status" hidden></p>
-      <div class="context-row">
-        <button type="button" data-catalog>発見図鑑</button>
-        <a class="button" href="index.html">遊び方と解説</a>
-        <a class="button" href="../../games.html">ゲーム一覧</a>
-        <a class="button" href="../../index.html">JNS-Net トップ</a>
-      </div>
-    </section>
-
-    <section class="center-panel" id="catalog" aria-labelledby="catalog-title" hidden>
-      <h2 id="catalog-title" tabindex="-1">発見図鑑 <span id="catalog-count">0 / 36 発見</span></h2>
-      <p>衝突エネルギー帯ごとに、飛び出す粒子が変わる。低エネルギー帯は医療用同位体の製造帯で、各核種には実際の作り方（反応式）と用途を併記した。重い粒子ほど大きなエネルギーが要る——それが E = mc² の世界。この図鑑はこのページを開いている間だけ記録される。</p>
-      <article id="catalog-card" aria-live="polite">
-        <p class="eyebrow" id="catalog-state"></p>
-        <h3 id="catalog-name"></h3>
-        <p id="catalog-threshold"></p>
-        <p class="reaction" id="catalog-reaction" hidden></p>
-        <p id="catalog-fact"></p>
-      </article>
-      <div class="catalog-nav">
-        <button id="previous-card" type="button">前へ</button>
-        <select id="card-select" aria-label="図鑑の項目"></select>
-        <button id="next-card" type="button">次へ</button>
-      </div>
-      <button type="button" data-back>戻る</button>
-    </section>
-
-    <section class="center-panel" id="learning" aria-labelledby="learning-title" hidden>
-      <h2 id="learning-title" tabindex="-1">遊びながら分かること</h2>
+    <section class="learning" aria-labelledby="learning-title">
+      <h2 id="learning-title">遊びながら分かること</h2>
       <ol class="lessons">
-        <li>加速器は「タイミングの機械」</li>
-        <li>光速に近づくと、速さではなくエネルギーが増える</li>
-        <li>重い粒子ほど、作るのにエネルギーが要る</li>
+        <li><span class="mono" aria-hidden="true">01</span>加速器は「タイミングの機械」</li>
+        <li><span class="mono" aria-hidden="true">02</span>光速に近づくと、速さではなくエネルギーが増える</li>
+        <li><span class="mono" aria-hidden="true">03</span>重い粒子ほど、作るのにエネルギーが要る</li>
       </ol>
-      <button type="button" data-back>戻る</button>
+      <nav class="related" aria-label="関連ページ">
+        <a href="index.html">遊び方と解説</a>
+        <a href="../../games.html">ゲーム一覧</a>
+        <a href="../../index.html">JNS-Net トップ</a>
+      </nav>
     </section>
   </main>
 
   <footer class="footer">ゲーム内のエネルギー帯・確率は遊びやすく圧縮したもので、厳密な再現ではありません。JNS-Net（原子力学生ネットワーク）。</footer>
 </div>
+<template id="particle-card">
+  <article class="collection-card">
+    <p class="eyebrow" data-part="state"></p>
+    <h3 data-part="name"></h3>
+    <p class="threshold" data-part="threshold"></p>
+    <p class="reaction" data-part="reaction" hidden></p>
+    <p data-part="fact"></p>
+  </article>
+</template>
 <script>
 const START = 0.05;
 const PROTON_MEV = 938.27;
@@ -571,7 +581,8 @@ function relativisticReadings(energy) {
     : Number.isFinite(gamma) ? scientific(gamma, 3, true) : "∞";
   const km = gap * 299792.458;
   let gapText;
-  if (km >= 1) gapText = `${trimZeros(km.toFixed(2))} km/s`;
+  if (km >= 100) gapText = `${japanese.format(Math.round(km))} km/s`;
+  else if (km >= 1) gapText = `${trimZeros(km.toFixed(2))} km/s`;
   else if (km >= 0.001) gapText = `${trimZeros((km * 1e3).toFixed(2))} m/s`;
   else if (km >= 0.00001) gapText = `${trimZeros((km * 1e5).toFixed(2))} cm/s`;
   else gapText = `${km === 0 ? "0" : scientific(km * 1e5, 3)} cm/s`;
@@ -580,11 +591,11 @@ function relativisticReadings(energy) {
 
 const byId = id => document.getElementById(id);
 const workspace = byId("workspace");
+const stage = byId("stage");
 const canvas = byId("ring");
 const context = canvas.getContext("2d");
 const pips = [...byId("pips").children];
 const discovered = new Set();
-const catalogSelect = byId("card-select");
 const tapButton = byId("tap");
 const collideButton = byId("collide");
 const soundButton = byId("sound");
@@ -592,11 +603,8 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const initialHint = byId("hint").textContent;
 
 let state = "idle";
-let returnScreen = "idle";
-let returnFocus;
 let session;
 let pity = false;
-let catalogIndex = 0;
 let sharingText = "";
 let audio;
 let soundEnabled = true;
@@ -612,14 +620,10 @@ let pixelRatio = 1;
 
 function showScreen(screen) {
   workspace.dataset.screen = screen;
-  const showStage = ["idle", "running", "colliding", "losing"].includes(screen);
-  byId("stage").hidden = !showStage;
-  byId("telemetry").hidden = screen === "idle";
-  byId("controls").hidden = screen === "idle";
+  stage.inert = screen !== "running";
   byId("intro").hidden = screen !== "idle";
   byId("outcome").hidden = !["result", "loss"].includes(screen);
-  byId("catalog").hidden = screen !== "catalog";
-  byId("learning").hidden = screen !== "learning";
+  if (screen === "result") byId("impact-label").hidden = true;
 }
 
 function startGame() {
@@ -643,6 +647,7 @@ function startGame() {
   sparks = [];
   sharingText = "";
   lastLapShown = -1;
+  byId("turns").textContent = "0";
   judgementUntil = 0;
   byId("judgement").hidden = true;
   byId("impact-label").hidden = true;
@@ -660,7 +665,9 @@ function startGame() {
 function updateHud() {
   const energy = session.energy;
   const readings = relativisticReadings(energy);
-  byId("energy").textContent = formatEnergy(energy);
+  const [value, unit] = formatEnergy(energy).split(" ");
+  byId("energy").textContent = value;
+  byId("energy-unit").textContent = unit;
   byId("speed").textContent = readings.speed;
   byId("gamma").textContent = readings.gamma;
   byId("gap").textContent = readings.gap;
@@ -672,7 +679,7 @@ function updateHud() {
 
   const next = particles.find(p => p.min > energy);
   byId("hint").textContent = session.taps === 0 ? initialHint : next
-    ? `次は ${next.name} が ${formatEnergy(next.min)} から（あと約${ratioFormat.format(next.min / energy)}倍）。衝突はいつでもOK`
+    ? `次は${next.name}が${formatEnergy(next.min)}から（あと約${ratioFormat.format(next.min / energy)}倍）。衝突はいつでもOK`
     : "最高域到達。あとは何かが起きるのを待つだけ……？";
 }
 
@@ -775,7 +782,10 @@ function renderOutcome() {
   const result = session.result;
   const loss = state === "loss";
   const fresh = !loss && result !== scatter && !discovered.has(result.id);
-  if (fresh) discovered.add(result.id);
+  if (fresh) {
+    discovered.add(result.id);
+    renderCatalog();
+  }
   byId("discovery").hidden = !fresh;
   byId("outcome-title").textContent = loss ? "ビームロス！" : "COLLISION RESULT";
   byId("result-name").hidden = loss;
@@ -829,27 +839,26 @@ async function copyResult() {
   if (text === sharingText) feedback.hidden = false;
 }
 
-function openPanel(panel, source) {
-  returnScreen = workspace.dataset.screen;
-  returnFocus = source;
-  showScreen(panel);
-  byId(`${panel}-title`).focus({ preventScroll: true });
-}
-
 function renderCatalog() {
-  const entry = particles[catalogIndex];
-  const found = discovered.has(entry.id);
+  const template = byId("particle-card");
+  const cards = particles.map(entry => {
+    const card = template.content.firstElementChild.cloneNode(true);
+    const found = discovered.has(entry.id);
+    const field = name => card.querySelector(`[data-part="${name}"]`);
+    card.dataset.found = String(found);
+    field("state").textContent = found ? "DISCOVERED" : "UNDISCOVERED";
+    field("name").textContent = found ? entry.name : "？？？";
+    field("threshold").textContent = `${formatEnergy(entry.min)} 〜${entry.rare ? "（レア）" : ""}`;
+    if (found && entry.reaction) {
+      const reaction = field("reaction");
+      reaction.hidden = false;
+      reaction.textContent = `反応 ${entry.reaction}`;
+    }
+    field("fact").textContent = found ? entry.fact : "まだ見ぬ粒子。もっと加速して衝突させてみよう。";
+    return card;
+  });
   byId("catalog-count").textContent = `${discovered.size} / ${particles.length} 発見`;
-  byId("catalog-state").textContent = found ? "DISCOVERED" : "UNDISCOVERED";
-  byId("catalog-state").dataset.discovered = found;
-  byId("catalog-name").textContent = found ? entry.name : "？？？";
-  byId("catalog-threshold").textContent = `${formatEnergy(entry.min)} 〜${entry.rare ? "（レア）" : ""}`;
-  byId("catalog-reaction").hidden = !(found && entry.reaction);
-  byId("catalog-reaction").textContent = found && entry.reaction ? `反応 ${entry.reaction}` : "";
-  byId("catalog-fact").textContent = found ? entry.fact : "まだ見ぬ粒子。もっと加速して衝突させてみよう。";
-  catalogSelect.value = catalogIndex;
-  byId("previous-card").disabled = catalogIndex === 0;
-  byId("next-card").disabled = catalogIndex === particles.length - 1;
+  byId("catalog-grid").replaceChildren(...cards);
 }
 
 function prepareAudio() {
@@ -901,17 +910,16 @@ function resizeRing() {
 function drawRing(angle, now) {
   if (!ringWidth || !ringHeight || !context) return;
   const ctx = context;
-  const x = ringWidth / 2;
-  const y = ringHeight / 2;
-  const radius = Math.max(3, Math.min(x, y) * .71);
-  const magnetCount = session?.energy >= 1000 ? 16 : 8;
-  const highEnergy = session?.energy >= 100000;
-  const accent = state === "losing" ? "#ff94a9" : highEnergy ? "#dfb5ff" : "#8ce4ff";
+  const radius = ringWidth * .36;
+  const energy = session?.energy ?? START;
+  const magnetCount = energy < 1000 ? 8 : 16;
+  const protonColor = energy < 1000 ? "#8ce4ff" : energy < 100000 ? "#9aefd8" : "#dfb5ff";
+  const accent = state === "losing" ? "#ff94a9" : protonColor;
 
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   ctx.clearRect(0, 0, ringWidth, ringHeight);
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(ringWidth / 2, ringHeight / 2);
 
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, TAU);
@@ -924,17 +932,17 @@ function drawRing(angle, now) {
   ctx.lineWidth = 1;
   ctx.stroke();
 
+  const block = Math.min(17, radius * .18);
   for (let i = 0; i < magnetCount; i++) {
     ctx.save();
-    ctx.rotate(CAVITY + i * TAU / magnetCount);
-    ctx.fillStyle = i === 0 ? accent : i % 2 ? "#304e6b" : "#455974";
-    const block = Math.min(17, radius * .18);
+    ctx.rotate(CAVITY + (i + .5) * TAU / magnetCount);
+    ctx.fillStyle = i % 2 ? "#304e6b" : "#455974";
     ctx.fillRect(radius - block, -block * .48, block * 2, block * .96);
     ctx.restore();
   }
 
   if (state === "running") {
-    const windowAngle = windowMilliseconds(session.energy) * TAU * lapsPerSecond(session.energy) / 1000;
+    const windowAngle = windowMilliseconds(energy) * TAU * lapsPerSecond(energy) / 1000;
     ctx.beginPath();
     ctx.arc(0, 0, radius, CAVITY - windowAngle, CAVITY + windowAngle);
     ctx.strokeStyle = "#85e8f271";
@@ -942,13 +950,20 @@ function drawRing(angle, now) {
     ctx.stroke();
   }
 
-  if (ringHeight > 62) {
-    ctx.font = "800 12px system-ui";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "bottom";
-    ctx.fillStyle = accent;
-    ctx.fillText("RF", 0, -radius - Math.min(13, radius * .16));
-  }
+  const distanceToRF = Math.abs(Math.atan2(Math.sin(angle - CAVITY), Math.cos(angle - CAVITY)));
+  const rfGlow = state === "running" || state === "idle" ? Math.max(0, 1 - distanceToRF / .65) : 0;
+  const rfWidth = Math.min(56, radius * .35);
+  const rfHeight = Math.min(16, radius * .12);
+  ctx.shadowColor = "#8ce4ff";
+  ctx.shadowBlur = 18 * rfGlow;
+  ctx.fillStyle = `rgba(140, 228, 255, ${.62 + .38 * rfGlow})`;
+  ctx.fillRect(-rfWidth / 2, -radius - rfHeight / 2, rfWidth, rfHeight);
+  ctx.shadowBlur = 0;
+  ctx.font = '700 12px "JetBrains Mono", monospace';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillStyle = "#8ce4ff";
+  ctx.fillText("RF", 0, -radius - rfHeight / 2 - 4);
 
   if (state === "colliding") {
     const progress = Math.min(1, (now - impactStart) / 1300);
@@ -967,15 +982,19 @@ function drawRing(angle, now) {
     drawProton(ctx, 0, 0, Math.max(3, radius * (1 - progress) * .15), accent);
   } else {
     if (!reduceMotion.matches && state !== "losing") {
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, angle - .54, angle);
+      ctx.save();
       ctx.strokeStyle = accent;
-      ctx.globalAlpha = .5;
-      ctx.lineWidth = Math.min(4, radius * .075);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, angle - .60 + i * .10, angle - .50 + i * .10);
+        ctx.globalAlpha = .09 + .105 * i;
+        ctx.lineWidth = 2 + i * .85;
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-    drawProton(ctx, radius * Math.cos(angle), radius * Math.sin(angle), Math.min(8, radius * .12), accent);
+    drawProton(ctx, radius * Math.cos(angle), radius * Math.sin(angle), Math.min(9, radius * .12), accent);
   }
   ctx.restore();
 }
@@ -983,14 +1002,15 @@ function drawRing(angle, now) {
 function drawProton(ctx, x, y, radius, accent) {
   ctx.beginPath();
   ctx.shadowColor = accent;
-  ctx.shadowBlur = 17;
-  ctx.fillStyle = "#f9fcff";
+  ctx.shadowBlur = 15;
+  ctx.fillStyle = accent;
   ctx.arc(x, y, radius, 0, TAU);
   ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  ctx.beginPath();
+  ctx.fillStyle = "#f9fcff";
+  ctx.arc(x, y, radius * .58, 0, TAU);
+  ctx.fill();
 }
 
 function animate(now) {
@@ -998,14 +1018,14 @@ function animate(now) {
     advanceBeam(now);
     if (lastLapShown !== session.laps) {
       lastLapShown = session.laps;
-      byId("turns").textContent = `周回数 ${japanese.format(session.laps)}`;
+      byId("turns").textContent = japanese.format(session.laps);
     }
     if (now > judgementUntil) byId("judgement").hidden = true;
   } else if (state === "idle") {
     if (!reduceMotion.matches) idleAngle = (idleAngle + .9 * (now - idleTime) / 1000) % TAU;
     idleTime = now;
   }
-  if (!byId("stage").hidden) drawRing(state === "idle" ? idleAngle : beamAngle(), now);
+  drawRing(state === "idle" ? idleAngle : beamAngle(), now);
   requestAnimationFrame(animate);
 }
 
@@ -1025,27 +1045,10 @@ collideButton.addEventListener("click", collide);
 byId("copy").addEventListener("click", copyResult);
 soundButton.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
-  soundButton.textContent = `効果音 ${soundEnabled ? "ON" : "OFF"}`;
   soundButton.setAttribute("aria-pressed", String(soundEnabled));
   prepareAudio();
 });
-particles.forEach((_, i) => catalogSelect.add(new Option(`${i + 1} / ${particles.length}`, i)));
-document.querySelectorAll("[data-catalog]").forEach(button => button.addEventListener("click", () => {
-  if (session?.result && session.result !== scatter) catalogIndex = particles.indexOf(session.result);
-  renderCatalog();
-  openPanel("catalog", button);
-}));
-catalogSelect.addEventListener("change", () => {
-  catalogIndex = Number(catalogSelect.value);
-  renderCatalog();
-});
-byId("previous-card").addEventListener("click", () => { catalogIndex--; renderCatalog(); });
-byId("next-card").addEventListener("click", () => { catalogIndex++; renderCatalog(); });
-byId("open-lessons").addEventListener("click", event => openPanel("learning", event.currentTarget));
-document.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", () => {
-  showScreen(returnScreen);
-  returnFocus?.focus({ preventScroll: true });
-}));
+renderCatalog();
 new ResizeObserver(resizeRing).observe(canvas);
 resizeRing();
 requestAnimationFrame(animate);
