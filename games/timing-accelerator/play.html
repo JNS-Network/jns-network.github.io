@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1425">
+<title>タイミング加速器をプレイ | JNS-Net 原子力学生ネットワーク</title>
+<meta name="description" content="リング上部のRFキャビティを陽子が通る瞬間にタップ。どこまで加速して、どんな粒子を発見できるか。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="タイミング加速器">
+<meta property="og:description" content="タイミングよく陽子を加速して、衝突で粒子を発見しよう。">
+<meta property="og:url" content="https://jns-network.github.io/games/timing-accelerator/play.html">
+<link rel="canonical" href="https://jns-network.github.io/games/timing-accelerator/play.html">
+<style>
+:root {
+  color-scheme: dark;
+  --background: #0b1425;
+  --surface: #111e33;
+  --border: #314361;
+  --text: #f3f7ff;
+  --muted: #afc2df;
+  --cyan: #8ce4ff;
+  --purple: #d4bbff;
+  --danger: #ff9ab1;
+  --radius: 13px;
+  font: 100% / 1.5 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; inline-size: 100%; block-size: 100%; overflow: hidden; overscroll-behavior: none; }
+[hidden] { display: none !important; }
+button, select, a { -webkit-tap-highlight-color: transparent; }
+button, select { font: inherit; }
+button, .button, select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  min-block-size: 42px;
+  padding: .45em .78em;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.primary { background: var(--cyan); border-color: var(--cyan); color: #061727; }
+.secondary { border-color: #826bad; background: #231c3b; color: var(--purple); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+#game {
+  inline-size: 100%;
+  block-size: 100vh;
+  block-size: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.35dvh, 14px);
+  padding: max(9px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: radial-gradient(ellipse at 60% 38%, #14253d 0, #0b1425 64%);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.topbar, .footer, .workspace { inline-size: min(100%, 1050px); margin-inline: auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+h1 { font-size: clamp(1.18rem, 5vw, 1.8rem); line-height: 1.18; }
+.subtitle { margin-top: 2px; font-size: .68rem; font-weight: 700; color: var(--muted); }
+#sound { min-block-size: 36px; font-size: .74rem; white-space: nowrap; }
+.footer {
+  border-top: 1px solid var(--border);
+  padding-top: 5px;
+  color: var(--muted);
+  font-size: clamp(.58rem, 2.45vw, .71rem);
+  line-height: 1.45;
+}
+.workspace { display: flex; flex-direction: column; min-block-size: 0; gap: 8px; }
+.stage { display: flex; flex-direction: column; min-block-size: 0; flex: 1; gap: clamp(5px, 1dvh, 12px); }
+.telemetry {
+  display: grid;
+  gap: 6px 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: baseline;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #111e33;
+  font-variant-numeric: tabular-nums;
+}
+.energy-row {
+  display: flex;
+  align-items: baseline;
+  gap: 3px 10px;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+}
+.label, .eyebrow { color: var(--muted); font-weight: 750; font-size: .67rem; letter-spacing: .04em; }
+#energy { font-size: clamp(1.45rem, 6vw, 2.25rem); line-height: 1; color: var(--cyan); }
+#tier { color: var(--purple); font-size: .69rem; margin-inline-start: auto; }
+.metric { display: block; font-size: clamp(.7rem, 2.9vw, .88rem); white-space: nowrap; }
+#turns { grid-column: 1 / -1; color: var(--muted); }
+.ring-plane {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+  border: 1px solid #2b405d;
+  border-radius: var(--radius);
+  background-color: #0c192c;
+  background-image: linear-gradient(#597ca51c 1px, transparent 1px), linear-gradient(90deg, #597ca51c 1px, transparent 1px);
+  background-size: 24px 24px;
+  isolation: isolate;
+}
+#ring { display: block; inline-size: 100%; block-size: 100%; touch-action: none; }
+.workspace[data-screen="running"] #ring { cursor: pointer; }
+.ring-caption, .judgement, .impact-label { position: absolute; pointer-events: none; }
+.ring-caption {
+  text-align: center;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  inline-size: max-content;
+  color: #f5f9ff;
+  font-size: clamp(.66rem, 2.9vw, .92rem);
+  font-weight: 700;
+}
+.ring-caption small { display: block; color: var(--muted); font-size: .83em; }
+.judgement {
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  padding: 2px 12px;
+  border-radius: 8px;
+  font-size: clamp(1rem, 6vw, 1.6rem);
+  font-weight: 900;
+  white-space: nowrap;
+  background: #071426;
+  color: var(--cyan);
+  line-height: 1.2;
+}
+.judgement[data-kind="OK"] { color: var(--purple); }
+.judgement[data-kind="MISS"], .danger { color: var(--danger); }
+.impact-label { color: var(--cyan); font-size: 1.12rem; font-weight: 800; top: 10px; left: 12px; }
+.controls { display: grid; gap: 6px; }
+.beam {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--muted);
+  font-size: .76rem;
+}
+.pips { display: inline-flex; gap: 4px; }
+.pips span { width: 12px; height: 8px; border: 1px solid #7a596e; border-radius: 2px; background: #26334a; }
+.pips .filled { background: var(--danger); border-color: var(--danger); }
+#combo { margin-inline-start: auto; color: var(--cyan); white-space: nowrap; }
+.hint { min-block-size: 2.65em; font-size: clamp(.67rem, 2.8vw, .81rem); color: var(--muted); line-height: 1.35; }
+.play-actions { display: grid; grid-template-columns: 1fr minmax(5.4em, .36fr); gap: 7px; }
+#tap { display: grid; line-height: 1.17; min-block-size: 49px; touch-action: none; }
+#tap small { font-size: .69em; font-weight: 650; }
+#collide { border-color: #8c658f; background: #2c1c38; color: #f2d6ff; }
+.intro, .center-panel { padding: clamp(9px, 2.2dvh, 23px); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.intro { display: grid; gap: clamp(5px, 1.15dvh, 12px); }
+.intro h2, .center-panel h2 { font-size: clamp(1rem, 4.6vw, 1.5rem); line-height: 1.23; }
+.intro p, .intro ul { font-size: clamp(.71rem, 3.1vw, .89rem); line-height: 1.45; }
+.intro ul { padding-inline-start: 1.25em; color: var(--muted); }
+.intro li + li, .lessons li + li { margin-top: .3em; }
+.action-row, .context-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.action-row > *, .context-row > * { flex: 1 1 auto; }
+.action-row button, .action-row a, .context-row button, .context-row a { font-size: clamp(.7rem, 2.9vw, .86rem); }
+.context-row :is(a, button) { min-block-size: 32px; }
+.context-row .button, .context-row button { background: #0d192b; color: var(--muted); }
+.center-panel {
+  inline-size: min(100%, 590px);
+  margin: auto;
+  display: grid;
+  gap: clamp(5px, 1.25dvh, 13px);
+  align-content: center;
+}
+.center-panel p { font-size: clamp(.74rem, 3.25vw, .92rem); line-height: 1.45; }
+.result-head { display: grid; gap: 3px; }
+.discovery { color: var(--cyan); font-size: .75rem; font-weight: 850; letter-spacing: .075em; }
+#result-name { color: var(--cyan); font-size: clamp(1.22rem, 5.9vw, 2.35rem); line-height: 1.11; overflow-wrap: anywhere; }
+.fact, .reaction { background: #0d192b; border-radius: 8px; padding: 6px 8px; }
+.reaction { color: var(--purple); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 9px; padding: 4px 0; }
+.stats dt { color: var(--muted); font-size: .65rem; }
+.stats dd { font-size: clamp(.71rem, 3.1vw, .9rem); font-weight: 700; overflow-wrap: anywhere; }
+.stats .span { grid-column: 1 / -1; }
+#game .breakdown { color: var(--muted); font-size: .71rem; }
+#copy-feedback { color: var(--cyan); }
+#catalog-count { color: var(--cyan); white-space: nowrap; }
+#catalog-card { display: grid; gap: 5px; padding: 10px; border-radius: 9px; background: #0d192b; overflow-wrap: anywhere; }
+#catalog-state[data-discovered="true"] { color: var(--cyan); }
+#catalog-name { font-size: clamp(.95rem, 4.4vw, 1.24rem); line-height: 1.2; }
+#catalog-threshold { color: var(--purple); }
+.catalog-nav { display: grid; grid-template-columns: 1fr minmax(0, 1fr) 1fr; gap: 6px; }
+.catalog-nav select { inline-size: 100%; }
+.lessons { padding-inline-start: 1.5em; color: var(--muted); font-size: .9rem; }
+@media (min-width: 680px) {
+  .workspace[data-screen="idle"] { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+  .workspace[data-screen="idle"] .stage { grid-column: 2; grid-row: 1; }
+  .workspace[data-screen="idle"] .intro { grid-column: 1; grid-row: 1; align-self: center; }
+  .workspace:is([data-screen="running"], [data-screen="colliding"], [data-screen="losing"]) .stage { inline-size: min(100%, 730px); margin-inline: auto; }
+}
+@media (max-height: 610px) {
+  #game { gap: 5px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: calc(7px + env(safe-area-inset-bottom)); }
+  .intro, .center-panel { gap: 5px; padding: 8px; }
+  .intro p, .intro ul { font-size: .71rem; line-height: 1.35; }
+  .intro li + li { margin-top: .22em; }
+  .action-row :is(button, a) { min-block-size: 35px; }
+  .context-row :is(button, a) { min-block-size: 28px; }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #game { gap: 4px; }
+  .topbar h1 { font-size: 1.05rem; }
+  .subtitle { font-size: .61rem; }
+  .footer { font-size: .57rem; }
+  .workspace[data-screen="idle"] { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+  .workspace[data-screen="idle"] .stage { grid-column: 2; grid-row: 1; }
+  .workspace[data-screen="idle"] .intro { grid-column: 1; grid-row: 1; align-self: center; }
+  .workspace:is([data-screen="running"], [data-screen="colliding"], [data-screen="losing"]) .stage {
+    display: grid;
+    inline-size: 100%;
+    grid-template-columns: 1fr 1.2fr;
+    grid-template-rows: auto 1fr;
+  }
+  .telemetry { grid-column: 1; }
+  .controls { grid-column: 1; align-self: end; }
+  .ring-plane { grid-column: 2; grid-row: 1 / -1; }
+  .center-panel { inline-size: min(100%, 740px); }
+  .center-panel p { font-size: .7rem; line-height: 1.3; }
+  #result-name { font-size: 1.35rem; }
+}
+@media (max-height: 405px) and (orientation: landscape) {
+  .intro { gap: 3px; }
+  .intro ul { columns: 2; column-gap: 1.35em; }
+  .intro li { break-inside: avoid; }
+  .action-row, .context-row { flex-wrap: nowrap; }
+  .action-row :is(button, a), .context-row :is(button, a) { min-block-size: 27px; padding: .2em .4em; }
+}
+</style>
+</head>
+<body>
+<div id="game">
+  <header class="topbar">
+    <div>
+      <h1>タイミング加速器</h1>
+      <p class="subtitle">原子力バカゲーシリーズ 第2弾</p>
+    </div>
+    <button id="sound" type="button" aria-pressed="true">効果音 ON</button>
+  </header>
+
+  <main class="workspace" id="workspace" data-screen="idle">
+    <section class="stage" id="stage" aria-label="円形加速器">
+      <div class="telemetry" id="telemetry" hidden>
+        <div class="energy-row">
+          <span class="eyebrow">ENERGY</span><strong id="energy"></strong><strong id="tier"></strong>
+        </div>
+        <div><span class="label">速度</span><strong class="metric" id="speed"></strong></div>
+        <div><span class="label">光速まであと</span><strong class="metric" id="gap"></strong></div>
+        <div><span class="label">γ</span><strong class="metric" id="gamma"></strong></div>
+        <p class="label" id="turns">周回数 0</p>
+      </div>
+      <div class="ring-plane">
+        <canvas id="ring" aria-label="陽子が周回するリング。RFキャビティは真上にあります。"></canvas>
+        <p class="ring-caption" id="ring-caption"><span id="beam-status">陽子ビーム待機中</span><small>p + p collision</small></p>
+        <p class="judgement" id="judgement" role="status" hidden></p>
+        <p class="impact-label" id="impact-label" hidden>衝突！</p>
+      </div>
+      <div class="controls" id="controls" hidden>
+        <div class="beam">
+          <span>ビームロスゲージ</span>
+          <span class="pips" id="pips" role="img" aria-label="0 / 3"><span></span><span></span><span></span></span>
+          <strong id="combo">JUST 0 連</strong>
+        </div>
+        <p class="hint" id="hint">リング上部のRFキャビティを粒子が通る瞬間にタップすると大きく加速する</p>
+        <div class="play-actions">
+          <button class="primary" id="tap" type="button">ピッタリタップ！<small>RF通過の瞬間にタップ / スペースキー</small></button>
+          <button id="collide" type="button">衝突！</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro" id="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">粒子をタイミングよく加速せよ</h2>
+      <p>円形加速器の中の陽子を、タイミングよくタップしてどこまで加速できるか。好きなタイミングで衝突させれば、そのエネルギーに応じた粒子が飛び出す。</p>
+      <ul>
+        <li>粒子がRFキャビティ（リング上部）を通過する瞬間のタップが「JUST」で加速効率最大</li>
+        <li>タイミングを大きく外すとビームロスゲージが溜まる。3回でビームロス、全部パー。ただしJUSTを3・6・9回連続で決めると、溜まったミスが1つずつ消える。GeV級に到達すると、JUST 2回連続ごとに回復するようになる</li>
+        <li>貯めるほどレアな粒子が出やすい。でも欲張りすぎると……</li>
+        <li>GeV級を超えると1タップの加速効率が上がるブーストがかかる。後半ほど伸びる</li>
+        <li>低エネルギー帯では、医療用同位体が作れる（サイクロトロンのお仕事）</li>
+      </ul>
+      <div class="action-row">
+        <button class="primary" type="button" data-start>加速開始</button>
+        <button type="button" data-catalog>発見図鑑</button>
+      </div>
+      <div class="context-row">
+        <button type="button" id="open-lessons">遊びながら分かること</button>
+        <a class="button" href="index.html">遊び方と解説</a>
+      </div>
+    </section>
+
+    <section class="center-panel" id="outcome" aria-labelledby="outcome-title" hidden>
+      <div class="result-head">
+        <p class="discovery" id="discovery" hidden>NEW DISCOVERY</p>
+        <h2 id="outcome-title" tabindex="-1">COLLISION RESULT</h2>
+        <h3 id="result-name"></h3>
+      </div>
+      <p class="reaction" id="result-reaction" hidden></p>
+      <p class="fact" id="result-fact"></p>
+      <dl class="stats">
+        <div><dt id="result-energy-label">到達エネルギー</dt><dd id="result-energy"></dd></div>
+        <div id="result-time-row"><dt>プレイ時間</dt><dd id="result-time"></dd></div>
+        <div class="span" id="result-speed-row"><dt>速度・γ（光速まであと）</dt><dd id="result-speed"></dd></div>
+        <div><dt>タップ回数（JUST回数）</dt><dd id="result-taps"></dd></div>
+      </dl>
+      <p class="breakdown" id="result-breakdown"></p>
+      <div class="action-row">
+        <button class="primary" id="again" type="button" data-start>もう一度加速</button>
+        <a class="button secondary" id="share" target="_blank" rel="noopener noreferrer">Xで共有</a>
+        <button id="copy" type="button">結果をコピー</button>
+      </div>
+      <p id="copy-feedback" role="status" hidden></p>
+      <div class="context-row">
+        <button type="button" data-catalog>発見図鑑</button>
+        <a class="button" href="index.html">遊び方と解説</a>
+        <a class="button" href="../../games.html">ゲーム一覧</a>
+        <a class="button" href="../../index.html">JNS-Net トップ</a>
+      </div>
+    </section>
+
+    <section class="center-panel" id="catalog" aria-labelledby="catalog-title" hidden>
+      <h2 id="catalog-title" tabindex="-1">発見図鑑 <span id="catalog-count">0 / 36 発見</span></h2>
+      <p>衝突エネルギー帯ごとに、飛び出す粒子が変わる。低エネルギー帯は医療用同位体の製造帯で、各核種には実際の作り方（反応式）と用途を併記した。重い粒子ほど大きなエネルギーが要る——それが E = mc² の世界。この図鑑はこのページを開いている間だけ記録される。</p>
+      <article id="catalog-card" aria-live="polite">
+        <p class="eyebrow" id="catalog-state"></p>
+        <h3 id="catalog-name"></h3>
+        <p id="catalog-threshold"></p>
+        <p class="reaction" id="catalog-reaction" hidden></p>
+        <p id="catalog-fact"></p>
+      </article>
+      <div class="catalog-nav">
+        <button id="previous-card" type="button">前へ</button>
+        <select id="card-select" aria-label="図鑑の項目"></select>
+        <button id="next-card" type="button">次へ</button>
+      </div>
+      <button type="button" data-back>戻る</button>
+    </section>
+
+    <section class="center-panel" id="learning" aria-labelledby="learning-title" hidden>
+      <h2 id="learning-title" tabindex="-1">遊びながら分かること</h2>
+      <ol class="lessons">
+        <li>加速器は「タイミングの機械」</li>
+        <li>光速に近づくと、速さではなくエネルギーが増える</li>
+        <li>重い粒子ほど、作るのにエネルギーが要る</li>
+      </ol>
+      <button type="button" data-back>戻る</button>
+    </section>
+  </main>
+
+  <footer class="footer">ゲーム内のエネルギー帯・確率は遊びやすく圧縮したもので、厳密な再現ではありません。JNS-Net（原子力学生ネットワーク）「原子力バカゲー」シリーズ。</footer>
+</div>
+<script>
+const START = 0.05;
+const PROTON_MEV = 938.27;
+const MAX_MISS = 3;
+const TEV = 1e6;
+const TAU = 2 * Math.PI;
+const CAVITY = -Math.PI / 2;
+const SHARE_URL = "https://jns-network.github.io/games/timing-accelerator/play.html";
+const SECTIONS = ["eV", "keV", "MeV", "GeV", "TeV", "PeV", "EeV", "ZeV", "YeV"];
+const japanese = new Intl.NumberFormat("ja-JP");
+const ratioFormat = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 1 });
+
+function particle(id, name, min, w, fact, options) {
+  return { id, name, min, w, fact, ...options };
+}
+
+const particles = [
+  particle("neutron", "中性子", 2, 10,
+    "1932年、チャドウィックがα粒子とベリリウムの反応から発見。電荷がないので原子核にすんなり入れる。",
+    { max: 280 }),
+  particle("f18", "¹⁸F（フッ素18）", 3, 26,
+    "PET検査（FDG）に使う医療用同位体。半減期は約110分、作ったらすぐ運ばないと消えてしまう。",
+    { max: 280, reaction: "¹⁸O(p,n)¹⁸F" }),
+  particle("c11", "¹¹C（炭素11）", 4, 15,
+    "PET検査に使う同位体。半減期は約20分と短く、病院の隣のサイクロトロンで作ってその場で使う。",
+    { max: 280, reaction: "¹⁴N(p,α)¹¹C" }),
+  particle("cu64", "⁶⁴Cu（銅64）", 5, 15,
+    "PET検査と治療研究に使う同位体。半減期は約12.7時間と比較的長く、遠くの病院へ運ぶ余裕がある。",
+    { max: 280, reaction: "⁶⁴Ni(p,n)⁶⁴Cu" }),
+  particle("o15", "¹⁵O（酸素15）", 6, 15,
+    "PET検査（血流・酸素代謝の測定）に使う同位体。半減期は約2分——作ったそばから消えていく、最も短命な常連。",
+    { max: 280, reaction: "¹⁵N(p,n)¹⁵O" }),
+  particle("n13", "¹³N（窒素13）", 8, 15,
+    "PET検査（心筋血流など）に使う同位体。半減期は約10分。",
+    { max: 280, reaction: "¹⁶O(p,α)¹³N" }),
+  particle("zr89", "⁸⁹Zr（ジルコニウム89）", 10, 15,
+    "抗体にくっつけて体内での動きを追う抗体PET（イムノPET）用。半減期は約78時間で、ゆっくり効く抗体にちょうど合う。",
+    { max: 280, reaction: "⁸⁹Y(p,n)⁸⁹Zr" }),
+  particle("ga68", "⁶⁸Ga（ガリウム68）", 12, 15,
+    "PET検査に使う同位体。半減期は約68分。主流はジェネレータ（⁶⁸Ge/⁶⁸Ga）からの産生で、これはサイクロトロンによる製造法。",
+    { max: 280, reaction: "⁶⁸Zn(p,n)⁶⁸Ga" }),
+  particle("i123", "¹²³I（ヨウ素123）", 14, 15,
+    "甲状腺のSPECT検査に使う同位体。半減期は約13時間。",
+    { max: 280, reaction: "¹²³Te(p,n)¹²³I" }),
+  particle("tc99m", "⁹⁹ᵐTc（テクネチウム99m）", 18, 15,
+    "SPECT検査の主役。半減期は約6時間。通常はジェネレータ（モリブデンジェネレータ）産生で、これはサイクロトロンによる代替製造法。",
+    { max: 280, reaction: "¹⁰⁰Mo(p,2n)⁹⁹ᵐTc" }),
+  particle("in111", "¹¹¹In（インジウム111）", 22, 15,
+    "SPECT検査に使う同位体。半減期は約2.8日。",
+    { max: 280, reaction: "¹¹²Cd(p,2n)¹¹¹In" }),
+  particle("ga67", "⁶⁷Ga（ガリウム67）", 24, 15,
+    "SPECT検査（腫瘍・炎症の検出）に使う同位体。半減期は約3.3日。",
+    { max: 280, reaction: "⁶⁸Zn(p,2n)⁶⁷Ga" }),
+  particle("tl201", "²⁰¹Tl（タリウム201）", 40, 13,
+    "心筋SPECT検査に使う同位体。半減期は約73時間。まず ²⁰¹Pb を作り、それが崩壊して ²⁰¹Tl になる二段構え。",
+    { max: 280, reaction: "²⁰³Tl(p,3n)²⁰¹Pb→²⁰¹Tl" }),
+  particle("at211", "²¹¹At（アスタチン211）", 60, 12,
+    "α線治療の研究用同位体。半減期は約7.2時間。これは陽子ではなくα粒子ビームで作る（ゲーム内では陽子ビームで代用）。",
+    { max: 280, reaction: "²⁰⁹Bi(α,2n)²¹¹At" }),
+  particle("pion", "π中間子", 280, 40,
+    "湯川秀樹が1935年に予言した、核力を媒介する粒子。p+p→p+p+π⁰ のしきい値は約280 MeV。"),
+  particle("kaon", "K中間子", 1000, 30,
+    "「ストレンジネス（奇妙さ）」という量子数を持つ粒子。1947年に宇宙線から見つかった。"),
+  particle("lambda", "Λ粒子", 1600, 22,
+    "ストレンジクォークを含む重粒子（バリオン）。予想よりずっと長生きしたので「奇妙な粒子」と呼ばれた仲間。"),
+  particle("antiproton", "反陽子", 5600, 26,
+    "陽子の反粒子。生成しきい値は約5.6 GeV で、1955年にセグレとチェンバレンが発見した。"),
+  particle("wboson", "W粒子", 40000, 18,
+    "弱い力を媒介する粒子で、質量は約80 GeV。1983年にCERNで発見された。"),
+  particle("zboson", "Z粒子", 60000, 16,
+    "W粒子と並ぶ弱い力の媒介粒子。質量は約91 GeV、電荷を持たない。"),
+  particle("top", "トップクォーク", 350000, 16,
+    "最も重いクォーク（約173 GeV）。1995年にフェルミ研究所で発見された。"),
+  particle("higgs", "ヒッグス粒子", 500000, 0,
+    "質量の起源に関わる粒子。2012年、TeV級コライダー LHC でようやく発見された。ここでは高エネルギー帯のレア枠。",
+    { rare: 0.07 }),
+  particle("newp", "新粒子候補!?", 2e6, 0,
+    "検出器がざわついている……！ ただし「候補」。本物かどうかはもっとデータを貯めて統計を固めてから（ゲーム内の演出です）。",
+    { rare: 0.02 }),
+  particle("zprime", "Z'ボソン", 3e6, 16,
+    "標準模型を超える新しい力の担い手候補とされる、未発見・仮説上の粒子。LHCなどでも探索が続いているが、まだ見つかっていない。"),
+  particle("gluino", "グルイーノ", 1e7, 13,
+    "超対称性理論で予言される、グルーオンの相方。未発見・仮説上の粒子で、超対称性そのものもまだ実験では確認されていない。"),
+  particle("squark", "スクォーク", 3e7, 10,
+    "クォークの超対称パートナーとされる、未発見・仮説上の粒子。実在すれば、クォークの種類ごとに相方がいるはずだと考えられている。"),
+  particle("neutralino", "ニュートラリーノ", 1e8, 8,
+    "超対称粒子の一種で、暗黒物質（ダークマター）の候補にも挙がる、未発見・仮説上の粒子。電荷を持たず、物質とほとんど反応しないとされる。"),
+  particle("wprime", "W'ボソン", 3e8, 7,
+    "Wボソンの重い相方とされる、未発見・仮説上の粒子。拡張された理論で予言されるが、実験での証拠はまだない。"),
+  particle("leptoquark", "レプトクォーク", 1e9, 6,
+    "クォークとレプトンをつなぐとされる、未発見・仮説上の粒子。大統一理論などで予言されるが、発見には至っていない。"),
+  particle("excitedquark", "励起クォーク", 3e9, 5,
+    "クォークに内部構造がある場合に現れるはずの励起状態。未発見・仮説上の粒子で、クォークが本当に「素」なのかを探る手がかりとされる。"),
+  particle("kkgraviton", "カルツァ–クライン・グラビトン", 1e10, 4,
+    "余剰次元理論に由来する、重力子の励起状態とされる未発見・仮説上の粒子。余剰次元そのものも、まだ実験では確認されていない。"),
+  particle("technipion", "テクニパイオン", 1e11, 3,
+    "テクニカラー理論で予言される複合粒子。未発見・仮説上の存在で、この理論自体もヒッグス機構に代わる候補の一つとして検討されてきた。"),
+  particle("heavyhiggs", "重いヒッグス粒子", 1e12, 3,
+    "ヒッグス部門を拡張した理論で予言される、重いヒッグス状態。見つかっている約125 GeVのヒッグス粒子とは別の、未発見・仮説上の粒子。"),
+  particle("monopole", "磁気単極子", 1e19, 2,
+    "大統一理論が予言する、磁荷を単独で持つ粒子。予言される質量は10^16 GeV級とされ、長年探索が続いているが未発見・仮説上の存在。"),
+  particle("stringstate", "弦の励起状態", 1e21, 1,
+    "弦理論では、粒子は小さな弦の振動として現れる。その高エネルギーの振動状態とされる、未発見・仮説上の領域。弦理論自体も実験的検証はこれから。"),
+  particle("planckparticle", "プランク粒子", 1.2e22, 1,
+    "プランクエネルギー（約1.22×10^19 GeV）級で量子重力が効いてくる領域の象徴。未発見・仮説上の存在で、現在の加速器では到底届かないエネルギー。"),
+];
+
+const scatter = {
+  id: "scatter",
+  name: "弾性散乱…",
+  fact: "粒子は標的にはじかれて、それだけが起きた。がっかりだが約束しよう——次に粒子候補があるエネルギーで衝突させたときは、必ず何かが出る。",
+};
+
+function pickResult(energy, pity, random = Math.random) {
+  for (const p of particles) {
+    if (p.rare && energy >= p.min && random() < p.rare) return p;
+  }
+
+  const unlocked = particles.filter(p =>
+    !p.rare && energy >= p.min && (p.max === undefined || energy < p.max));
+  const highEnergy = energy > 2 * TEV;
+  const minimum = energy / (highEnergy ? 10 : 100);
+  const pool = unlocked.filter(p => p.min >= minimum);
+  if (!highEnergy && pool.length < 3) {
+    pool.push(...unlocked.filter(p => p.min < minimum).reverse().slice(0, 3 - pool.length));
+  }
+  if (!pool.length) return scatter;
+
+  const weights = pool.map(p => p.w * (highEnergy ? Math.sqrt(p.min / energy) : 1));
+  const sum = weights.reduce((total, weight) => total + weight, 0);
+  const scatterWeight = pity ? 0 : sum * (0.05 / 0.95);
+  let draw = random() * (sum + scatterWeight);
+  for (let i = 0; i < pool.length; i++) {
+    draw -= weights[i];
+    if (draw < 0) return pool[i];
+  }
+  return pity ? pool.at(-1) : scatter;
+}
+
+function lapsPerSecond(energy) {
+  return Math.min(5.2, 0.55 + 0.52 * Math.log10(energy * 1000 + 10));
+}
+
+function windowMilliseconds(energy) {
+  const t = Math.min(1, Math.max(0, (Math.log10(energy * 1000 + 10) - 1.7) / 7.3));
+  return 120 - 92 * t;
+}
+
+function tapJudgement(energy, angle) {
+  const difference = Math.abs(Math.atan2(Math.sin(angle - CAVITY), Math.cos(angle - CAVITY)));
+  const dtMs = difference / (TAU * lapsPerSecond(energy)) * 1000;
+  const window = windowMilliseconds(energy);
+  if (dtMs <= window) return "JUST";
+  return dtMs <= window * 2 ? "OK" : "MISS";
+}
+
+function acceleratedEnergy(energy, judgement) {
+  const tier = energy < 1000 ? 0 : energy < 100000 ? 1 : 2;
+  if (judgement === "JUST") return energy * [1.20, 1.32, 1.45][tier] + 0.02;
+  if (judgement === "OK") return energy * [1.08, 1.16, 1.24][tier] + 0.01;
+  return energy * 1.008;
+}
+
+function canRecover(energy, combo) {
+  return energy < 1000 ? combo === 3 || combo === 6 || combo === 9 : combo % 2 === 0;
+}
+
+function trimZeros(fixed) {
+  return fixed.includes(".") ? fixed.replace(/0+$/, "").replace(/\.$/, "") : fixed;
+}
+
+function scientific(number, digits, keepZeros = false) {
+  const [mantissa, exponent] = number.toExponential(digits - 1).split("e");
+  return `${keepZeros ? mantissa : trimZeros(mantissa)}×10^${Number(exponent)}`;
+}
+
+function formatEnergy(energy) {
+  if (!Number.isFinite(energy)) return "∞ YeV";
+  let value = energy;
+  let unit = 2;
+  while (value < 1 && unit > 0) {
+    value *= 1000;
+    unit--;
+  }
+  while (unit < SECTIONS.length - 1) {
+    const digits = value >= 100 ? 1 : value >= 10 ? 2 : 3;
+    if (Number(value.toFixed(digits)) < 1000) break;
+    value /= 1000;
+    unit++;
+  }
+  const digits = value >= 100 ? 1 : value >= 10 ? 2 : 3;
+  const fixed = value.toFixed(digits);
+  return `${Number(fixed) >= 1000 ? scientific(value, 3) : trimZeros(fixed)} ${SECTIONS[unit]}`;
+}
+
+function relativisticReadings(energy) {
+  const gamma = 1 + energy / PROTON_MEV;
+  const beta = Math.sqrt(1 - 1 / gamma ** 2);
+  const gap = 1 / (gamma ** 2 * (1 + beta));
+  const speed = 100 * beta;
+  const speedText = speed >= 99.999999995
+    ? "99.99999999…"
+    : trimZeros(speed.toFixed(speed < 99.9 ? 2 : speed < 99.9999 ? 5 : 8));
+  const gammaText = gamma < 100 ? gamma.toFixed(2)
+    : gamma < 10000 ? japanese.format(Math.round(gamma))
+    : Number.isFinite(gamma) ? scientific(gamma, 3, true) : "∞";
+  const km = gap * 299792.458;
+  let gapText;
+  if (km >= 1) gapText = `${trimZeros(km.toFixed(2))} km/s`;
+  else if (km >= 0.001) gapText = `${trimZeros((km * 1e3).toFixed(2))} m/s`;
+  else if (km >= 0.00001) gapText = `${trimZeros((km * 1e5).toFixed(2))} cm/s`;
+  else gapText = `${km === 0 ? "0" : scientific(km * 1e5, 3)} cm/s`;
+  return { gamma: gammaText, speed: `${speedText}% c`, gap: gapText };
+}
+
+const byId = id => document.getElementById(id);
+const workspace = byId("workspace");
+const canvas = byId("ring");
+const context = canvas.getContext("2d");
+const pips = [...byId("pips").children];
+const discovered = new Set();
+const catalogSelect = byId("card-select");
+const tapButton = byId("tap");
+const collideButton = byId("collide");
+const soundButton = byId("sound");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const initialHint = byId("hint").textContent;
+
+let state = "idle";
+let returnScreen = "idle";
+let returnFocus;
+let session;
+let pity = false;
+let catalogIndex = 0;
+let sharingText = "";
+let audio;
+let soundEnabled = true;
+let idleAngle = CAVITY;
+let idleTime = performance.now();
+let lastLapShown = -1;
+let judgementUntil = 0;
+let impactStart = 0;
+let sparks = [];
+let ringWidth = 0;
+let ringHeight = 0;
+let pixelRatio = 1;
+
+function showScreen(screen) {
+  workspace.dataset.screen = screen;
+  const showStage = ["idle", "running", "colliding", "losing"].includes(screen);
+  byId("stage").hidden = !showStage;
+  byId("telemetry").hidden = screen === "idle";
+  byId("controls").hidden = screen === "idle";
+  byId("intro").hidden = screen !== "idle";
+  byId("outcome").hidden = !["result", "loss"].includes(screen);
+  byId("catalog").hidden = screen !== "catalog";
+  byId("learning").hidden = screen !== "learning";
+}
+
+function startGame() {
+  if (!["idle", "result", "loss"].includes(state)) return;
+  prepareAudio();
+  const now = performance.now();
+  session = {
+    energy: START,
+    phase: 0,
+    laps: 0,
+    misses: 0,
+    combo: 0,
+    bestCombo: 0,
+    taps: 0,
+    counts: { JUST: 0, OK: 0, MISS: 0 },
+    started: now,
+    lastMotion: now,
+    finished: null,
+    result: null,
+  };
+  sparks = [];
+  sharingText = "";
+  lastLapShown = -1;
+  judgementUntil = 0;
+  byId("judgement").hidden = true;
+  byId("impact-label").hidden = true;
+  byId("ring-caption").hidden = false;
+  byId("beam-status").textContent = "陽子ビーム周回中";
+  byId("copy-feedback").hidden = true;
+  tapButton.disabled = false;
+  collideButton.disabled = false;
+  state = "running";
+  showScreen(state);
+  updateHud();
+  tapButton.focus({ preventScroll: true });
+}
+
+function updateHud() {
+  const energy = session.energy;
+  const readings = relativisticReadings(energy);
+  byId("energy").textContent = formatEnergy(energy);
+  byId("speed").textContent = readings.speed;
+  byId("gamma").textContent = readings.gamma;
+  byId("gap").textContent = readings.gap;
+  byId("tier").textContent = energy < 1000 ? "サイクロトロン級"
+    : energy < 100000 ? "シンクロトロン級" : "大型コライダー級";
+  byId("combo").textContent = `JUST ${japanese.format(session.combo)} 連`;
+  pips.forEach((pip, i) => pip.classList.toggle("filled", i < session.misses));
+  byId("pips").setAttribute("aria-label", `${session.misses} / ${MAX_MISS}`);
+
+  const next = particles.find(p => p.min > energy);
+  byId("hint").textContent = session.taps === 0 ? initialHint : next
+    ? `次は ${next.name} が ${formatEnergy(next.min)} から（あと約${ratioFormat.format(next.min / energy)}倍）。衝突はいつでもOK`
+    : "最高域到達。あとは何かが起きるのを待つだけ……？";
+}
+
+function advanceBeam(now) {
+  const elapsed = Math.max(0, now - session.lastMotion);
+  const accumulated = session.phase + lapsPerSecond(session.energy) * elapsed / 1000;
+  session.laps += Math.floor(accumulated);
+  session.phase = accumulated % 1;
+  session.lastMotion = now;
+}
+
+function beamAngle() {
+  return CAVITY + Math.PI + session.phase * TAU;
+}
+
+function recordTap() {
+  if (state !== "running") return;
+  prepareAudio();
+  const now = performance.now();
+  advanceBeam(now);
+  const judgement = tapJudgement(session.energy, beamAngle());
+  session.energy = acceleratedEnergy(session.energy, judgement);
+  session.taps++;
+  session.counts[judgement]++;
+
+  let recovered = false;
+  if (judgement === "JUST") {
+    session.combo++;
+    session.bestCombo = Math.max(session.bestCombo, session.combo);
+    recovered = session.misses > 0 && canRecover(session.energy, session.combo);
+    if (recovered) session.misses--;
+  } else {
+    session.combo = 0;
+    if (judgement === "MISS") session.misses++;
+  }
+
+  const pop = byId("judgement");
+  pop.textContent = judgement === "JUST" ? (recovered ? "JUST! 回復" : "JUST!") : judgement;
+  pop.dataset.kind = judgement;
+  pop.hidden = false;
+  judgementUntil = now + 580;
+  updateHud();
+  playSound(judgement);
+  if (session.misses >= MAX_MISS) {
+    playSound("loss");
+    finishRun("losing", now, 650);
+  }
+}
+
+function finishRun(transition, now, delay) {
+  state = transition;
+  session.finished = now;
+  tapButton.disabled = true;
+  collideButton.disabled = true;
+  showScreen(state);
+  setTimeout(() => {
+    state = transition === "colliding" ? "result" : "loss";
+    renderOutcome();
+    showScreen(state);
+    byId("outcome-title").focus({ preventScroll: true });
+  }, delay);
+}
+
+function collide() {
+  if (state !== "running") return;
+  prepareAudio();
+  const now = performance.now();
+  advanceBeam(now);
+  session.result = pickResult(session.energy, pity);
+  pity = session.result === scatter;
+  byId("judgement").hidden = true;
+  byId("ring-caption").hidden = true;
+  byId("impact-label").hidden = false;
+  impactStart = now;
+  sparks = Array.from({ length: 38 }, () => ({
+    angle: Math.random() * TAU,
+    reach: .14 + Math.random() * .69,
+    length: .045 + Math.random() * .13,
+    color: Math.random() < .6 ? "149, 229, 255" : "235, 180, 255",
+  }));
+  playSound("collision");
+  finishRun("colliding", now, 1300);
+}
+
+function makeShareText({ energy, counts, bestCombo, taps, result }) {
+  const beginning = `『タイミング加速器』で ${formatEnergy(energy)} まで加速`;
+  const headline = result === null ? `${beginning}したけど、ビームロスで終了…！`
+    : result === scatter ? `${beginning}して衝突させたけど、弾性散乱で何も出なかった…`
+    : `${beginning}して、${result.name} を生成！`;
+  const { JUST, OK, MISS } = counts;
+  return [
+    headline,
+    `JUST ${JUST}回／最大 ${bestCombo} 連／判定 JUST ${JUST} ・ OK ${OK} ・ MISS ${MISS} ／ 最大 ${bestCombo} 連（タップ ${taps} 回・γ=${relativisticReadings(energy).gamma}）`,
+    SHARE_URL,
+    "#タイミング加速器",
+  ].join("\n");
+}
+
+function renderOutcome() {
+  const result = session.result;
+  const loss = state === "loss";
+  const fresh = !loss && result !== scatter && !discovered.has(result.id);
+  if (fresh) discovered.add(result.id);
+  byId("discovery").hidden = !fresh;
+  byId("outcome-title").textContent = loss ? "ビームロス！" : "COLLISION RESULT";
+  byId("result-name").hidden = loss;
+  byId("result-name").textContent = result?.name ?? "";
+  byId("result-fact").textContent = loss
+    ? "タイミングを外しすぎて、ビームが加速器の壁に激突。貯めたエネルギーは全部パーになった。"
+    : result.fact;
+  byId("result-reaction").hidden = !result?.reaction;
+  byId("result-reaction").textContent = result?.reaction ? `反応 ${result.reaction}` : "";
+  const { JUST, OK, MISS } = session.counts;
+  byId("result-energy-label").textContent = loss ? "ロス直前のエネルギー" : "到達エネルギー";
+  byId("result-energy").textContent = formatEnergy(session.energy);
+  byId("result-time-row").hidden = loss;
+  byId("result-time").textContent = `${((session.finished - session.started) / 1000).toFixed(1)} 秒`;
+  byId("result-speed-row").hidden = loss;
+  const readings = relativisticReadings(session.energy);
+  byId("result-speed").textContent = `${readings.speed} ／ γ ${readings.gamma}（光速まであと ${readings.gap}）`;
+  byId("result-taps").textContent = `${japanese.format(session.taps)} 回（JUST ${japanese.format(JUST)} 回）`;
+  byId("result-breakdown").textContent =
+    `判定 JUST ${JUST} ・ OK ${OK} ・ MISS ${MISS} ／ 最大JUST ${session.bestCombo} 連`;
+  byId("again").textContent = loss ? "再入射する" : "もう一度加速";
+  byId("copy").hidden = loss;
+  byId("copy-feedback").hidden = true;
+  sharingText = makeShareText(session);
+  byId("share").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(sharingText)}`;
+}
+
+async function copyResult() {
+  const feedback = byId("copy-feedback");
+  const text = sharingText;
+  try {
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = "結果テキストをコピーしました";
+  } catch {
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = "position:fixed;inset:0 auto auto 0;opacity:0;pointer-events:none";
+    document.body.append(field);
+    field.select();
+    try {
+      feedback.textContent = document.execCommand("copy")
+        ? "結果テキストをコピーしました" : "コピーできませんでした";
+    } catch {
+      feedback.textContent = "コピーできませんでした";
+    } finally {
+      field.remove();
+      byId("copy").focus({ preventScroll: true });
+    }
+  }
+  if (text === sharingText) feedback.hidden = false;
+}
+
+function openPanel(panel, source) {
+  returnScreen = workspace.dataset.screen;
+  returnFocus = source;
+  showScreen(panel);
+  byId(`${panel}-title`).focus({ preventScroll: true });
+}
+
+function renderCatalog() {
+  const entry = particles[catalogIndex];
+  const found = discovered.has(entry.id);
+  byId("catalog-count").textContent = `${discovered.size} / ${particles.length} 発見`;
+  byId("catalog-state").textContent = found ? "DISCOVERED" : "UNDISCOVERED";
+  byId("catalog-state").dataset.discovered = found;
+  byId("catalog-name").textContent = found ? entry.name : "？？？";
+  byId("catalog-threshold").textContent = `${formatEnergy(entry.min)} 〜${entry.rare ? "（レア）" : ""}`;
+  byId("catalog-reaction").hidden = !(found && entry.reaction);
+  byId("catalog-reaction").textContent = found && entry.reaction ? `反応 ${entry.reaction}` : "";
+  byId("catalog-fact").textContent = found ? entry.fact : "まだ見ぬ粒子。もっと加速して衝突させてみよう。";
+  catalogSelect.value = catalogIndex;
+  byId("previous-card").disabled = catalogIndex === 0;
+  byId("next-card").disabled = catalogIndex === particles.length - 1;
+}
+
+function prepareAudio() {
+  if (!soundEnabled) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    audio ??= new Audio();
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+  } catch {
+    audio = undefined;
+  }
+}
+
+function playSound(kind) {
+  if (!soundEnabled || !audio) return;
+  const tones = {
+    JUST: [740, 1330, .12, "sine", .12],
+    OK: [390, 600, .1, "sine", .09],
+    MISS: [220, 105, .17, "triangle", .1],
+    collision: [130, 44, .62, "sawtooth", .065],
+    loss: [190, 34, .55, "triangle", .14],
+  };
+  const [start, end, duration, wave, volume] = tones[kind];
+  const now = audio.currentTime;
+  const oscillator = audio.createOscillator();
+  const envelope = audio.createGain();
+  oscillator.type = wave;
+  oscillator.frequency.setValueAtTime(start, now);
+  oscillator.frequency.exponentialRampToValueAtTime(end, now + duration);
+  envelope.gain.setValueAtTime(.001, now);
+  envelope.gain.exponentialRampToValueAtTime(volume, now + .02);
+  envelope.gain.exponentialRampToValueAtTime(.001, now + duration);
+  oscillator.connect(envelope);
+  envelope.connect(audio.destination);
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
+
+function resizeRing() {
+  ringWidth = canvas.clientWidth;
+  ringHeight = canvas.clientHeight;
+  if (!ringWidth || !ringHeight) return;
+  pixelRatio = Math.min(2, devicePixelRatio || 1);
+  canvas.width = Math.round(ringWidth * pixelRatio);
+  canvas.height = Math.round(ringHeight * pixelRatio);
+}
+
+function drawRing(angle, now) {
+  if (!ringWidth || !ringHeight || !context) return;
+  const ctx = context;
+  const x = ringWidth / 2;
+  const y = ringHeight / 2;
+  const radius = Math.max(3, Math.min(x, y) * .71);
+  const magnetCount = session?.energy >= 1000 ? 16 : 8;
+  const highEnergy = session?.energy >= 100000;
+  const accent = state === "losing" ? "#ff94a9" : highEnergy ? "#dfb5ff" : "#8ce4ff";
+
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, ringWidth, ringHeight);
+  ctx.save();
+  ctx.translate(x, y);
+
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, TAU);
+  ctx.fillStyle = "#14273c";
+  ctx.fill();
+  ctx.strokeStyle = "#263e59";
+  ctx.lineWidth = Math.min(13, radius * .13);
+  ctx.stroke();
+  ctx.strokeStyle = "#688ba8";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  for (let i = 0; i < magnetCount; i++) {
+    ctx.save();
+    ctx.rotate(CAVITY + i * TAU / magnetCount);
+    ctx.fillStyle = i === 0 ? accent : i % 2 ? "#304e6b" : "#455974";
+    const block = Math.min(17, radius * .18);
+    ctx.fillRect(radius - block, -block * .48, block * 2, block * .96);
+    ctx.restore();
+  }
+
+  if (state === "running") {
+    const windowAngle = windowMilliseconds(session.energy) * TAU * lapsPerSecond(session.energy) / 1000;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, CAVITY - windowAngle, CAVITY + windowAngle);
+    ctx.strokeStyle = "#85e8f271";
+    ctx.lineWidth = Math.min(5, radius * .075);
+    ctx.stroke();
+  }
+
+  if (ringHeight > 62) {
+    ctx.font = "800 12px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillStyle = accent;
+    ctx.fillText("RF", 0, -radius - Math.min(13, radius * .16));
+  }
+
+  if (state === "colliding") {
+    const progress = Math.min(1, (now - impactStart) / 1300);
+    if (!reduceMotion.matches) {
+      for (const spark of sparks) {
+        const distance = radius * spark.reach * (1.7 * progress + .1);
+        ctx.strokeStyle = `rgba(${spark.color}, ${1 - progress})`;
+        ctx.lineWidth = Math.max(1, 2.8 * (1 - progress));
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(spark.angle) * distance, Math.sin(spark.angle) * distance);
+        ctx.lineTo(Math.cos(spark.angle) * (distance + radius * spark.length),
+          Math.sin(spark.angle) * (distance + radius * spark.length));
+        ctx.stroke();
+      }
+    }
+    drawProton(ctx, 0, 0, Math.max(3, radius * (1 - progress) * .15), accent);
+  } else {
+    if (!reduceMotion.matches && state !== "losing") {
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, angle - .54, angle);
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = .5;
+      ctx.lineWidth = Math.min(4, radius * .075);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    drawProton(ctx, radius * Math.cos(angle), radius * Math.sin(angle), Math.min(8, radius * .12), accent);
+  }
+  ctx.restore();
+}
+
+function drawProton(ctx, x, y, radius, accent) {
+  ctx.beginPath();
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 17;
+  ctx.fillStyle = "#f9fcff";
+  ctx.arc(x, y, radius, 0, TAU);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function animate(now) {
+  if (state === "running") {
+    advanceBeam(now);
+    if (lastLapShown !== session.laps) {
+      lastLapShown = session.laps;
+      byId("turns").textContent = `周回数 ${japanese.format(session.laps)}`;
+    }
+    if (now > judgementUntil) byId("judgement").hidden = true;
+  } else if (state === "idle") {
+    if (!reduceMotion.matches) idleAngle = (idleAngle + .9 * (now - idleTime) / 1000) % TAU;
+    idleTime = now;
+  }
+  if (!byId("stage").hidden) drawRing(state === "idle" ? idleAngle : beamAngle(), now);
+  requestAnimationFrame(animate);
+}
+
+document.querySelectorAll("[data-start]").forEach(button => button.addEventListener("click", startGame));
+[tapButton, canvas].forEach(control => control.addEventListener("pointerdown", event => {
+  if (event.isPrimary && event.button === 0) recordTap();
+}));
+tapButton.addEventListener("click", event => {
+  if (event.detail === 0) recordTap();
+});
+document.addEventListener("keydown", event => {
+  if (event.code !== "Space" || state !== "running" || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  if (!event.repeat) recordTap();
+});
+collideButton.addEventListener("click", collide);
+byId("copy").addEventListener("click", copyResult);
+soundButton.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundButton.textContent = `効果音 ${soundEnabled ? "ON" : "OFF"}`;
+  soundButton.setAttribute("aria-pressed", String(soundEnabled));
+  prepareAudio();
+});
+particles.forEach((_, i) => catalogSelect.add(new Option(`${i + 1} / ${particles.length}`, i)));
+document.querySelectorAll("[data-catalog]").forEach(button => button.addEventListener("click", () => {
+  if (session?.result && session.result !== scatter) catalogIndex = particles.indexOf(session.result);
+  renderCatalog();
+  openPanel("catalog", button);
+}));
+catalogSelect.addEventListener("change", () => {
+  catalogIndex = Number(catalogSelect.value);
+  renderCatalog();
+});
+byId("previous-card").addEventListener("click", () => { catalogIndex--; renderCatalog(); });
+byId("next-card").addEventListener("click", () => { catalogIndex++; renderCatalog(); });
+byId("open-lessons").addEventListener("click", event => openPanel("learning", event.currentTarget));
+document.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", () => {
+  showScreen(returnScreen);
+  returnFocus?.focus({ preventScroll: true });
+}));
+new ResizeObserver(resizeRing).observe(canvas);
+resizeRing();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
