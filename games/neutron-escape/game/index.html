@@ -331,7 +331,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; text-align: c
 <nav class="ov-links" id="ovLinks" aria-label="関連ページ" hidden>
   <a href="../index.html" target="_top">遊び方と原子炉の解説</a>
   <a href="../../../games.html" target="_top">ゲーム一覧</a>
-  <a href="../../../index.html" target="_top">原子力学生ネットワークメインページ</a>
+  <a href="../../../index.html" target="_top" id="ovHome">原子力学生ネットワークメインページ</a>
 </nav>
 </div>
 <div class="hud" id="hud" hidden>
@@ -1429,6 +1429,13 @@ var ovButton = document.getElementById("ovButton");
 var ovShare = document.getElementById("ovShare");
 var ovLinks = document.getElementById("ovLinks");
 var stageEl = document.getElementById("stage");
+var analyticsParentOrigin = new URL(window.location.href).origin;
+
+function trackGameEvent(eventName) {
+  if (window.parent !== window) {
+    window.parent.postMessage(eventName, analyticsParentOrigin);
+  }
+}
 
 function fmtClock(t) {
   var m = Math.floor(t / 60), s = t - m * 60;
@@ -1438,6 +1445,7 @@ function fmtClock(t) {
 function doEscape() {
   var p = player;
   escapes++;
+  if (escapes === 1) trackGameEvent("game_clear");
   sfx.win();
   burst(p.x, p.y, "#4cc38a", 26);
   burst(p.x, p.y, "#ffffff", 10);
@@ -1520,6 +1528,7 @@ function finishGame(won, cause) {
   ovShare.hidden = false;
   ovLinks.hidden = false;
   overlay.hidden = false;
+  trackGameEvent("game_end");
 }
 /* スタート操作のついでにブラウザの全画面化も試みる（失敗してもゲームはそのまま始まる） */
 function tryFullscreen() {
@@ -1537,6 +1546,7 @@ function startGame() {
   tryFullscreen();
   resetGame();
   state = "playing";
+  trackGameEvent("game_start");
   document.documentElement.classList.add("game-playing");
   ovScore.hidden = true;
   ovShare.hidden = true;
@@ -1546,6 +1556,10 @@ function startGame() {
   canvas.focus();
 }
 ovButton.addEventListener("click", startGame);
+ovShare.addEventListener("click", function () { trackGameEvent("game_share_click"); });
+document.getElementById("ovHome").addEventListener("click", function () {
+  trackGameEvent("game_home_click");
+});
 /* 表示は全画面のみ：キャンバスを縦長にしてビューポートの高さいっぱい（100dvh）に使う。
    内部解像度は画面のアスペクト比に合わせて縦長化し、ウィンドウのリサイズ時も追随させる */
 function syncFsSize() {
