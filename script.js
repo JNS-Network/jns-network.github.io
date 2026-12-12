@@ -60,3 +60,66 @@ function isValidGoogleFormsUrl(value) {
     return false;
   }
 }
+
+(() => {
+  // Set this to the measurement ID of the JNS-Net web stream.
+  const measurementId = "G-RVRMB3Y77V";
+  if (!/^G-[A-Z0-9]+$/.test(measurementId) ||
+      window.location.origin !== "https://jns-network.github.io") return;
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    window.dataLayer.push(arguments);
+  }
+  window.gtag = gtag;
+
+  gtag("js", new Date());
+  gtag("config", measurementId, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+
+  const googleTag = document.createElement("script");
+  googleTag.async = true;
+  googleTag.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+  document.head.append(googleTag);
+
+  const notice = document.querySelector("[data-analytics-notice]");
+  if (notice) notice.hidden = false;
+
+  const gameId = window.location.pathname.match(/^\/games\/([a-z0-9-]+)\//)?.[1];
+  const gameEvents = new Set([
+    "game_start",
+    "game_end",
+    "game_clear",
+    "game_share_click",
+    "game_home_click",
+  ]);
+  function trackGameEvent(eventName) {
+    if (gameId && gameEvents.has(eventName)) {
+      gtag("event", eventName, { game_id: gameId });
+    }
+  }
+  window.trackJnsGameEvent = trackGameEvent;
+
+  const gameFrame = document.querySelector("iframe.game-frame");
+  if (gameFrame) {
+    // The sandboxed frame has an opaque origin. Check its window and event name.
+    window.addEventListener("message", event => {
+      if (event.source === gameFrame.contentWindow && event.origin === "null") {
+        trackGameEvent(event.data);
+      }
+    });
+  }
+
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.("a[href]");
+    if (!link) return;
+    if (link.dataset.form === "join") gtag("event", "join_form_click");
+    if (link.hasAttribute("data-game-share")) trackGameEvent("game_share_click");
+    if (gameId && link.origin === window.location.origin &&
+        ["/", "/index.html"].includes(link.pathname)) {
+      trackGameEvent("game_home_click");
+    }
+  });
+})();
