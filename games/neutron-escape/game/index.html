@@ -297,6 +297,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; text-align: c
 .warn.blink { animation: none;}
 }
 </style>
+<link rel="stylesheet" href="../../shared/rankings.css">
+<script src="../../shared/rankings.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -325,6 +327,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; text-align: c
 <p class="ov-final" id="ovFinal"></p>
 </div>
 <div class="ov-actions">
+  <button type="button" class="rank-button" data-rankings="neutron" id="neutron-rank-view">ランキング</button>
+  <button type="button" class="rank-button" data-rankings="neutron" data-register hidden id="neutron-rank-submit">記録を登録</button>
   <a class="ov-share" id="ovShare" target="_blank" rel="noopener noreferrer" hidden>Xで共有</a>
   <button class="primary big-btn" id="ovButton" type="button">ゲームスタート</button>
 </div>
@@ -821,6 +825,7 @@ resetGame();
 
 /* ---------- 入力 ---------- */
 window.addEventListener("keydown", function (e) {
+  if (e.target instanceof Element && e.target.closest(".rank-dialog")) return;
   var k = e.key.toLowerCase();
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
   keys[k] = true;
@@ -1524,6 +1529,12 @@ function finishGame(won, cause) {
     "#中性子脱走ゲーム"
   ].join("\n"));
   shareUrl.searchParams.set("url", "https://jns-network.github.io/games/neutron-escape/play.html?v=2");
+  window.jnsRankings?.setResult("neutron", {
+    id: crypto.randomUUID(), escapes: escapes,
+    byNu: [nuB[1], nuB[2], nuB[3], nuB[4], nuB[5]], elapsed: elapsed * 1000,
+  });
+  document.getElementById("neutron-rank-submit").hidden = false;
+  document.getElementById("neutron-rank-view").hidden = true;
   ovShare.href = shareUrl.href;
   ovShare.hidden = false;
   ovLinks.hidden = false;
@@ -1548,6 +1559,8 @@ function startGame() {
   state = "playing";
   trackGameEvent("game_start");
   document.documentElement.classList.add("game-playing");
+  document.getElementById("neutron-rank-submit").hidden = true;
+  document.getElementById("neutron-rank-view").hidden = false;
   ovScore.hidden = true;
   ovShare.hidden = true;
   ovLinks.hidden = true;
