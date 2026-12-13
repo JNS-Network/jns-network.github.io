@@ -323,7 +323,10 @@ h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 90
             <li><span class="intro-marker" aria-hidden="true">▸</span><span>GeV級を超えると1タップの加速効率が上がるブーストがかかる。後半ほど伸びる</span></li>
             <li><span class="intro-marker" aria-hidden="true">▸</span><span>低エネルギー帯では、医療用同位体が作れる（サイクロトロンのお仕事）</span></li>
           </ul>
-          <button class="primary start-button" type="button" data-start>加速開始</button>
+          <div class="action-row">
+            <button class="primary start-button" type="button" data-start="normal">加速開始</button>
+            <button class="secondary start-button" type="button" data-start="slow">ゆっくりモード</button>
+          </div>
         </div>
       </section>
 
@@ -332,6 +335,7 @@ h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 90
           <div class="result-head">
             <p class="discovery" id="discovery" hidden>NEW DISCOVERY</p>
             <h2 id="outcome-title" tabindex="-1">COLLISION RESULT</h2>
+            <p class="label" id="result-mode" hidden>ゆっくりモード</p>
             <h3 id="result-name"></h3>
           </div>
           <p class="reaction" id="result-reaction" hidden></p>
@@ -344,11 +348,12 @@ h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 90
           </dl>
           <p class="breakdown" id="result-breakdown"></p>
           <div class="action-row">
-            <button class="primary" id="again" type="button" data-start>もう一度加速</button>
+            <button class="primary" id="again" type="button" data-start="retry">もう一度加速</button>
             <a class="button secondary" id="share" data-game-share target="_blank" rel="noopener noreferrer">Xで共有</a>
             <button id="copy" type="button">結果をコピー</button>
           </div>
           <p id="copy-feedback" role="status" hidden></p>
+          <button id="switch-mode" type="button" data-start="slow">ゆっくりモードで遊ぶ</button>
         </div>
       </section>
     </div>
@@ -524,8 +529,9 @@ function pickResult(energy, pity, random = Math.random) {
   return pity ? pool.at(-1) : scatter;
 }
 
-function lapsPerSecond(energy) {
-  return Math.min(5.2, 0.55 + 0.52 * Math.log10(energy * 1000 + 10));
+function lapsPerSecond(energy, slow = false) {
+  const rate = Math.min(5.2, 0.55 + 0.52 * Math.log10(energy * 1000 + 10));
+  return slow ? rate / 2 : rate;
 }
 
 function windowMilliseconds(energy) {
@@ -533,9 +539,9 @@ function windowMilliseconds(energy) {
   return 120 - 92 * t;
 }
 
-function tapJudgement(energy, angle) {
+function tapJudgement(energy, angle, slow) {
   const difference = Math.abs(Math.atan2(Math.sin(angle - CAVITY), Math.cos(angle - CAVITY)));
-  const dtMs = difference / (TAU * lapsPerSecond(energy)) * 1000;
+  const dtMs = difference / (TAU * lapsPerSecond(energy, slow)) * 1000;
   const window = windowMilliseconds(energy);
   if (dtMs <= window) return "JUST";
   return dtMs <= window * 2 ? "OK" : "MISS";
@@ -638,11 +644,12 @@ function showScreen(screen) {
   if (screen === "result") byId("impact-label").hidden = true;
 }
 
-function startGame() {
+function startGame(slow) {
   if (!["idle", "result", "loss"].includes(state)) return;
   prepareAudio();
   const now = performance.now();
   session = {
+    slow,
     energy: START,
     phase: 0,
     laps: 0,
@@ -684,8 +691,9 @@ function updateHud() {
   byId("speed").textContent = readings.speed;
   byId("gamma").textContent = readings.gamma;
   byId("gap").textContent = readings.gap;
-  byId("tier").textContent = energy < 1000 ? "サイクロトロン級"
+  const tier = energy < 1000 ? "サイクロトロン級"
     : energy < 100000 ? "シンクロトロン級" : "大型コライダー級";
+  byId("tier").textContent = session.slow ? tier + " ／ ゆっくり" : tier;
   byId("combo").textContent = `JUST ${japanese.format(session.combo)} 連`;
   pips.forEach((pip, i) => pip.classList.toggle("filled", i < session.misses));
   byId("pips").setAttribute("aria-label", `${session.misses} / ${MAX_MISS}`);
@@ -698,7 +706,7 @@ function updateHud() {
 
 function advanceBeam(now) {
   const elapsed = Math.max(0, now - session.lastMotion);
-  const accumulated = session.phase + lapsPerSecond(session.energy) * elapsed / 1000;
+  const accumulated = session.phase + lapsPerSecond(session.energy, session.slow) * elapsed / 1000;
   session.laps += Math.floor(accumulated);
   session.phase = accumulated % 1;
   session.lastMotion = now;
@@ -713,7 +721,7 @@ function recordTap() {
   prepareAudio();
   const now = performance.now();
   advanceBeam(now);
-  const judgement = tapJudgement(session.energy, beamAngle());
+  const judgement = tapJudgement(session.energy, beamAngle(), session.slow);
   session.energy = acceleratedEnergy(session.energy, judgement);
   session.taps++;
   session.counts[judgement]++;
@@ -780,8 +788,9 @@ function collide() {
   finishRun("colliding", now, 1300);
 }
 
-function makeShareText({ energy, counts, bestCombo, taps, result }) {
-  const beginning = `『タイミング加速器』で ${formatEnergy(energy)} まで加速`;
+function makeShareText({ energy, counts, bestCombo, taps, result, slow }) {
+  const mode = slow ? "（ゆっくりモード）" : "";
+  const beginning = `『タイミング加速器』${mode}で ${formatEnergy(energy)} まで加速`;
   const headline = result === null ? `${beginning}したけど、ビームロスで終了…！`
     : result === scatter ? `${beginning}して衝突させたけど、弾性散乱で何も出なかった…`
     : `${beginning}して、${result.name} を生成！`;
@@ -803,6 +812,10 @@ function renderOutcome() {
     renderCatalog();
   }
   byId("discovery").hidden = !fresh;
+  byId("result-mode").hidden = !session.slow;
+  const switchMode = byId("switch-mode");
+  switchMode.dataset.start = session.slow ? "normal" : "slow";
+  switchMode.textContent = session.slow ? "通常モードで遊ぶ" : "ゆっくりモードで遊ぶ";
   byId("outcome-title").textContent = loss ? "ビームロス！" : "COLLISION RESULT";
   byId("result-name").hidden = loss;
   byId("result-name").textContent = result?.name ?? "";
@@ -992,7 +1005,7 @@ function drawRing(angle, now) {
   }
 
   if (state === "running") {
-    const windowAngle = windowMilliseconds(energy) * TAU * lapsPerSecond(energy) / 1000;
+    const windowAngle = windowMilliseconds(energy) * TAU * lapsPerSecond(energy, session.slow) / 1000;
     ctx.beginPath();
     ctx.arc(0, 0, radius, CAVITY - windowAngle, CAVITY + windowAngle);
     ctx.strokeStyle = "#85e8f271";
@@ -1079,7 +1092,12 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 
-document.querySelectorAll("[data-start]").forEach(button => button.addEventListener("click", startGame));
+document.querySelectorAll("[data-start]").forEach(button => {
+  button.addEventListener("click", () => {
+    const mode = button.dataset.start;
+    startGame(mode === "retry" ? session.slow : mode === "slow");
+  });
+});
 [tapButton, canvas].forEach(control => control.addEventListener("pointerdown", event => {
   if (event.isPrimary && event.button === 0) recordTap();
 }));
