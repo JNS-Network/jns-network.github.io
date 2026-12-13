@@ -1,6 +1,63 @@
 (() => {
   "use strict";
   const endpoint = "https://vjcnziwedgznkspfzoxt.supabase.co/functions/v1/game-rankings"; // Full Supabase game-rankings function URL.
+  const neutronFrame = document.querySelector("iframe[data-neutron-rank-frame]");
+  if (neutronFrame) {
+    window.addEventListener("message", async event => {
+      const data = event.data;
+      const port = event.ports[0];
+      if (event.source !== neutronFrame.contentWindow || event.origin !== "null" ||
+          data?.type !== "jns-neutron-rankings" || !port) return;
+      try {
+        const url = new URL(endpoint);
+        const method = data.method;
+        const options = { method, signal: AbortSignal.timeout(12000) };
+        if (method === "GET") {
+          url.searchParams.set("game", "neutron");
+          url.searchParams.set("mode", "standard");
+        } else if (method === "POST" && typeof data.body === "string" && data.body.length <= 2048) {
+          const { game } = JSON.parse(data.body);
+          if (game !== "neutron") throw Error("Invalid game");
+          options.headers = { "Content-Type": "application/json" };
+          options.body = data.body;
+        } else {
+          throw Error("Invalid request");
+        }
+        const response = await fetch(url, options);
+        port.postMessage({ status: response.status, body: await response.text() });
+      } catch {
+        port.postMessage({ status: 503, body: "" });
+      } finally {
+        port.close();
+      }
+    });
+    return;
+  }
+
+  const embeddedNeutron = window.parent !== window && Boolean(document.getElementById("neutron-rank-view"));
+
+  function rankRequest(url, options = {}) {
+    if (!embeddedNeutron) return fetch(url, options);
+    const { signal, body, method = "GET" } = options;
+    return new Promise((resolve, reject) => {
+      if (signal?.aborted) { reject(signal.reason); return; }
+      const channel = new MessageChannel();
+      const abort = () => finish(() => reject(signal.reason));
+      const timeout = setTimeout(() => finish(() => reject(Error("Ranking request timed out"))), 15000);
+      function finish(settle) {
+        clearTimeout(timeout);
+        signal?.removeEventListener("abort", abort);
+        channel.port1.close();
+        settle();
+      }
+      signal?.addEventListener("abort", abort, { once: true });
+      channel.port1.onmessage = ({ data }) => {
+        finish(() => resolve(new Response(data.body, { status: data.status })));
+      };
+      window.parent.postMessage({ type: "jns-neutron-rankings", method, body }, location.origin, [channel.port2]);
+    });
+  }
+
   const results = new Map();
   const decimal = new Intl.NumberFormat("ja-JP");
   let activeGame;
@@ -63,7 +120,7 @@
     url.searchParams.set("mode", activeMode);
     listStatus.textContent = "読み込み中…";
     try {
-      const response = await fetch(url, { signal: request.signal });
+      const response = await rankRequest(url, { signal: request.signal });
       if (!response.ok) throw Error("Request failed");
       const { records } = await response.json();
       if (request.signal.aborted) return;
@@ -104,7 +161,7 @@
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => listRequest?.abort());
 
-  form.addEventListener("submit", async event => {
+  async function register(event) {
     event.preventDefault();
     if (!activeRun || submit.disabled) return;
     const name = nickname.value.trim();
@@ -117,7 +174,7 @@
     submit.disabled = true;
     postStatus.textContent = "登録中…";
     try {
-      const response = await fetch(endpoint, {
+      const response = await rankRequest(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ game, nickname: name, run }),
@@ -136,6 +193,13 @@
     } finally {
       if (activeRun === run && dialog.open) submit.disabled = false;
     }
-  });
+  }
+  form.addEventListener("submit", register);
+  if (embeddedNeutron) {
+    submit.addEventListener("click", register);
+    nickname.addEventListener("keydown", event => {
+      if (event.key === "Enter") register(event);
+    });
+  }
   window.jnsRankings = { setResult(game, result) { results.set(game, result); } };
 })();
