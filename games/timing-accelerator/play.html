@@ -270,11 +270,14 @@ h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 90
 }
 </style>
   <script src="../../script.js" defer></script>
+<link rel="stylesheet" href="../shared/rankings.css">
+<script src="../shared/rankings.js" defer></script>
 </head>
 <body>
 <div id="game">
   <header class="topbar">
     <h1>タイミング加速器</h1>
+    <button type="button" class="rank-button" data-rankings="accelerator">ランキング</button>
   </header>
 
   <main>
@@ -353,6 +356,7 @@ h1 { font-size: clamp(1.33rem, 6vw, 1.85rem); line-height: 1.18; font-weight: 90
             <button id="copy" type="button">結果をコピー</button>
           </div>
           <p id="copy-feedback" role="status" hidden></p>
+          <button type="button" class="rank-button" data-rankings="accelerator" data-register>記録を登録</button>
           <button id="switch-mode" type="button" data-start="slow">ゆっくりモードで遊ぶ</button>
         </div>
       </section>
@@ -657,6 +661,7 @@ function startGame(slow) {
     combo: 0,
     bestCombo: 0,
     taps: 0,
+    rankingTaps: [],
     counts: { JUST: 0, OK: 0, MISS: 0 },
     started: now,
     lastMotion: now,
@@ -722,6 +727,7 @@ function recordTap() {
   const now = performance.now();
   advanceBeam(now);
   const judgement = tapJudgement(session.energy, beamAngle(), session.slow);
+  session.rankingTaps.push(now - session.started);
   session.energy = acceleratedEnergy(session.energy, judgement);
   session.taps++;
   session.counts[judgement]++;
@@ -838,6 +844,11 @@ function renderOutcome() {
   byId("again").textContent = loss ? "再入射する" : "もう一度加速";
   byId("copy").hidden = loss;
   byId("copy-feedback").hidden = true;
+  window.jnsRankings?.setResult("accelerator", {
+    id: crypto.randomUUID(), mode: session.slow ? "slow" : "normal",
+    taps: session.rankingTaps, elapsed: session.finished - session.started,
+    result: session.result?.id ?? "loss",
+  });
   sharingText = makeShareText(session);
   byId("share").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(sharingText)}`;
 }
@@ -1105,6 +1116,7 @@ tapButton.addEventListener("click", event => {
   if (event.detail === 0) recordTap();
 });
 document.addEventListener("keydown", event => {
+  if (event.target instanceof Element && event.target.closest(".rank-dialog")) return;
   if (event.code !== "Space" || state !== "running" || event.altKey || event.ctrlKey || event.metaKey) return;
   event.preventDefault();
   if (!event.repeat) recordTap();

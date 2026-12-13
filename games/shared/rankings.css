@@ -1,0 +1,41 @@
+.rank-button { cursor: pointer; }
+.rank-dialog {
+  position: fixed;
+  box-sizing: border-box;
+  inline-size: min(94vw, 40rem);
+  max-block-size: min(88dvh, 50rem);
+  margin: auto;
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid #526784;
+  border-radius: .9rem;
+  color: #eff5fd;
+  background: #111e33;
+  color-scheme: dark;
+  font: 1rem / 1.45 system-ui, sans-serif;
+  text-align: left;
+}
+.rank-dialog::backdrop { background: #081121bf; }
+.rank-heading { display: flex; align-items: center; justify-content: space-between; gap: .55rem; }
+.rank-heading h2 { margin: 0; font-size: clamp(1.02rem, 5vw, 1.35rem); }
+.rank-dialog form { margin-block: .8rem; padding-block: .8rem; border-block: 1px solid #314361; }
+.rank-dialog form p, .rank-dialog [role="status"] { margin-block: .45rem; font-size: .85rem; }
+.rank-dialog input, .rank-dialog select {
+  box-sizing: border-box;
+  min-block-size: 2.4rem;
+  max-inline-size: 100%;
+  padding: .3rem .5rem;
+  border: 1px solid #526784;
+  border-radius: .4rem;
+  color: inherit;
+  background: #0b1425;
+  font: inherit;
+}
+.rank-dialog button { min-block-size: 2.25rem; font-size: .83rem; }
+.rank-dialog input { display: block; margin-top: .3rem; }
+.rank-table { overflow-x: auto; margin-block-start: .65rem; }
+.rank-table table { inline-size: 100%; border-collapse: collapse; font-size: .85rem; }
+.rank-table th, .rank-table td { padding: .4rem; border-bottom: 1px solid #314361; text-align: left; }
+.rank-table th { white-space: nowrap; color: #b7d9f4; }
+.rank-table td:first-child { font-variant-numeric: tabular-nums; }
+.rank-table td:nth-child(2), .rank-table td:last-child { overflow-wrap: anywhere; }
