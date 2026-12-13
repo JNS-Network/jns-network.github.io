@@ -298,7 +298,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; text-align: c
 }
 </style>
 <link rel="stylesheet" href="../../shared/rankings.css">
-<script src="../../shared/rankings.js" defer></script>
+<script src="../../shared/rankings.js?v=2" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -1470,6 +1470,13 @@ function doEscape() {
   flashMsg = "脱走成功！" + escapes + " 回目（ホウ素の出現頻度アップ／配置リセット）"; /* 演出テキストに倍率表示は出さない */
   flashTime = 1.8; flashX = p.x; flashY = p.y;
 }
+function rankingRunId() {
+  var bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  var hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
 function finishGame(won, cause) {
   state = "lost";
   document.documentElement.classList.remove("game-playing");
@@ -1530,7 +1537,7 @@ function finishGame(won, cause) {
   ].join("\n"));
   shareUrl.searchParams.set("url", "https://jns-network.github.io/games/neutron-escape/play.html?v=2");
   window.jnsRankings?.setResult("neutron", {
-    id: crypto.randomUUID(), escapes: escapes,
+    id: rankingRunId(), escapes: escapes,
     byNu: [nuB[1], nuB[2], nuB[3], nuB[4], nuB[5]], elapsed: elapsed * 1000,
   });
   document.getElementById("neutron-rank-submit").hidden = false;
