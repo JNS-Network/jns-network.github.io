@@ -710,7 +710,9 @@ function updateHud() {
 }
 
 function advanceBeam(now) {
-  const elapsed = Math.max(0, now - session.lastMotion);
+  // Animation frame timestamps can precede the last input timestamp.
+  if (now < session.lastMotion) return;
+  const elapsed = now - session.lastMotion;
   const accumulated = session.phase + lapsPerSecond(session.energy, session.slow) * elapsed / 1000;
   session.laps += Math.floor(accumulated);
   session.phase = accumulated % 1;
