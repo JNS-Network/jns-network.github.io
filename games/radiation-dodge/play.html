@@ -270,7 +270,7 @@ font-size:13px; font-weight:700; padding:6px 4px;
 <li><span class="dot n">n</span><span><b>中性子</b> 小ダメージ。ホウ素に当てるな</span></li>
 <li><span class="dot r">＋</span><span><b>修復酵素</b> 激レア・微回復</span></li>
 </ul>
-<p><b>操作：</b>相対ドラッグ（押した場所の円が起点、指の移動分だけ動く）／矢印キー・WASD　<b>目標：</b>時間無制限。フェーズが上がるほど激化。完全性0まで生き延びろ。</p>
+<p><b>操作：</b>相対ドラッグ（押した場所の円が起点、指の移動分だけ動く）／矢印キー・WASD　<b>目標：</b>時間無制限。フェーズが上がるほど激化。完全性0まで生き延びろ。生存時間×20点のボーナス。</p>
 <p style="font-size:10px;color:#9fb6c8">※ 同時併用はゲーム用演出。²²⁵Ac-DOTA-SPはグリオーマで研究段階。</p>
 <button class="big-btn" id="startBtn" type="button">放射線開始 ― ゲームスタート</button>
 </div>
@@ -857,11 +857,16 @@ if(flashRed > 0) flashRed -= dt;
 updateHUD();
 }
 
+function totalScoreText(){
+var survivalBonus = Math.round(Math.round(elapsed * 1000) / 50);
+return (score + survivalBonus).toLocaleString("ja-JP");
+}
+
 function updateHUD(){
 hpFill.style.width = Math.max(0, hp) + "%";
 hpFill.style.background = hp > 50? "var(--good)": (hp > 25? "var(--warn)": "var(--accent)");
 hpNum.textContent = Math.max(0, Math.round(hp)) + "%";
-scoreVal.textContent = score.toLocaleString("ja-JP");
+scoreVal.textContent = totalScoreText();
 timeVal.textContent = elapsed.toFixed(1);
 waveVal.textContent = mode === "ready"? "—": ("第" + wave() + "相");
 }
@@ -1335,7 +1340,7 @@ var title = document.getElementById("endTitle");
 var desc = document.getElementById("endDesc");
 title.innerHTML = "DNA<span style='color:#ff8a70'>崩壊</span> ― 細胞死";
 desc.textContent = "あらゆる放射線が二重鎖を切断し続け、修復が追いつかなかった。がん細胞は死ぬ。これが放射線治療の狙いどおりの結末だ。";
-document.getElementById("rScore").textContent = score.toLocaleString("ja-JP");
+document.getElementById("rScore").textContent = totalScoreText();
 document.getElementById("rTime").textContent = elapsed.toFixed(1) + "秒";
 document.getElementById("rNear").textContent = nearCount + "回";
 document.getElementById("rReact").textContent = reactCount + "回";
@@ -1420,7 +1425,7 @@ if(!muted) ac();
 });
 function buildShareText(){
 return "『放射線から逃げるDNA』で " + elapsed.toFixed(1) + "秒 生き延びた！（第" + wave() + "相まで到達）\n" +
-"スコア " + score.toLocaleString("ja-JP") + "点／ギリギリ回避 " + nearCount + "回／最大" + maxCombo + "コンボ／やり過ごした反応 " + reactCount + "回\n" +
+"スコア " + totalScoreText() + "点／ギリギリ回避 " + nearCount + "回／最大" + maxCombo + "コンボ／やり過ごした反応 " + reactCount + "回\n" +
 "https://jns-network.github.io/games/radiation-dodge/play.html\n" +
 "#放射線から逃げるDNA";
 }
