@@ -128,7 +128,9 @@
         const row = body.insertRow();
         const values = game === "neutron"
           ? [index + 1, record.nickname, decimal.format(record.fissions), decimal.format(record.score)]
-          : [index + 1, record.nickname, formatEnergy(record.energy), record.result];
+          : game === "radiation-dodge"
+            ? [index + 1, record.nickname, decimal.format(record.score), (record.elapsed_ms / 1000).toFixed(1) + "秒"]
+            : [index + 1, record.nickname, formatEnergy(record.energy), record.result];
         for (const value of values) row.insertCell().textContent = value;
       });
       listStatus.textContent = records.length ? "" : "登録された記録はまだありません。";
@@ -141,14 +143,14 @@
     button.addEventListener("click", () => {
       activeGame = button.dataset.rankings;
       activeRun = button.hasAttribute("data-register") ? results.get(activeGame) : undefined;
-      activeMode = activeGame === "neutron" ? "standard" : activeRun?.mode ?? "normal";
+      activeMode = activeGame === "accelerator" ? activeRun?.mode ?? "normal" : "standard";
       if (activeGame === "accelerator") modePicker.value = activeMode;
       modes.hidden = activeGame !== "accelerator";
       form.hidden = !activeRun || !endpoint;
       postStatus.textContent = "";
       submit.disabled = false;
-      dialog.querySelector("[data-metric]").textContent = activeGame === "neutron" ? "総分裂回数" : "到達エネルギー";
-      dialog.querySelector("[data-detail]").textContent = activeGame === "neutron" ? "スコア" : "結果";
+      dialog.querySelector("[data-metric]").textContent = activeGame === "neutron" ? "総分裂回数" : activeGame === "radiation-dodge" ? "スコア" : "到達エネルギー";
+      dialog.querySelector("[data-detail]").textContent = activeGame === "neutron" ? "スコア" : activeGame === "radiation-dodge" ? "生存時間" : "結果";
       dialog.showModal();
       list();
     });
