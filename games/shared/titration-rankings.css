@@ -1,0 +1,9 @@
+.titration-rank { width:min(30rem,calc(100% - 1.5rem)); max-height:calc(100dvh - 2rem); color:#eaf4ff; background:#10243f; border:1px solid #4c6b91; border-radius:1rem; padding:1rem; }
+.titration-rank::backdrop { background:#080f1bcb; }
+.titration-rank header { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.titration-rank h2 { font-size:1.15rem; }
+.titration-rank button, .titration-rank input { font:inherit; border:1px solid #5a789d; border-radius:.5rem; padding:.55rem .7rem; background:#183451; color:inherit; }
+.titration-rank label { display:grid; gap:.35rem; }
+.titration-rank td:nth-child(2) { overflow-wrap:anywhere; }
+.titration-rank table { width:100%; }
+.titration-rank th, .titration-rank td { padding:.4rem; text-align:left; }
