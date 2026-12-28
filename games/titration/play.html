@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>中和滴定ゲーム | JNS-Net</title>
+<meta name="description" content="ビュレットのコックを指で回して、フェノールフタレインの薄ピンクが残る瞬間を狙う中和滴定ゲーム。JNS-Net科学ゲーム。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="中和滴定ゲーム | JNS-Net" />
+<meta property="og:description" content="コックを回して1滴の精度で終点を狙え。捨て滴定→本滴定、全5ラウンド。" />
+<meta property="og:image" content="https://jns-network.github.io/games/titration/share-card.png">
+<meta property="og:url" content="https://jns-network.github.io/games/titration/play.html">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://jns-network.github.io/games/titration/play.html">
+<meta name="twitter:card" content="summary_large_image" />
+
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; overflow: hidden; height: 100dvh;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color: #eaf4ff;
+    background:
+      radial-gradient(120% 70% at 50% -10%, #1d3a63 0%, transparent 55%),
+      radial-gradient(90% 60% at 50% 115%, #123a3a 0%, transparent 60%),
+      linear-gradient(180deg, #0b1526 0%, #0a1a2e 55%, #081120 100%);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .5;
+    background:
+      linear-gradient(rgba(120,190,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,190,255,.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: linear-gradient(180deg, black 55%, transparent 96%);
+  }
+  #app {
+    position: relative; height: 100dvh; max-width: 640px; margin: 0 auto;
+    display: grid; grid-template-rows: auto 1fr auto;
+    padding: 10px 14px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  /* ---------- HUD ---------- */
+  #hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; z-index: 5; }
+  .hud-label { font-size: 11px; font-weight: 700; color: #8fb8dd; letter-spacing: .08em; }
+  #phaseLabel.rough { color: #ffb03a; }
+  #phaseLabel.main { color: #ff8ac0; }
+  #roundText { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; line-height: 1.15; }
+  #dots { display: flex; gap: 5px; margin-top: 5px; }
+  #dots i { width: 9px; height: 9px; border-radius: 50%; background: #24466b; display: block; }
+  #dots i.done { background: #38e1ff; }
+  #dots i.now { background: #ff4fa3; box-shadow: 0 0 8px #ff4fa3; }
+  #volBox { text-align: center; }
+  #volText { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: clamp(26px, 7vw, 34px); font-weight: 700; line-height: 1.1; }
+  #volText small { font-size: 14px; color: #8fb8dd; }
+  #roughRef { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; color: #ffb03a; min-height: 16px; line-height: 16px; }
+  #rightBox { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  #timeRow { display: flex; align-items: center; gap: 8px; }
+  #timeText { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; }
+  #timeText.danger { color: #ff5d5d; animation: pulse .5s infinite alternate; }
+  @keyframes pulse { from { opacity: 1; } to { opacity: .45; } }
+  #muteBtn {
+    width: 38px; height: 38px; border-radius: 12px; border: 1px solid #2b5078;
+    background: rgba(16,38,64,.8); color: #cfe8ff; font-size: 17px; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+  }
+  #timeBarWrap { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #16304f; overflow: hidden; margin-top: 4px; }
+  #timeBar { height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #38e1ff, #2ee6a8); transition: background .2s; }
+  #timeBar.danger { background: linear-gradient(90deg, #ff5d5d, #ffb03a); }
+  /* ---------- Stage: overview + enlarged stopcock ---------- */
+  #stage {
+    position: relative; min-height: 0; display: grid; gap: 10px;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+  .viewPanel {
+    position: relative; min-height: 0; min-width: 0; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(16,38,64,.55), rgba(10,24,42,.55));
+    border: 1px solid #24466b;
+  }
+  .viewLabel {
+    position: absolute; top: 8px; left: 8px; z-index: 3; pointer-events: none;
+    font-size: 11px; font-weight: 900; letter-spacing: .06em; color: #cfe8ff;
+    background: rgba(8,20,38,.78); border: 1px solid #2b5078; border-radius: 999px;
+    padding: 3px 10px; white-space: nowrap;
+  }
+  #cockPanel { display: flex; flex-direction: column; }
+  #cockScene {
+    flex: 1; min-height: 0; width: 100%; margin-top: 26px;
+    touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  }
+  #cockScene.dragging { cursor: grabbing; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* ---------- Controls ---------- */
+  #controls { z-index: 5; }
+  #judgeBtn {
+    width: 100%; border: none; border-radius: 18px; cursor: pointer; color: #fff;
+    font-family: inherit; font-weight: 900; touch-action: none; user-select: none;
+    -webkit-user-select: none; min-height: 68px;
+  }
+  #cockMeter {
+    flex: none; margin: 0 8px 8px; border-radius: 14px; padding: 8px 10px 8px;
+    background: linear-gradient(180deg, rgba(21,52,84,.92), rgba(13,38,64,.92));
+    border: 1px solid #2b5078; user-select: none; -webkit-user-select: none;
+  }
+  #cockMeter .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
+  #angleText { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 22px; font-weight: 700; line-height: 1.1; }
+  #angleText small { font-size: 13px; color: #8fb8dd; }
+  #flowText { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; color: #8fe9ff; white-space: nowrap; }
+  #angleBarWrap { height: 8px; border-radius: 4px; background: #16304f; overflow: hidden; margin-top: 6px; }
+  #angleBar { height: 100%; width: 0%; border-radius: 4px; background: linear-gradient(90deg, #ffb03a, #ff5cab); }
+  #cockHintText { font-size: 11.5px; font-weight: 700; color: #8fb8dd; margin-top: 5px; }
+  #judgeBtn {
+    font-size: 21px;
+    background: linear-gradient(180deg, #ff5cab, #e01e7e);
+    box-shadow: 0 6px 0 #8f0f4f, 0 12px 24px rgba(224,30,126,.35), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  #judgeBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8f0f4f, 0 8px 18px rgba(224,30,126,.35); }
+  #judgeBtn:disabled { opacity: .45; pointer-events: none; }
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 10; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(5,12,24,.55); backdrop-filter: blur(3px);
+  }
+  .overlay.show { display: flex; }
+  .panel {
+    width: min(430px, 100%); max-height: 100%; border-radius: 22px; padding: 22px 22px 18px;
+    background: linear-gradient(180deg, rgba(20,44,74,.97), rgba(12,28,50,.97));
+    border: 1px solid #2b5078; box-shadow: 0 24px 60px rgba(0,0,0,.6);
+    text-align: center;
+  }
+  .panel h1 { font-size: clamp(23px, 6vw, 30px); font-weight: 900; margin: 0 0 12px; line-height: 1.35; }
+  .panel h1 .pink { color: #ff6fb5; }
+  .panel p { margin: 6px 0; font-size: 15px; font-weight: 700; color: #cfe4f7; line-height: 1.55; }
+  .panel p.reagent { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; color: #8fb8dd; margin-top: 12px; }
+  .bigBtn {
+    display: inline-block; margin-top: 16px; border: none; cursor: pointer; text-decoration: none;
+    font-family: inherit; font-weight: 900; font-size: 19px; color: #fff;
+    padding: 15px 42px; border-radius: 999px; min-height: 54px;
+    background: linear-gradient(180deg, #ff5cab, #e01e7e);
+    box-shadow: 0 5px 0 #8f0f4f, 0 12px 26px rgba(224,30,126,.4);
+  }
+  .bigBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #8f0f4f; }
+  .ghostBtn {
+    display: inline-block; margin-top: 16px; cursor: pointer; text-decoration: none;
+    font-family: inherit; font-weight: 900; font-size: 16px; color: #eaf4ff;
+    padding: 14px 26px; border-radius: 999px; min-height: 52px;
+    background: rgba(22,52,84,.9); border: 1px solid #3a6b9c;
+  }
+  .btnRow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  /* round result */
+  #verdict, #roughTitle { font-size: clamp(28px, 8vw, 38px); font-weight: 900; margin: 0 0 2px; }
+  #verdictSub, #roughSub { font-size: 14px; font-weight: 700; color: #8fb8dd; margin-bottom: 14px; }
+  #roughVol { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 40px; font-weight: 700; color: #ffb03a; line-height: 1.15; }
+  #roughVol small { font-size: 16px; color: #8fb8dd; }
+  .statGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: rgba(10,26,46,.85); border: 1px solid #24466b; border-radius: 14px; padding: 9px 4px 7px; }
+  .stat .k { font-size: 11px; font-weight: 700; color: #8fb8dd; }
+  .stat .v { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .stat .v small { display: block; font-size: 11px; color: #8fb8dd; margin-top: 1px; }
+  .stat.hero { border-color: #ff4fa3; }
+  .stat.hero .v { color: #ff8ac0; font-size: 20px; }
+  /* final */
+  #rankBig { font-size: 74px; font-weight: 900; line-height: 1; margin: 2px 0 0;
+    background: linear-gradient(180deg, #ffe98a, #ffb03a); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 14px rgba(255,176,58,.35)); }
+  #finalScore { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 21px; font-weight: 700; }
+  #finalScore small { color: #8fb8dd; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+  th { font-family: "Zen Kaku Gothic New", sans-serif; font-size: 10px; color: #8fb8dd; padding: 4px 2px; border-bottom: 1px solid #2b5078; }
+  td { padding: 5px 2px; border-bottom: 1px solid rgba(43,80,120,.45); }
+  td.err { font-weight: 700; }
+  .science { font-size: 12.5px; line-height: 1.65; color: #a9c8e4; text-align: left; margin-top: 12px;
+    background: rgba(10,26,46,.7); border-radius: 12px; padding: 10px 12px; }
+  @media (max-height: 620px) {
+    .panel { padding: 14px 18px 12px; }
+    #rankBig { font-size: 52px; }
+    #judgeBtn { min-height: 56px; }
+    #cockHintText { display: none; }
+    td { padding: 3px 2px; }
+  }
+  @media (max-width: 380px) {
+    #stage { gap: 8px; }
+    .viewLabel { font-size: 10px; padding: 2px 8px; }
+    #flowText { font-size: 13px; }
+    #cockHintText { font-size: 10.5px; }
+  }
+
+  /* JNS-Net port additions */
+  html, body { overscroll-behavior: none; }
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #app { padding-top: calc(10px + env(safe-area-inset-top, 0px));
+         padding-left: calc(14px + env(safe-area-inset-left, 0px));
+         padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
+  .linkRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .linkRow a { font-size: 13px; font-weight: 700; color: #8fe9ff; text-decoration: none;
+    border: 1px solid #2b5078; border-radius: 999px; padding: 8px 14px; background: rgba(16,38,64,.7); }
+  .simNote { font-size: 11px; color: #7fa3c4; margin-top: 10px; line-height: 1.5; }
+
+  @media (max-height: 760px) {
+    #finalOverlay .panel { padding: 12px 16px 10px; }
+    #finalOverlay #rankBig { font-size: 44px; }
+    #finalOverlay .science { font-size: 11.5px; line-height: 1.5; padding: 8px 10px; margin-top: 8px; }
+    #finalOverlay .bigBtn, #finalOverlay .ghostBtn { margin-top: 9px; padding: 11px 26px; min-height: 46px; font-size: 16px; }
+    #finalOverlay .linkRow { margin-top: 9px; }
+    #finalOverlay .linkRow a { padding: 6px 11px; font-size: 12px; }
+    #finalOverlay .simNote { margin-top: 7px; font-size: 10px; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/titration-rankings.css">
+<script src="../shared/titration-rankings.js" defer></script>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div>
+      <div class="hud-label rough" id="phaseLabel">ラウンド・捨て滴定</div>
+      <div id="roundText">1 / 5</div>
+      <div id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="volBox">
+      <div class="hud-label">滴下量</div>
+      <div id="volText">0.00<small> mL</small></div>
+      <div id="roughRef"></div>
+    </div>
+    <div id="rightBox">
+      <div id="timeRow">
+        <div>
+          <div class="hud-label" style="text-align:right">残り</div>
+          <div id="timeText">30.0</div>
+        </div>
+        <button id="muteBtn" aria-label="音のオン・オフ">🔊</button>
+      </div>
+    </div>
+    <div id="timeBarWrap"><div id="timeBar"></div></div>
+  </header>
+
+  <main id="stage">
+   <section class="viewPanel" id="overviewPanel" aria-label="全体図">
+    <div class="viewLabel">全体図</div>
+    <svg id="scene" viewBox="52 0 248 560" preserveAspectRatio="xMidYMid meet" aria-label="ビュレットとコニカルフラスコの全体図">
+      <defs>
+        <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#bfe6ff" stop-opacity=".28"/>
+          <stop offset=".35" stop-color="#ffffff" stop-opacity=".07"/>
+          <stop offset="1" stop-color="#9fd4ff" stop-opacity=".22"/>
+        </linearGradient>
+        <linearGradient id="naohGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#27c4e8" stop-opacity=".85"/>
+          <stop offset=".5" stop-color="#8fe9ff" stop-opacity=".75"/>
+          <stop offset="1" stop-color="#1ba8cf" stop-opacity=".85"/>
+        </linearGradient>
+        <clipPath id="flaskClip">
+          <path d="M186,376 L218,376 L218,416 C218,430 232,448 252,478 C272,508 288,522 288,532 L116,532 C116,522 132,508 152,478 C172,448 186,430 186,416 Z"/>
+        </clipPath>
+        <clipPath id="buretteClip"><rect x="191" y="18" width="22" height="288"/></clipPath>
+      </defs>
+
+      <!-- stand -->
+      <rect x="66" y="26" width="7" height="508" rx="3" fill="#33567c"/>
+      <rect x="66" y="52" width="122" height="8" rx="4" fill="#3d6591"/>
+      <rect x="38" y="532" width="150" height="12" rx="6" fill="#24466b"/>
+      <!-- bench -->
+      <rect x="0" y="540" width="404" height="20" fill="#0e2238"/>
+      <rect x="0" y="540" width="404" height="3" fill="#2b5078"/>
+      <ellipse cx="202" cy="542" rx="108" ry="7" fill="rgba(0,0,0,.45)"/>
+
+      <!-- burette liquid -->
+      <g clip-path="url(#buretteClip)">
+        <rect id="buretteLiquid" x="191" y="46" width="22" height="260" fill="url(#naohGrad)"/>
+        <rect id="meniscus" x="191" y="45" width="22" height="2.5" fill="#dff6ff"/>
+      </g>
+      <!-- burette glass -->
+      <rect x="189" y="16" width="26" height="292" rx="5" fill="url(#glassGrad)" stroke="#a8d8f5" stroke-opacity=".75" stroke-width="2"/>
+      <g id="grads"></g>
+      <text x="238" y="40" fill="#cfe8ff" font-size="14" font-weight="700">NaOH</text>
+      <text x="238" y="59" fill="#8fb8dd" font-size="12" font-family="ui-monospace, Menlo, monospace">0.05 mol/L</text>
+
+      <!-- stopcock -->
+      <rect x="196" y="306" width="12" height="26" fill="#7fb8dc" opacity=".8"/>
+      <g id="cockHandle">
+        <rect x="166" y="312" width="72" height="13" rx="6.5" fill="#ffb03a" stroke="#c97e14" stroke-width="1.5"/>
+        <circle cx="173" cy="318.5" r="8.5" fill="#ffb03a" stroke="#c97e14" stroke-width="1.5"/>
+        <circle cx="231" cy="318.5" r="8.5" fill="#ffb03a" stroke="#c97e14" stroke-width="1.5"/>
+        <circle cx="202" cy="318.5" r="9" fill="#e8940f" stroke="#c97e14" stroke-width="1.5"/>
+        <circle cx="202" cy="318.5" r="3.2" fill="#8a5608"/>
+      </g>
+      <path d="M194,332 L210,332 L204.5,362 L199.5,362 Z" fill="url(#glassGrad)" stroke="#a8d8f5" stroke-opacity=".75" stroke-width="1.6"/>
+
+      <!-- stream + drops -->
+      <line id="stream" x1="202" y1="362" x2="202" y2="500" stroke="#8fe9ff" stroke-width="0" stroke-linecap="round" opacity="0"/>
+      <circle id="tipDrop" cx="202" cy="365" r="0" fill="#aee9ff" opacity=".95"/>
+      <g id="drops"></g>
+      <g id="ripples"></g>
+
+      <!-- flask -->
+      <g id="flaskGroup">
+        <g clip-path="url(#flaskClip)">
+          <rect id="liquidBase" x="104" y="500" width="196" height="40" fill="rgba(170,220,250,.40)"/>
+          <rect id="liquidPink" x="104" y="500" width="196" height="40" fill="#ff2e93" opacity="0"/>
+          <ellipse id="swirl1" cx="202" cy="516" rx="44" ry="7" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="26 34"/>
+          <ellipse id="swirl2" cx="202" cy="526" rx="60" ry="8" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2.5" stroke-dasharray="20 40"/>
+          <ellipse id="surface" cx="202" cy="500" rx="68" ry="5" fill="rgba(220,245,255,.5)"/>
+        </g>
+        <path d="M184,372 L220,372 L220,416 C220,432 234,450 254,480 C274,510 292,524 292,534 L112,534 C112,524 130,510 150,480 C170,450 184,432 184,416 Z"
+              fill="url(#glassGrad)" stroke="#a8d8f5" stroke-opacity=".85" stroke-width="2.4"/>
+        <rect x="180" y="366" width="44" height="9" rx="4" fill="none" stroke="#a8d8f5" stroke-opacity=".85" stroke-width="2.2"/>
+        <path d="M196,386 L196,414 C196,428 182,448 164,476" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <text x="78" y="472" fill="#cfe8ff" font-size="14" font-weight="700">HCl</text>
+      <text x="78" y="491" fill="#8fb8dd" font-size="12" font-family="ui-monospace, Menlo, monospace">10.00 mL</text>
+      <text x="78" y="509" fill="#ff8ac0" font-size="11.5" font-weight="700">＋指示薬</text>
+    </svg>
+   </section>
+
+   <section class="viewPanel" id="cockPanel" aria-label="コック拡大図">
+    <div class="viewLabel">コック拡大図・ここを回す</div>
+    <svg id="cockScene" viewBox="0 0 240 284" preserveAspectRatio="xMidYMid meet" aria-label="拡大したコック。ドラッグで回して開閉する">
+      <defs>
+        <linearGradient id="glassGradBig" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#bfe6ff" stop-opacity=".28"/>
+          <stop offset=".35" stop-color="#ffffff" stop-opacity=".07"/>
+          <stop offset="1" stop-color="#9fd4ff" stop-opacity=".22"/>
+        </linearGradient>
+        <linearGradient id="naohGradBig" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#27c4e8" stop-opacity=".85"/>
+          <stop offset=".5" stop-color="#8fe9ff" stop-opacity=".75"/>
+          <stop offset="1" stop-color="#1ba8cf" stop-opacity=".85"/>
+        </linearGradient>
+      </defs>
+      <!-- angle guide arc + ticks (0° east = closed, 90° south = full open) -->
+      <path d="M222,124 A102,102 0 0 1 120,226" fill="none" stroke="#2b5078" stroke-width="3" stroke-linecap="round"/>
+      <path id="angleArc" d="" fill="none" stroke="#ffb03a" stroke-width="5" stroke-linecap="round"/>
+      <g stroke="#8fb8dd" stroke-width="2.5" stroke-linecap="round">
+        <line x1="214" y1="124" x2="226" y2="124"/>
+        <line x1="199.3" y1="169.8" x2="209.7" y2="175.8"/>
+        <line x1="165.8" y1="203.3" x2="171.8" y2="213.7"/>
+        <line x1="120" y1="218" x2="120" y2="230"/>
+      </g>
+      <text x="222" y="106" fill="#ffd9a8" font-size="13" font-weight="900" text-anchor="middle">全閉</text>
+      <text x="150" y="234" fill="#ffd9a8" font-size="13" font-weight="900">全開</text>
+      <!-- enlarged tube -->
+      <rect x="103" y="10" width="34" height="82" fill="url(#naohGradBig)"/>
+      <rect x="99" y="4" width="42" height="232" rx="9" fill="url(#glassGradBig)" stroke="#a8d8f5" stroke-opacity=".8" stroke-width="2.5"/>
+      <circle cx="120" cy="124" r="35" fill="rgba(13,38,64,.9)" stroke="#a8d8f5" stroke-opacity=".7" stroke-width="2.5"/>
+      <path d="M104,236 L136,236 L127,254 L113,254 Z" fill="url(#glassGradBig)" stroke="#a8d8f5" stroke-opacity=".8" stroke-width="2"/>
+      <line id="streamBig" x1="120" y1="254" x2="120" y2="282" stroke="#8fe9ff" stroke-width="0" stroke-linecap="round" opacity="0"/>
+      <circle id="tipDropBig" cx="120" cy="257" r="0" fill="#aee9ff" opacity=".95"/>
+      <!-- enlarged handle -->
+      <g id="cockHandleBig">
+        <rect x="34" y="109" width="172" height="30" rx="15" fill="#ffb03a" stroke="#c97e14" stroke-width="2"/>
+        <circle cx="42" cy="124" r="21" fill="#ffb03a" stroke="#c97e14" stroke-width="2"/>
+        <circle cx="198" cy="124" r="21" fill="#ffb03a" stroke="#c97e14" stroke-width="2"/>
+        <circle cx="42" cy="124" r="7" fill="#e8940f"/>
+        <circle cx="198" cy="124" r="7" fill="#e8940f"/>
+        <circle cx="120" cy="124" r="17" fill="#e8940f" stroke="#c97e14" stroke-width="2"/>
+        <circle cx="120" cy="124" r="6" fill="#8a5608"/>
+      </g>
+    </svg>
+    <div id="cockMeter" aria-label="コックの開度と流量">
+      <div class="row">
+        <div><span class="hud-label">開度</span> <span id="angleText">0<small>°</small></span></div>
+      </div>
+      <div id="flowText">0.00 mL/s</div>
+      <div id="angleBarWrap"><div id="angleBar"></div></div>
+      <div id="cockHintText">ドラッグ／逆回しで閉める</div>
+    </div>
+   </section>
+  </main>
+
+  <footer id="controls">
+    <button id="judgeBtn">終点！判定</button>
+  </footer>
+
+  <!-- start -->
+  <div class="overlay show" id="startOverlay">
+    <div class="panel">
+      <h1><span class="pink">薄ピンク</span>が残る<br>瞬間を狙え</h1>
+      <p>右の拡大コックを回して滴下、逆回しで止める。<br>全体図の色が消えなくなったら「判定」。</p>
+      <p>各ラウンド、捨て滴定15秒 → 本滴定30秒。<br>本滴定の誤差の合計で勝負。</p>
+      <p class="reagent">HCl 10.00 mL ← NaOH 0.05000 mol/L<br>フェノールフタレイン指示薬</p>
+      <button class="bigBtn" id="startBtn">スタート</button>
+    </div>
+  </div>
+
+  <!-- rough result -->
+  <div class="overlay" id="roughOverlay">
+    <div class="panel">
+      <div id="roughTitle">捨て滴定おわり</div>
+      <div id="roughSub">本滴定は新しいフラスコで、同じ試料</div>
+      <div class="hud-label">捨て滴定の滴下量</div>
+      <div id="roughVol">–</div>
+      <button class="bigBtn" id="roughNextBtn">本滴定へ</button>
+    </div>
+  </div>
+
+  <!-- round result -->
+  <div class="overlay" id="roundOverlay">
+    <div class="panel">
+      <div id="verdict">ピタリ！</div>
+      <div id="verdictSub">ラウンド 1 結果</div>
+      <div class="statGrid">
+        <div class="stat"><div class="k">あなたの滴下量</div><div class="v" id="rVol">–</div></div>
+        <div class="stat"><div class="k">真の終点量</div><div class="v" id="rTrue">–</div></div>
+        <div class="stat hero"><div class="k">誤差</div><div class="v" id="rErr">–</div></div>
+        <div class="stat"><div class="k">推定濃度</div><div class="v" id="rEst">–</div></div>
+        <div class="stat"><div class="k">真の濃度</div><div class="v" id="rConc">–</div></div>
+        <div class="stat"><div class="k">終了時 pH</div><div class="v" id="rPh">–</div></div>
+      </div>
+      <button class="bigBtn" id="nextBtn">次のラウンド</button>
+    </div>
+  </div>
+
+  <!-- final -->
+  <div class="overlay" id="finalOverlay">
+    <div class="panel">
+      <div class="hud-label">ランク</div>
+      <div id="rankBig">S</div>
+      <div id="finalScore">–</div>
+      <table>
+        <thead><tr><th>R</th><th>捨て mL</th><th>本滴定 mL</th><th>真の終点 mL</th><th>誤差 mL</th><th>点</th></tr></thead>
+        <tbody id="finalRows"></tbody>
+      </table>
+      <div class="science">フェノールフタレインの変色域は pH 8.2–10.0。当量点（pH 7付近）をわずかに過ぎて薄ピンクが残る所が終点で、1滴で pH が跳ね上がるのが滴定の難しさ。</div>
+      <div class="btnRow">
+        <button class="bigBtn" id="replayBtn">もう一度</button>
+        <button class="ghostBtn" type="button" data-titration-ranking data-register>ランキング</button>
+        <a class="ghostBtn" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 で共有</a>
+      </div>
+      <nav class="linkRow" aria-label="関連リンク">
+        <a id="linkExplain" href="#">解説ページ</a>
+        <a id="linkList" href="#">ゲーム一覧</a>
+        <a id="linkHp" href="#" target="_blank" rel="noopener">JNS-Net公式HP</a>
+      </nav>
+      <div class="simNote">本ゲームは教育用の簡略化シミュレーションです。実際の実験では保護具を着用し、指導者の指示に従ってください。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CB = 0.05;          // NaOH mol/L
+  var VA = 10.0;          // HCl mL
+  var ROUNDS = 5;
+  var TIME = 30;          // main titration seconds
+  var ROUGH_TIME = 15;    // rough (捨て) titration seconds
+  var SENS = 3.0;         // stopcock rotation gain vs finger angle
+  var DROP = 0.05;        // mL per drop
+  var KW = 1e-14;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    round: $("roundText"), dots: $("dots").children, vol: $("volText"),
+    phaseLabel: $("phaseLabel"), roughRef: $("roughRef"),
+    time: $("timeText"), timeBar: $("timeBar"), judge: $("judgeBtn"),
+    angleText: $("angleText"), flowText: $("flowText"), angleBar: $("angleBar"),
+    cockScene: $("cockScene"), tipDrop: $("tipDrop"), scene: $("scene"),
+    cockBig: $("cockHandleBig"), angleArc: $("angleArc"),
+    streamBig: $("streamBig"), tipDropBig: $("tipDropBig"),
+    buretteLiquid: $("buretteLiquid"), meniscus: $("meniscus"), cock: $("cockHandle"),
+    stream: $("stream"), drops: $("drops"), ripples: $("ripples"),
+    flask: $("flaskGroup"), liquidBase: $("liquidBase"), liquidPink: $("liquidPink"),
+    surface: $("surface"), swirl1: $("swirl1"), swirl2: $("swirl2"),
+    startOv: $("startOverlay"), roundOv: $("roundOverlay"), finalOv: $("finalOverlay"),
+    roughOv: $("roughOverlay")
+  };
+
+  /* burette graduations: 0 at y=46, 50 mL at y=286 */
+  (function grads() {
+    var g = $("grads"), s = "";
+    for (var ml = 0; ml <= 50; ml++) {
+      var y = 46 + ml * 4.8, len = ml % 10 === 0 ? 13 : ml % 5 === 0 ? 9 : 5;
+      s += '<line x1="' + (215 - len) + '" y1="' + y + '" x2="215" y2="' + y +
+           '" stroke="#cfe8ff" stroke-opacity=".65" stroke-width="1.2"/>';
+      if (ml % 10 === 0) s += '<text x="219" y="' + (y + 4) + '" fill="#8fb8dd" font-size="10.5" font-family="ui-monospace, Menlo, monospace">' + ml + "</text>";
+    }
+    g.innerHTML = s;
+  })();
+
+  /* ---------- audio ---------- */
+  var actx = null, master = null, muted = false, lastDropSnd = 0;
+  function ensureAudio() {
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = new AC();
+      master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination);
+    }
+    if (actx.state === "suspended") actx.resume();
+  }
+  function tone(f0, f1, dur, type, vol, delay) {
+    if (!actx || muted) return;
+    var t = actx.currentTime + (delay || 0);
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    g.gain.setValueAtTime(vol || 0.2, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function dropSound(flow) {
+    var now = performance.now();
+    if (now - lastDropSnd < 75) return;
+    lastDropSnd = now;
+    var f = 820 + Math.min(flow, 3) * 260;
+    tone(f, f * 0.55, 0.07, "sine", 0.10 + Math.min(0.1, flow * 0.07));
+  }
+  $("muteBtn").addEventListener("click", function () {
+    muted = !muted;
+    this.textContent = muted ? "🔇" : "🔊";
+    if (!muted) { ensureAudio(); tone(880, 880, 0.08, "sine", 0.15); }
+  });
+
+  /* ---------- chemistry ---------- */
+  function pHOf(vb) {
+    var d = (state.ca * VA - CB * vb) / (VA + vb);   // excess strong acid, mol/L
+    var h = (d + Math.sqrt(d * d + 4 * KW)) / 2;
+    return -Math.log10(h);
+  }
+  function permanentPink(ph) {
+    return 1 / (1 + Math.exp(-(ph - 9.6) / 0.55));
+  }
+  /* transient pink flash from one drop before it mixes (local excess OH-) */
+  function flashFor(remain) {  // remain = Veq - Vb in mL, > 0 while still acidic
+    var pts = [[2.0, 0.05, 0.22], [1.5, 0.13, 0.32], [1.0, 0.27, 0.45],
+               [0.5, 0.47, 0.68], [0.25, 0.62, 0.95], [0.1, 0.72, 1.25], [0.0, 0.80, 1.6]];
+    if (remain >= 2.0) return null;
+    for (var i = 0; i < pts.length - 1; i++) {
+      if (remain <= pts[i][0] && remain >= pts[i + 1][0]) {
+        var t = (pts[i][0] - remain) / (pts[i][0] - pts[i + 1][0]);
+        return {
+          level: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t,
+          tau: pts[i][2] + (pts[i + 1][2] - pts[i][2]) * t
+        };
+      }
+    }
+    return { level: 0.80, tau: 1.6 };
+  }
+
+  /* ---------- state ---------- */
+  var state = {
+    screen: "start", round: 0, results: [], phase: "rough", roughVb: null,
+    vb: 0, dropCount: 0, veq: 20, veqSteps: 400, ca: 0.1, timeLeft: ROUGH_TIME, timeTotal: ROUGH_TIME,
+    angle: 0, pending: 0, flow: 0, dragging: false, lastPointerAngle: 0,
+    flash: 0, flashTau: 0.4, lastTickSec: TIME
+  };
+  var drops = [], ripples = [];
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resetFlask(seconds) {   // fresh flask: colour and volume back to zero
+    state.vb = 0; state.dropCount = 0; state.timeLeft = seconds; state.timeTotal = seconds;
+    state.flash = 0; state.flow = 0;
+    state.angle = 0; state.pending = 0; state.dragging = false; state.lastTickSec = seconds;
+    els.cockScene.classList.remove("dragging");
+    drops.forEach(function (d) { d.el.remove(); }); drops = [];
+    ripples.forEach(function (r) { r.el.remove(); }); ripples = [];
+    els.judge.disabled = false;
+  }
+  function updatePhaseUI() {
+    var rough = state.phase === "rough";
+    els.phaseLabel.textContent = rough ? "ラウンド・捨て滴定" : "ラウンド・本滴定";
+    els.phaseLabel.className = "hud-label " + (rough ? "rough" : "main");
+    els.judge.textContent = rough ? "捨て滴定おわり" : "終点！判定";
+    els.roughRef.textContent = (!rough && state.roughVb !== null)
+      ? "捨て " + state.roughVb.toFixed(2) + " mL" : "";
+    els.round.textContent = (state.round + 1) + " / " + ROUNDS;
+    for (var i = 0; i < ROUNDS; i++) {
+      els.dots[i].className = i < state.round ? "done" : i === state.round ? "now" : "";
+    }
+  }
+  function newRound() {   // rough then main share one sample (same veq / ca)
+    // True endpoint is a whole number of drops (0.05 mL steps, 15.50–24.50 mL),
+    // so the error (drops delivered − endpoint) is always a multiple of 0.05 mL.
+    state.veqSteps = 310 + Math.floor(Math.random() * 181);
+    state.veq = state.veqSteps * DROP;
+    state.ca = CB * state.veq / VA;
+    state.phase = "rough";
+    state.roughVb = null;
+    resetFlask(ROUGH_TIME);
+    updatePhaseUI();
+  }
+  function startMain() {   // same veq / ca, fresh flask
+    state.phase = "main";
+    resetFlask(TIME);
+    updatePhaseUI();
+    state.screen = "play";
+  }
+  function startGame() {
+    ensureAudio();
+    state.results = []; state.round = 0;
+    els.startOv.classList.remove("show");
+    els.finalOv.classList.remove("show");
+    els.roundOv.classList.remove("show");
+    newRound();
+    state.screen = "play";
+    tone(660, 660, 0.09, "triangle", 0.2);
+    tone(990, 990, 0.12, "triangle", 0.2, 0.1);
+  }
+
+  /* ---------- stopcock control (operated on the enlarged cock) ---------- */
+  var COCK_X = 120, COCK_Y = 124;   // centre of the enlarged cock, in its SVG units
+  function flowFromAngle(angle) {   // mL/s, strongly nonlinear: drip below ~30°, gush at full open
+    if (angle <= 0) return 0;
+    return 11.0 * Math.pow(angle / 90, 3.4);
+    // 15°:0.03  30°:0.26  45°:1.04  60°:2.77  75°:5.92  90°:11.00 mL/s
+  }
+  function spawnDrop() {
+    if (drops.length > 14) return;
+    var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", 202); c.setAttribute("cy", 364); c.setAttribute("r", 3.4);
+    c.setAttribute("fill", "#aee9ff"); c.setAttribute("opacity", ".95");
+    els.drops.appendChild(c);
+    drops.push({ el: c, y: 364, vy: 60 });
+  }
+  function onDrop() {
+    spawnDrop();
+    dropSound(state.flow);
+    var remain = state.veq - state.vb;
+    if (remain > 0) {
+      var f = flashFor(remain);
+      if (f) { state.flash = Math.max(state.flash, f.level); state.flashTau = f.tau; }
+    }
+  }
+  function pointerAngle(e) {
+    var pt = els.cockScene.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    var ctm = els.cockScene.getScreenCTM();
+    if (!ctm) return null;
+    var p = pt.matrixTransform(ctm.inverse());
+    var dx = p.x - COCK_X, dy = p.y - COCK_Y;
+    return { deg: Math.atan2(dy, dx) * 180 / Math.PI, dist: Math.hypot(dx, dy) };
+  }
+  function setAngle(a) {
+    var prev = state.angle;
+    state.angle = Math.max(0, Math.min(90, a));
+    if (Math.floor(state.angle / 15) !== Math.floor(prev / 15)) {
+      tone(1500, 1500, 0.03, "square", 0.04);
+    }
+  }
+  els.cockScene.addEventListener("pointerdown", function (e) {
+    if (state.screen !== "play") return;
+    e.preventDefault();
+    ensureAudio();
+    var p = pointerAngle(e);
+    if (!p) return;
+    state.dragging = true;
+    state.lastPointerAngle = p.deg;
+    els.cockScene.classList.add("dragging");
+    try { els.cockScene.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  els.cockScene.addEventListener("pointermove", function (e) {
+    if (!state.dragging || state.screen !== "play") return;
+    e.preventDefault();
+    var p = pointerAngle(e);
+    if (!p) return;
+    var delta = p.deg - state.lastPointerAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    state.lastPointerAngle = p.deg;
+    if (p.dist < 14) return;          // too close to the axis: angle is noise
+    setAngle(state.angle + delta * SENS);  // relative rotation, no warp; ~30° of finger = full 90°
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) {
+    els.cockScene.addEventListener(ev, function () {
+      state.dragging = false;
+      els.cockScene.classList.remove("dragging");
+    });
+  });
+  els.cockScene.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  document.addEventListener("keydown", function (e) {
+    if (state.screen !== "play") return;
+    if (e.code === "ArrowRight" || e.code === "ArrowUp") { e.preventDefault(); ensureAudio(); setAngle(state.angle + 9); }
+    else if (e.code === "ArrowLeft" || e.code === "ArrowDown") { e.preventDefault(); ensureAudio(); setAngle(state.angle - 9); }
+    else if (e.code === "Enter") judge(false);
+  });
+
+  /* ---------- judging ---------- */
+  function fmt(v, d) { return v.toFixed(d); }
+
+  /* ===== JNS-Net port: configuration & public API =====
+     HP移植時に CONFIG のURLを差し替える。rankingEndpoint が空の間は送信しない。 */
+  var CONFIG = {
+    gameId: "titration",
+    version: "1.0.0",
+    shareUrl: "https://jns-network.github.io/games/titration/play.html",
+    explainUrl: "index.html",
+    gameListUrl: "../../games.html",
+    hpUrl: "https://jns-network.github.io/",   /* 要確認: 公式HPの正式URL */
+    rankingEndpoint: ""                          /* 空 = オンラインランキング送信は無効 */
+  };
+  var lastResult = null;
+  function buildShareText(result) {
+    var r = result || lastResult;
+    if (!r) return "中和滴定ゲーム #中和滴定ゲーム " + CONFIG.shareUrl;
+    return "中和滴定ゲーム 5ラウンド合計誤差 " + fmt(r.totalErr, 2) + " mL、ランク" + r.rank +
+           "、スコア " + r.score + "点 #中和滴定ゲーム " + CONFIG.shareUrl;
+  }
+  function publishResult(result) {
+    lastResult = result;
+    try {
+      window.dispatchEvent(new CustomEvent("jnsnet:result", { detail: result }));
+    } catch (e) {}
+    if (CONFIG.rankingEndpoint) {
+      try {
+        fetch(CONFIG.rankingEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(result),
+          keepalive: true
+        }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+  window.JNSNetGame = {
+    gameId: CONFIG.gameId,
+    version: CONFIG.version,
+    config: CONFIG,
+    getResult: function () { return lastResult; },
+    buildShareText: function () { return buildShareText(lastResult); }
+  };
+  (function applyLinks() {
+    var a = $("linkExplain"), b = $("linkList"), c = $("linkHp");
+    if (a) a.href = CONFIG.explainUrl;
+    if (b) b.href = CONFIG.gameListUrl;
+    if (c) c.href = CONFIG.hpUrl;
+  })();
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  function judge(timeout) {
+    if (state.screen !== "play") return;
+    state.dragging = false; state.flow = 0;
+    els.cockScene.classList.remove("dragging");
+    els.judge.disabled = true;
+    if (state.phase === "rough") {   // show only the player's own volume, no truth yet
+      state.roughVb = state.vb;
+      state.screen = "roughResult";
+      $("roughTitle").textContent = timeout ? "時間切れ！" : "捨て滴定おわり";
+      $("roughSub").textContent = "ラウンド " + (state.round + 1) + " ・ 本滴定は新しいフラスコで、同じ試料";
+      $("roughVol").innerHTML = fmt(state.roughVb, 2) + "<small> mL</small>";
+      els.roughOv.classList.add("show");
+      if (timeout) tone(392, 196, 0.45, "square", 0.12);
+      else { tone(740, 740, 0.1, "triangle", 0.2); tone(990, 990, 0.14, "triangle", 0.2, 0.09); }
+      return;
+    }
+    var err = (state.dropCount - state.veqSteps) * DROP, abs = Math.abs(err);
+    var points = Math.max(0, Math.round(1000 - abs * 800));
+    var ph = pHOf(state.vb);
+    var res = { vb: state.vb, veq: state.veq, err: err, abs: abs, points: points,
+                cest: CB * state.vb / VA, ca: state.ca, ph: ph, timeout: timeout, roughVb: state.roughVb };
+    state.results.push(res);
+    state.screen = "round";
+
+    var verdict, sub;
+    if (timeout) { verdict = "時間切れ！"; sub = "その時点の量で判定"; }
+    else if (abs <= 0.05) { verdict = "ピタリ！"; sub = "1滴以内の誤差"; }
+    else if (abs <= 0.10) { verdict = "ほぼ終点！"; sub = err > 0 ? "ほんの少し入れすぎ" : "あとほんの少し"; }
+    else if (abs <= 0.30) { verdict = err > 0 ? "入れすぎ" : "あと少し"; sub = "終点はすぐそこだった"; }
+    else if (abs <= 0.80) { verdict = err > 0 ? "だいぶ入れすぎ" : "まだ足りない"; sub = err > 0 ? "濃いピンクは行き過ぎのサイン" : "色の変化を待とう"; }
+    else { verdict = err > 0 ? "入れすぎ！" : "全然足りない"; sub = err > 0 ? "開けすぎに注意" : "もっと大胆に入れよう"; }
+    $("verdict").textContent = verdict;
+    $("verdictSub").textContent = "ラウンド " + (state.round + 1) + " 本滴定 結果" + (timeout ? "（" + sub + "）" : " ・ " + sub);
+    $("rVol").innerHTML = fmt(res.vb, 2) + "<small> mL</small>";
+    $("rTrue").innerHTML = fmt(res.veq, 2) + "<small> mL</small>";
+    $("rErr").innerHTML = (err >= 0 ? "+" : "−") + fmt(abs, 2) + "<small> mL</small>";
+    $("rEst").innerHTML = res.cest.toPrecision(4) + "<small> mol/L</small>";
+    $("rConc").innerHTML = res.ca.toPrecision(4) + "<small> mol/L</small>";
+    $("rPh").textContent = fmt(ph, 2);
+    $("nextBtn").textContent = state.round >= ROUNDS - 1 ? "最終結果を見る" : "次のラウンド";
+    els.roundOv.classList.add("show");
+
+    if (timeout) { tone(392, 196, 0.45, "square", 0.12); }
+    else if (abs <= 0.10) { tone(880, 880, 0.1, "triangle", 0.22); tone(1318, 1318, 0.18, "triangle", 0.22, 0.1); }
+    else if (abs <= 0.30) { tone(740, 740, 0.12, "triangle", 0.2); }
+    else { tone(330, 262, 0.3, "triangle", 0.18); }
+  }
+  els.judge.addEventListener("click", function () { ensureAudio(); judge(false); });
+
+  $("roughNextBtn").addEventListener("click", function () {
+    els.roughOv.classList.remove("show");
+    startMain();
+    tone(660, 660, 0.08, "triangle", 0.18);
+    tone(990, 990, 0.12, "triangle", 0.18, 0.09);
+  });
+
+  $("nextBtn").addEventListener("click", function () {
+    els.roundOv.classList.remove("show");
+    if (state.round >= ROUNDS - 1) { showFinal(); return; }
+    state.round++;
+    newRound();
+    state.screen = "play";
+    tone(660, 660, 0.08, "triangle", 0.18);
+  });
+
+  function showFinal() {
+    state.screen = "final";
+    var totalErr = 0, totalPts = 0, rows = "";
+    state.results.forEach(function (r, i) {
+      totalErr += r.abs; totalPts += r.points;
+      rows += "<tr><td>" + (i + 1) + "</td><td>" + (r.roughVb === null ? "–" : fmt(r.roughVb, 2)) +
+              "</td><td>" + fmt(r.vb, 2) + "</td><td>" + fmt(r.veq, 2) +
+              '</td><td class="err">' + (r.err >= 0 ? "+" : "−") + fmt(r.abs, 2) + "</td><td>" + r.points + "</td></tr>";
+    });
+    var rank = totalErr <= 0.25 ? "S" : totalErr <= 0.50 ? "A" : totalErr <= 0.90 ? "B" : totalErr <= 1.50 ? "C" : "D";
+    $("rankBig").textContent = rank;
+    $("finalScore").innerHTML = totalPts + "<small> 点 ／ 合計誤差 </small>" + fmt(totalErr, 2) + "<small> mL</small>";
+    $("finalRows").innerHTML = rows;
+    publishResult({
+      gameId: CONFIG.gameId, version: CONFIG.version,
+      score: totalPts, rank: rank, totalErr: Math.round(totalErr * 100) / 100,
+      rounds: state.results.map(function (r) {
+        return { roughVb: r.roughVb, vb: r.vb, veq: r.veq, err: Math.round(r.err * 100) / 100,
+                 points: r.points, timeout: r.timeout };
+      }),
+      finishedAt: new Date().toISOString()
+    });
+    $("shareBtn").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(buildShareText());
+    els.finalOv.classList.add("show");
+    [523, 659, 784, 1046].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.2, i * 0.13); });
+  }
+  $("startBtn").addEventListener("click", startGame);
+  $("replayBtn").addEventListener("click", startGame);
+
+  /* ---------- render loop ---------- */
+  var lastTs = performance.now(), swirlAngle = 0;
+  function liquidLevelY() { return Math.max(438, 500 - state.vb * 1.6); }
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (state.screen === "play") {
+      state.timeLeft -= dt;
+      var sec = Math.ceil(state.timeLeft);
+      if (sec <= 5 && sec >= 1 && sec < state.lastTickSec) {
+        state.lastTickSec = sec;
+        tone(1250, 1250, 0.05, "square", 0.07);
+      }
+      state.flow = state.dropCount >= 1000 ? 0 : flowFromAngle(state.angle);
+      // Flow only fills the next drop: volume in the flask is counted in whole
+      // drops (dropCount × 0.05 mL), even in a full-open stream. A part-filled
+      // drop stays in `pending` and is not counted until it completes.
+      state.pending += state.flow * dt;
+      while (state.pending >= DROP && state.dropCount < 1000) {
+        state.pending -= DROP;
+        state.dropCount++;
+        state.vb = state.dropCount * DROP;
+        onDrop();
+      }
+      if (state.dropCount >= 1000) state.pending = 0;
+      if (state.timeLeft <= 0) { state.timeLeft = 0; judge(true); }
+    }
+    state.flash *= Math.exp(-dt / state.flashTau);
+    if (state.flash < 0.003) state.flash = 0;
+
+    /* drops & ripples */
+    var levelY = liquidLevelY();
+    for (var i = drops.length - 1; i >= 0; i--) {
+      var d = drops[i];
+      d.vy += 1500 * dt; d.y += d.vy * dt;
+      if (d.y >= levelY) {
+        d.el.remove(); drops.splice(i, 1);
+        var e = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+        e.setAttribute("cx", 202); e.setAttribute("cy", levelY + 1);
+        e.setAttribute("fill", "none"); e.setAttribute("stroke", "#dff6ff");
+        els.ripples.appendChild(e);
+        ripples.push({ el: e, t: 0 });
+      } else {
+        d.el.setAttribute("cy", d.y);
+        d.el.setAttribute("ry", 3.4 + d.vy * 0.004);
+      }
+    }
+    for (var j = ripples.length - 1; j >= 0; j--) {
+      var r = ripples[j]; r.t += dt;
+      var k = r.t / 0.45;
+      if (k >= 1) { r.el.remove(); ripples.splice(j, 1); continue; }
+      r.el.setAttribute("rx", 4 + k * 30);
+      r.el.setAttribute("ry", 1.5 + k * 4);
+      r.el.setAttribute("stroke-opacity", String(0.55 * (1 - k)));
+      r.el.setAttribute("stroke-width", "1.6");
+    }
+
+    /* visuals */
+    var pink = Math.max(permanentPink(pHOf(state.vb)), state.vb < state.veq ? state.flash : 0);
+    var bLevel = 46 + state.vb * 4.8;
+    els.buretteLiquid.setAttribute("y", bLevel);
+    els.buretteLiquid.setAttribute("height", Math.max(0, 306 - bLevel));
+    els.meniscus.setAttribute("y", bLevel - 1);
+    els.cock.setAttribute("transform", "rotate(" + state.angle + " 202 318.5)");
+    els.cockBig.setAttribute("transform", "rotate(" + state.angle + " 120 124)");
+    if (state.angle > 0.5) {
+      var rad = state.angle * Math.PI / 180;
+      els.angleArc.setAttribute("d", "M222,124 A102,102 0 0 1 " +
+        (120 + 102 * Math.cos(rad)).toFixed(1) + "," + (124 + 102 * Math.sin(rad)).toFixed(1));
+    } else {
+      els.angleArc.setAttribute("d", "");
+    }
+
+    var hw = 18 + Math.max(0, levelY - 418) * (76 / 114);
+    [els.liquidBase, els.liquidPink].forEach(function (r) {
+      r.setAttribute("y", levelY);
+      r.setAttribute("height", 540 - levelY);
+    });
+    els.liquidPink.setAttribute("opacity", String(Math.min(0.92, pink * 0.95)));
+    els.surface.setAttribute("cy", levelY);
+    els.surface.setAttribute("rx", Math.max(14, hw - 5));
+    els.surface.setAttribute("fill", pink > 0.25 ? "rgba(255,150,205,.65)" : "rgba(220,245,255,.5)");
+
+    swirlAngle += dt * (30 + state.flash * 160 + Math.min(state.flow, 11) * 14);
+    els.swirl1.setAttribute("cy", levelY + 15);
+    els.swirl1.setAttribute("rx", Math.max(12, hw * 0.62));
+    els.swirl1.setAttribute("stroke-dashoffset", String(-swirlAngle));
+    els.swirl1.setAttribute("stroke-opacity", String(0.14 + state.flash * 0.4));
+    els.swirl2.setAttribute("cy", levelY + 26);
+    els.swirl2.setAttribute("rx", Math.max(16, hw * 0.82));
+    els.swirl2.setAttribute("stroke-dashoffset", String(swirlAngle * 0.7));
+    var rock = reduced ? 0 : Math.sin(ts / 620) * (0.7 + state.flash * 1.6 + Math.min(state.flow, 11) * 0.09);
+    els.flask.setAttribute("transform", "rotate(" + rock + " 202 534)");
+
+    var streaming = state.flow > 0.4;
+    els.stream.setAttribute("y2", levelY);
+    els.stream.setAttribute("stroke-width", streaming ? String(Math.min(9, 1 + state.flow * 0.75)) : "0");
+    els.stream.setAttribute("opacity", streaming ? String(Math.min(0.95, 0.65 + state.flow * 0.03)) : "0");
+    els.streamBig.setAttribute("stroke-width", streaming ? String(Math.min(13, 1.5 + state.flow * 1.1)) : "0");
+    els.streamBig.setAttribute("opacity", streaming ? String(Math.min(0.95, 0.65 + state.flow * 0.03)) : "0");
+    var tipR = (!streaming && state.pending > 0.004) ? 1.2 + 3.0 * (state.pending / DROP) : 0;
+    els.tipDrop.setAttribute("r", String(tipR));
+    els.tipDrop.setAttribute("cy", String(362 + tipR * 0.7));
+    var tipRBig = tipR * 1.9;
+    els.tipDropBig.setAttribute("r", String(tipRBig));
+    els.tipDropBig.setAttribute("cy", String(254 + tipRBig * 0.7));
+    els.angleText.innerHTML = Math.round(state.angle) + "<small>°</small>";
+    els.flowText.textContent = fmt(state.flow, 2) + " mL/s" +
+      (state.angle <= 0 ? "（全閉）" : state.flow >= 6 ? "（ドバっ）" : streaming ? "（連続流）" : "（滴下）");
+    els.angleBar.style.width = (state.angle / 90 * 100) + "%";
+
+    els.vol.innerHTML = fmt(state.vb, 2) + "<small> mL</small>";
+    els.time.textContent = fmt(Math.max(0, state.timeLeft), 1);
+    els.time.className = state.timeLeft <= 5.05 && state.screen === "play" ? "danger" : "";
+    els.timeBar.style.width = (Math.max(0, state.timeLeft) / state.timeTotal * 100) + "%";
+    els.timeBar.className = state.timeLeft <= 5.05 && state.screen === "play" ? "danger" : "";
+
+    requestAnimationFrame(frame);
+  }
+  newRound();
+  state.screen = "start";
+  els.judge.disabled = true;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
