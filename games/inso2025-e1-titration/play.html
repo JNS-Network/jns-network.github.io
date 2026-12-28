@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>アスコルビン酸の残存率を測れ ― INSO2025実験第1問・再構成 | JNS-Net</title>
+<meta name="description" content="ガンマ線照射したアスコルビン酸溶液の残存量をDCPIP滴定で測る、INSO2025実験第1問を題材に再構成した非公式教材ゲーム。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="アスコルビン酸の残存率を測れ | JNS-Net" />
+<meta property="og:description" content="標準溶液で検量線を作り、照射試料の残存率と50%分解線量を推定する滴定ゲーム。" />
+<meta property="og:image" content="https://jns-network.github.io/games/inso2025-e1-titration/share-card.png">
+<meta property="og:url" content="https://jns-network.github.io/games/inso2025-e1-titration/play.html">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://jns-network.github.io/games/inso2025-e1-titration/play.html">
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overscroll-behavior: none; }
+  body {
+    margin: 0; overflow: hidden; height: 100dvh;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color: #eaf4ff; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    background:
+      radial-gradient(120% 70% at 50% -10%, #173a5e 0%, transparent 55%),
+      radial-gradient(90% 60% at 50% 115%, #3a1d4d 0%, transparent 60%),
+      linear-gradient(180deg, #0b1526 0%, #0a1a2e 55%, #081120 100%);
+  }
+  #app { position: relative; height: 100dvh; max-width: 640px; margin: 0 auto;
+    display: grid; grid-template-rows: auto 1fr auto;
+    padding: calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-left,0px))
+             calc(12px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-right,0px)); }
+  #hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; z-index: 5; }
+  .hud-label { font-size: 11px; font-weight: 700; color: #8fb8dd; letter-spacing: .08em; }
+  #stepLabel { color: #7ee0ff; }
+  #stepText { font-family: ui-monospace, Menlo, monospace; font-size: 20px; font-weight: 700; line-height: 1.15; }
+  #sampleText { font-size: 13px; font-weight: 900; color: #ffd9ec; min-height: 18px; }
+  #dots { display: flex; gap: 4px; margin-top: 5px; }
+  #dots i { width: 8px; height: 8px; border-radius: 50%; background: #24466b; display: block; }
+  #dots i.done { background: #38e1ff; }
+  #dots i.now { background: #ff4fa3; box-shadow: 0 0 8px #ff4fa3; }
+  #volBox { text-align: center; }
+  #volText { font-family: ui-monospace, Menlo, monospace; font-size: clamp(26px,7vw,34px); font-weight: 700; line-height: 1.1; }
+  #volText small { font-size: 14px; color: #8fb8dd; }
+  #hintRef { font-size: 12px; font-weight: 700; color: #ffb03a; min-height: 16px; }
+  #rightBox { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  #timeRow { display: flex; align-items: center; gap: 8px; }
+  #timeText { font-family: ui-monospace, Menlo, monospace; font-size: 20px; font-weight: 700; }
+  #timeText.danger { color: #ff5d5d; }
+  #muteBtn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid #2b5078;
+    background: rgba(16,38,64,.8); color: #cfe8ff; font-size: 17px; cursor: pointer; padding: 0; }
+  #timeBarWrap { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #16304f; overflow: hidden; margin-top: 4px; }
+  #timeBar { height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg,#38e1ff,#2ee6a8); }
+  #timeBar.danger { background: linear-gradient(90deg,#ff5d5d,#ffb03a); }
+  #stage { position: relative; min-height: 0; display: grid; gap: 10px;
+    grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); }
+  .viewPanel { position: relative; min-height: 0; min-width: 0; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(16,38,64,.55), rgba(10,24,42,.55)); border: 1px solid #24466b; }
+  .viewLabel { position: absolute; top: 8px; left: 8px; z-index: 3; pointer-events: none;
+    font-size: 11px; font-weight: 900; color: #cfe8ff; background: rgba(8,20,38,.78);
+    border: 1px solid #2b5078; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  #cockPanel { display: flex; flex-direction: column; }
+  #cockScene { flex: 1; min-height: 0; width: 100%; margin-top: 26px; touch-action: none; cursor: grab; }
+  #cockScene.dragging { cursor: grabbing; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #cockMeter { flex: none; margin: 0 8px 8px; border-radius: 14px; padding: 8px 10px;
+    background: linear-gradient(180deg, rgba(21,52,84,.92), rgba(13,38,64,.92)); border: 1px solid #2b5078; }
+  #angleText { font-family: ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 700; }
+  #flowText { font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700; color: #8fe9ff; white-space: nowrap; }
+  #angleBarWrap { height: 8px; border-radius: 4px; background: #16304f; overflow: hidden; margin-top: 6px; }
+  #angleBar { height: 100%; width: 0%; background: linear-gradient(90deg,#ffb03a,#ff5cab); }
+  #cockHintText { font-size: 11.5px; font-weight: 700; color: #8fb8dd; margin-top: 5px; }
+  #controls { z-index: 5; }
+  #judgeBtn { width: 100%; border: none; border-radius: 18px; cursor: pointer; color: #fff;
+    font-family: inherit; font-weight: 900; font-size: 21px; touch-action: none; min-height: 68px;
+    background: linear-gradient(180deg,#ff5cab,#e01e7e);
+    box-shadow: 0 6px 0 #8f0f4f, 0 12px 24px rgba(224,30,126,.35); }
+  #judgeBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8f0f4f; }
+  #judgeBtn:disabled { opacity: .45; pointer-events: none; }
+  .overlay { position: absolute; inset: 0; z-index: 10; display: none; align-items: center;
+    justify-content: center; padding: 14px; background: rgba(5,12,24,.6); backdrop-filter: blur(3px); }
+  .overlay.show { display: flex; }
+  .panel { width: min(450px,100%); max-height: 100%; overflow: hidden; border-radius: 22px;
+    padding: 20px 20px 16px; text-align: center;
+    background: linear-gradient(180deg, rgba(20,44,74,.97), rgba(12,28,50,.97));
+    border: 1px solid #2b5078; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .panel h1 { font-size: clamp(21px,5.6vw,28px); font-weight: 900; margin: 0 0 10px; line-height: 1.35; }
+  .panel h1 .pink { color: #ff6fb5; } .panel h1 .blue { color: #5db9ff; }
+  .panel p { margin: 6px 0; font-size: 14.5px; font-weight: 700; color: #cfe4f7; line-height: 1.55; }
+  .panel .small { font-size: 11px; font-weight: 500; color: #7fa3c4; line-height: 1.55; }
+  .panel .phase { margin: 0 0 5px; color: #8fb8dd; font-size: 13px; }
+  .panel a { color: #9cddff; }
+  #finalOverlay .panel { overflow-y: auto; overscroll-behavior: contain; }
+  #finalOverlay details { margin-top: 10px; }
+  .bigBtn { display: inline-block; margin-top: 14px; border: none; cursor: pointer; text-decoration: none;
+    font-family: inherit; font-weight: 900; font-size: 18px; color: #fff; padding: 14px 38px;
+    border-radius: 999px; min-height: 52px; background: linear-gradient(180deg,#ff5cab,#e01e7e);
+    box-shadow: 0 5px 0 #8f0f4f, 0 12px 26px rgba(224,30,126,.4); }
+  .ghostBtn { display: inline-block; margin-top: 14px; cursor: pointer; text-decoration: none;
+    font-family: inherit; font-weight: 900; font-size: 16px; color: #eaf4ff; padding: 13px 24px;
+    border-radius: 999px; min-height: 50px; background: rgba(22,52,84,.9); border: 1px solid #3a6b9c; }
+  .btnRow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .linkRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .linkRow a { font-size: 13px; font-weight: 700; color: #8fe9ff; text-decoration: none;
+    border: 1px solid #2b5078; border-radius: 999px; padding: 8px 14px; background: rgba(16,38,64,.7); }
+  #measTitle { font-size: clamp(24px,7vw,34px); font-weight: 900; }
+  #measVol { font-family: ui-monospace, Menlo, monospace; font-size: 38px; font-weight: 700; color: #7ee0ff; }
+  #measVol small { font-size: 15px; color: #8fb8dd; }
+  .graphBox { background: rgba(10,26,46,.85); border: 1px solid #24466b; border-radius: 14px;
+    padding: 8px; margin-top: 10px; }
+  .graphBox svg { width: 100%; height: auto; display: block; }
+  .statLine { font-family: ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 700; margin-top: 8px; }
+  input[type=range] { width: 100%; height: 40px; accent-color: #ff4fa3; touch-action: pan-y; }
+  #d50Val { font-family: ui-monospace, Menlo, monospace; font-size: 30px; font-weight: 700; color: #ffb03a; }
+  #rankBig { font-size: 62px; font-weight: 900; line-height: 1;
+    background: linear-gradient(180deg,#ffe98a,#ffb03a); -webkit-background-clip: text;
+    background-clip: text; color: transparent; }
+  #finalScore { font-family: ui-monospace, Menlo, monospace; font-size: 20px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 2px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  th { font-family: inherit; font-size: 10px; color: #8fb8dd; padding: 3px 2px; border-bottom: 1px solid #2b5078; }
+  td { padding: 4px 2px; border-bottom: 1px solid rgba(43,80,120,.45); }
+  .science { font-size: 12px; line-height: 1.6; color: #a9c8e4; text-align: left; margin-top: 10px;
+    background: rgba(10,26,46,.7); border-radius: 12px; padding: 9px 11px; }
+  @media (max-height: 680px) {
+    .panel { padding: 13px 16px 11px; } #rankBig { font-size: 44px; }
+    #judgeBtn { min-height: 56px; } #cockHintText { display: none; }
+    .panel p { font-size: 13.5px; } td { padding: 2.5px 2px; }
+  }
+  @media (max-width: 380px) {
+    #stage { gap: 8px; } .viewLabel { font-size: 10px; padding: 2px 8px; }
+    #flowText { font-size: 12px; } #sampleText { font-size: 12px; }
+  }
+
+  @media (max-height: 760px) {
+    #finalOverlay .panel { padding: 10px 14px 9px; }
+    #finalOverlay #rankBig { font-size: 38px; }
+    #finalOverlay #finalScore { font-size: 17px; }
+    #finalOverlay table { margin: 6px 0 0; font-size: 11px; }
+    #finalOverlay .science { font-size: 11px; line-height: 1.45; padding: 7px 9px; margin-top: 7px; }
+    #finalOverlay .bigBtn, #finalOverlay .ghostBtn { margin-top: 8px; padding: 10px 22px; min-height: 44px; font-size: 16px; }
+    #finalOverlay .linkRow { margin-top: 8px; }
+    #finalOverlay .linkRow a { padding: 6px 11px; font-size: 12px; }
+    #finalOverlay .small { font-size: 9.5px; line-height: 1.4; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/titration-rankings.css">
+<script src="../shared/titration-rankings.js" defer></script>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div>
+      <div class="hud-label" id="stepLabel">標準溶液</div>
+      <div id="stepText">1 / 8</div>
+      <div id="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="volBox">
+      <div class="hud-label">DCPIP滴下量</div>
+      <div id="volText">0.00<small> mL</small></div>
+      <div id="hintRef"></div>
+    </div>
+    <div id="rightBox">
+      <div id="timeRow">
+        <div><div class="hud-label" style="text-align:right">残り</div><div id="timeText">45.0</div></div>
+        <button id="muteBtn" aria-label="音のオン・オフ">🔊</button>
+      </div>
+      <div id="sampleText"></div>
+    </div>
+    <div id="timeBarWrap"><div id="timeBar"></div></div>
+  </header>
+
+  <main id="stage">
+    <section class="viewPanel" aria-label="全体図">
+      <div class="viewLabel">全体図</div>
+      <svg id="scene" viewBox="52 0 248 560" preserveAspectRatio="xMidYMid meet" aria-label="ビュレットとフラスコの全体図">
+        <defs>
+          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#bfe6ff" stop-opacity=".28"/>
+            <stop offset=".35" stop-color="#ffffff" stop-opacity=".07"/>
+            <stop offset="1" stop-color="#9fd4ff" stop-opacity=".22"/>
+          </linearGradient>
+          <linearGradient id="dcpipGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2456d8" stop-opacity=".92"/>
+            <stop offset=".5" stop-color="#5d8dff" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#1d44b8" stop-opacity=".92"/>
+          </linearGradient>
+          <clipPath id="flaskClip">
+            <path d="M186,376 L218,376 L218,416 C218,430 232,448 252,478 C272,508 288,522 288,532 L116,532 C116,522 132,508 152,478 C172,448 186,430 186,416 Z"/>
+          </clipPath>
+          <clipPath id="buretteClip"><rect x="191" y="18" width="22" height="288"/></clipPath>
+        </defs>
+        <rect x="66" y="26" width="7" height="508" rx="3" fill="#33567c"/>
+        <rect x="66" y="52" width="122" height="8" rx="4" fill="#3d6591"/>
+        <rect x="38" y="532" width="150" height="12" rx="6" fill="#24466b"/>
+        <rect x="0" y="540" width="404" height="20" fill="#0e2238"/>
+        <ellipse cx="202" cy="542" rx="108" ry="7" fill="rgba(0,0,0,.45)"/>
+        <g clip-path="url(#buretteClip)">
+          <rect id="buretteLiquid" x="191" y="46" width="22" height="260" fill="url(#dcpipGrad)"/>
+          <rect id="meniscus" x="191" y="45" width="22" height="2.5" fill="#dbe8ff"/>
+        </g>
+        <rect x="189" y="16" width="26" height="292" rx="5" fill="url(#glassGrad)" stroke="#a8d8f5" stroke-opacity=".75" stroke-width="2"/>
+        <g id="grads"></g>
+        <text x="238" y="40" fill="#cfe8ff" font-size="14" font-weight="700">DCPIP</text>
+        <text x="238" y="59" fill="#8fb8dd" font-size="12">滴定液</text>
+        <rect x="196" y="306" width="12" height="26" fill="#7fb8dc" opacity=".8"/>
+        <g id="cockHandle">
+          <rect x="166" y="312" width="72" height="13" rx="6.5" fill="#ffb03a" stroke="#c97e14" stroke-width="1.5"/>
+          <circle cx="173" cy="318.5" r="8.5" fill="#ffb03a" stroke="#c97e14" stroke-width="1.5"/>
+          <circle cx="231" cy="318.5" r="8.5" fill="#ffb03a" stroke="#c97e14" stroke-width="1.5"/>
+          <circle cx="202" cy="318.5" r="9" fill="#e8940f" stroke="#c97e14" stroke-width="1.5"/>
+        </g>
+        <path d="M194,332 L210,332 L204.5,362 L199.5,362 Z" fill="url(#glassGrad)" stroke="#a8d8f5" stroke-opacity=".75" stroke-width="1.6"/>
+        <line id="stream" x1="202" y1="362" x2="202" y2="500" stroke="#7ea8ff" stroke-width="0" stroke-linecap="round" opacity="0"/>
+        <circle id="tipDrop" cx="202" cy="365" r="0" fill="#8fb4ff" opacity=".95"/>
+        <g id="drops"></g><g id="ripples"></g>
+        <g id="flaskGroup">
+          <g clip-path="url(#flaskClip)">
+            <rect id="flaskLiquid" x="104" y="500" width="196" height="40" fill="#bee1fa" opacity=".42"/>
+            <path id="surface" d="M104 500H300" stroke="#dcebfa" stroke-opacity=".65" stroke-width="1.5"/>
+          </g>
+          <path d="M184,372 L220,372 L220,416 C220,432 234,450 254,480 C274,510 292,524 292,534 L112,534 C112,524 130,510 150,480 C170,450 184,432 184,416 Z"
+                fill="url(#glassGrad)" stroke="#a8d8f5" stroke-opacity=".85" stroke-width="2.4"/>
+          <rect x="180" y="366" width="44" height="9" rx="4" fill="none" stroke="#a8d8f5" stroke-opacity=".85" stroke-width="2.2"/>
+        </g>
+        <text x="70" y="472" fill="#cfe8ff" font-size="13" font-weight="700" id="flaskLabel1">試料 2 mL</text>
+        <text x="70" y="491" fill="#8fb8dd" font-size="11.5">＋メタリン酸</text>
+        <text x="70" y="508" fill="#8fb8dd" font-size="11.5">-酢酸 5 mL</text>
+      </svg>
+    </section>
+
+    <section class="viewPanel" id="cockPanel" aria-label="コック拡大図">
+      <div class="viewLabel">コック拡大図・ここを回す</div>
+      <svg id="cockScene" viewBox="0 0 240 284" preserveAspectRatio="xMidYMid meet" aria-label="拡大したコック。ドラッグで回して開閉する">
+        <defs>
+          <linearGradient id="glassGradBig" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#bfe6ff" stop-opacity=".28"/>
+            <stop offset=".35" stop-color="#ffffff" stop-opacity=".07"/>
+            <stop offset="1" stop-color="#9fd4ff" stop-opacity=".22"/>
+          </linearGradient>
+          <linearGradient id="dcpipGradBig" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2456d8" stop-opacity=".92"/>
+            <stop offset=".5" stop-color="#5d8dff" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#1d44b8" stop-opacity=".92"/>
+          </linearGradient>
+        </defs>
+        <path d="M222,124 A102,102 0 0 1 120,226" fill="none" stroke="#2b5078" stroke-width="3" stroke-linecap="round"/>
+        <path id="angleArc" d="" fill="none" stroke="#ffb03a" stroke-width="5" stroke-linecap="round"/>
+        <text x="222" y="106" fill="#ffd9a8" font-size="13" font-weight="900" text-anchor="middle">全閉</text>
+        <text x="150" y="234" fill="#ffd9a8" font-size="13" font-weight="900">全開</text>
+        <rect x="103" y="10" width="34" height="82" fill="url(#dcpipGradBig)"/>
+        <rect x="99" y="4" width="42" height="232" rx="9" fill="url(#glassGradBig)" stroke="#a8d8f5" stroke-opacity=".8" stroke-width="2.5"/>
+        <circle cx="120" cy="124" r="35" fill="rgba(13,38,64,.9)" stroke="#a8d8f5" stroke-opacity=".7" stroke-width="2.5"/>
+        <path d="M104,236 L136,236 L127,254 L113,254 Z" fill="url(#glassGradBig)" stroke="#a8d8f5" stroke-opacity=".8" stroke-width="2"/>
+        <line id="streamBig" x1="120" y1="254" x2="120" y2="282" stroke="#7ea8ff" stroke-width="0" stroke-linecap="round" opacity="0"/>
+        <circle id="tipDropBig" cx="120" cy="257" r="0" fill="#8fb4ff" opacity=".95"/>
+        <g id="cockHandleBig">
+          <rect x="34" y="109" width="172" height="30" rx="15" fill="#ffb03a" stroke="#c97e14" stroke-width="2"/>
+          <circle cx="42" cy="124" r="21" fill="#ffb03a" stroke="#c97e14" stroke-width="2"/>
+          <circle cx="198" cy="124" r="21" fill="#ffb03a" stroke="#c97e14" stroke-width="2"/>
+          <circle cx="42" cy="124" r="7" fill="#e8940f"/>
+          <circle cx="198" cy="124" r="7" fill="#e8940f"/>
+          <circle cx="120" cy="124" r="17" fill="#e8940f" stroke="#c97e14" stroke-width="2"/>
+          <circle cx="120" cy="124" r="6" fill="#8a5608"/>
+        </g>
+      </svg>
+      <div id="cockMeter">
+        <div><span class="hud-label">開度</span> <span id="angleText">0°</span></div>
+        <div id="flowText">0.00 mL/s</div>
+        <div id="angleBarWrap"><div id="angleBar"></div></div>
+        <div id="cockHintText">ドラッグ／逆回しで閉める</div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="controls"><button id="judgeBtn">終点！判定</button></footer>
+
+  <div class="overlay show" id="startOverlay">
+    <div class="panel">
+      <p class="phase">E1.1｜標準液の滴定</p>
+      <h1>アスコルビン酸はどれだけ残る？</h1>
+      <p>ガンマ線を当てた試料にアスコルビン酸がどれだけ残るかを調べます。まず、濃度が既知の標準液と、アスコルビン酸を含まないブランクを測ります。</p>
+      <p>右のコックを回してDCPIPを滴下し、逆回しで止めます。一時的な<span class="blue">青</span>が消え、フラスコに<span class="pink">薄いピンク</span>が残ったら「終点！判定」。消費したDCPIPの量を記録します。</p>
+      <p class="small">INSO2025実験第1問をもとにした非公式教材。ゲームでは標準液とブランクを合計4点に絞り、各試料を1回ずつ測ります。原題では各2回測ります。</p>
+      <button class="bigBtn" id="startBtn">標準液の測定を始める</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="measOverlay">
+    <div class="panel">
+      <div id="measTitle">測定おわり</div>
+      <div class="hud-label" style="margin-top:8px">滴下量（測定値）</div>
+      <div id="measVol">–</div>
+      <p id="measNote"></p>
+      <button class="bigBtn" id="measNextBtn">次へ</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="measureGuideOverlay">
+    <div class="panel">
+      <p class="phase" id="measureGuideStep"></p>
+      <h1 id="measureGuideTitle">次に測る液</h1>
+      <p id="measureGuidePurpose"></p>
+      <p>薄いピンクが残ったらコックを閉じ、「終点！判定」を押します。</p>
+      <p class="small">下のボタンを押すと45秒の計測が始まります。</p>
+      <button class="bigBtn" id="measureGuideGo">この液を測る</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="sampleOverlay">
+    <div class="panel">
+      <p class="phase">E1.1｜試料の滴定</p>
+      <h1>次は濃度が未知の試料</h1>
+      <p>ガンマ線を当てなかった0 kGyの試料と、1・5・10 kGyの試料を測ります。標準液と同じ薄いピンクを目印に、DCPIPの滴下量を記録しましょう。</p>
+      <p>0 kGyは比較の基準です。測定後、この試料の濃度を100%として残存率を求めます。</p>
+      <button class="bigBtn" id="sampleStartBtn">試料の測定を始める</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="calOverlay">
+    <div class="panel">
+      <p class="phase">E1.2｜測定データの解析</p>
+      <h1>標準液の測定から検量線をつくる</h1>
+      <div class="graphBox"><svg id="calGraph" viewBox="0 0 320 190" aria-label="検量線グラフ"></svg></div>
+      <div class="statLine" id="calStats">–</div>
+      <p>横軸は標準液の濃度、縦軸はDCPIPの滴下量です。この直線を使って、試料の濃度を求めます。</p>
+      <button class="bigBtn" id="calNextBtn">試料の濃度を求める</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="concentrationOverlay">
+    <div class="panel">
+      <p class="phase">E1.2｜濃度と残存率</p>
+      <h1>0 kGyを100%として比べる</h1>
+      <p>試料の滴下量を検量線に当てはめて濃度を推定します。各試料の濃度を0 kGyの濃度で割り、100を掛けると残存率になります。</p>
+      <table>
+        <thead><tr><th>試料</th><th>滴下量<br>mL</th><th>推定濃度<br>mg/100 mL</th><th>残存率</th></tr></thead>
+        <tbody id="concentrationRows"></tbody>
+      </table>
+      <button class="bigBtn" id="concentrationNextBtn">安定性曲線を見る</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="d50Overlay">
+    <div class="panel">
+      <p class="phase">E1.2｜残存率が50%になる線量</p>
+      <h1>安定性曲線</h1>
+      <div class="graphBox"><svg id="stabGraph" viewBox="0 0 320 190" aria-label="安定性曲線グラフ"></svg></div>
+      <p id="d50Help"></p>
+      <div id="d50Val">3.5 kGy</div>
+      <input type="range" id="d50Slider" min="0" max="10" step="0.1" value="3.5" aria-label="50%分解線量の推定値" />
+      <button class="bigBtn" id="d50Btn">結果を見る</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="finalOverlay">
+    <div class="panel">
+      <div class="hud-label">ランク</div>
+      <div id="rankBig">S</div>
+      <div id="finalScore">–</div>
+      <table>
+        <thead><tr><th>試料</th><th>滴下 mL</th><th>推定残存率</th><th>ゲーム内モデル値</th></tr></thead>
+        <tbody id="finalRows"></tbody>
+      </table>
+      <div class="statLine" id="scoreBreak" style="font-size:12.5px;line-height:1.7"></div>
+      <div class="science" id="scienceNote"></div>
+      <details>
+        <summary>全8回の終点を振り返る</summary>
+        <p>差は測定量 − ゲーム内の基準終点量です。正は入れすぎ、負は基準より手前です。</p>
+        <table>
+          <thead><tr><th>測定</th><th>測定量</th><th>基準終点</th><th>差（mL）</th></tr></thead>
+          <tbody id="endpointRows"></tbody>
+        </table>
+      </details>
+      <details>
+        <summary>E1.3｜分解モデルの解説</summary>
+        <p>原題の後半では、照射によるアスコルビン酸の減り方を、一定の成分と残存濃度に比例する成分の和で表します。この式から濃度が初期値の半分になる線量を計算すると約3.38 kGy。原題には、濃度とは別に「分解速度が半分になる線量」を考える設問もあります。</p>
+      </details>
+      <div class="btnRow">
+        <button class="bigBtn" id="replayBtn">もう一度</button>
+        <button class="ghostBtn" type="button" data-titration-ranking data-register>ランキング</button>
+        <a class="ghostBtn" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 で共有</a>
+      </div>
+      <nav class="linkRow" aria-label="関連リンク">
+        <a id="linkExplain" href="#">解説ページ</a>
+        <a id="linkList" href="#">ゲーム一覧</a>
+        <a id="linkHp" href="#" target="_blank" rel="noopener">JNS-Net公式HP</a>
+      </nav>
+      <p class="small" style="margin-top:10px">INSO2025実験第1問を題材に再構成した非公式教材。ゲーム内モデル値は原問題の分解速度モデル式から計算したゲーム内設定値で、原問題の実測値ではありません。 <a href="https://www.ukm.my/permatapintar/wp-content/uploads/2025/08/QUESTION_Experimental-exam-INSO2025.pdf" target="_blank" rel="noopener">公式実験問題（PDF）</a></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  /* ===== ゲーム用設定値（原問題の実測値ではない） =====
+     検量線の真の関係: V[mL] = 0.20 + 0.060 × C[mg/100mL]
+     試料のゲーム内モデル値は原問題の速度モデル dC/dD=-(k0+k1*C),
+     C0=0.025M, k0=0.0015M/kGy, k1=0.12/kGy の解析解から計算し、
+     濃度が負になる10kGyは0%にクランプ（モデルは約9.16kGyで枯渇を予測）。
+     0kGy試料の濃度はゲーム設定で200 mg/100mL相当とした。 */
+  var DROP = 0.05, SENS = 3.0, TIME = 45;
+  var TRUE_SLOPE = 0.060, TRUE_BLANK = 0.20;
+  var D50_TRUE = 3.3789; // モデル式から: -ln(2/3)/0.12
+  var ITEMS = [
+    { kind: "std", label: "ブランク", conc: 0,   veqSteps: 4 },
+    { kind: "std", label: "標準 50 mg/100mL",  conc: 50,  veqSteps: 64 },
+    { kind: "std", label: "標準 100 mg/100mL", conc: 100, veqSteps: 124 },
+    { kind: "std", label: "標準 200 mg/100mL", conc: 200, veqSteps: 244 },
+    { kind: "sample", label: "照射試料 0 kGy",  dose: 0,  veqSteps: 244, trueResidual: 100.0 },
+    { kind: "sample", label: "照射試料 1 kGy",  dose: 1,  veqSteps: 203, trueResidual: 83.04 },
+    { kind: "sample", label: "照射試料 5 kGy",  dose: 5,  veqSteps: 82,  trueResidual: 32.32 },
+    { kind: "sample", label: "照射試料 10 kGy", dose: 10, veqSteps: 4,   trueResidual: 0.0 }
+  ];
+
+  var CONFIG = {
+    gameId: "inso2025-e1-titration", version: "1.3.1",
+    shareUrl: "https://jns-network.github.io/games/inso2025-e1-titration/play.html",
+    explainUrl: "index.html", gameListUrl: "../../games.html",
+    hpUrl: "https://jns-network.github.io/", /* 要確認: 公式HPの正式URL */
+    rankingEndpoint: "" /* 空 = 送信無効 */
+  };
+  var lastResult = null;
+  function fmt(v, d) { return v.toFixed(d); }
+  function buildShareText(result) {
+    var r = result || lastResult;
+    if (!r) return "アスコルビン酸の残存率を測れ #INSO2025滴定 " + CONFIG.shareUrl;
+    return "DCPIP滴定で残存率を測定、スコア " + r.score + "点・ランク" + r.rank +
+           (r.d50Est === null ? "" : "、50%分解線量の推定 " + fmt(r.d50Est, 1) + " kGy") + " #INSO2025滴定 " + CONFIG.shareUrl;
+  }
+  function publishResult(result) {
+    lastResult = result;
+    try { window.dispatchEvent(new CustomEvent("jnsnet:result", { detail: result })); } catch (e) {}
+    if (CONFIG.rankingEndpoint) {
+      try { fetch(CONFIG.rankingEndpoint, { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(result), keepalive: true }).catch(function () {}); } catch (e) {}
+    }
+  }
+  window.JNSNetGame = { gameId: CONFIG.gameId, version: CONFIG.version, config: CONFIG,
+    getResult: function () { return lastResult; },
+    buildShareText: function () { return buildShareText(lastResult); } };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    stepLabel: $("stepLabel"), stepText: $("stepText"), sampleText: $("sampleText"),
+    dots: $("dots").children, vol: $("volText"), hint: $("hintRef"),
+    time: $("timeText"), timeBar: $("timeBar"), judge: $("judgeBtn"),
+    angleText: $("angleText"), flowText: $("flowText"), angleBar: $("angleBar"),
+    cockScene: $("cockScene"), cockBig: $("cockHandleBig"), angleArc: $("angleArc"),
+    streamBig: $("streamBig"), tipDropBig: $("tipDropBig"),
+    buretteLiquid: $("buretteLiquid"), meniscus: $("meniscus"), cock: $("cockHandle"),
+    stream: $("stream"), tipDrop: $("tipDrop"), drops: $("drops"), ripples: $("ripples"),
+    flaskLiquid: $("flaskLiquid"), surface: $("surface"),
+    startOv: $("startOverlay"), measOv: $("measOverlay"), calOv: $("calOverlay"),
+    d50Ov: $("d50Overlay"), finalOv: $("finalOverlay")
+  };
+  $("linkExplain").href = CONFIG.explainUrl;
+  $("linkList").href = CONFIG.gameListUrl;
+  $("linkHp").href = CONFIG.hpUrl;
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  (function grads() {
+    var g = $("grads"), s = "";
+    for (var ml = 0; ml <= 25; ml++) {
+      var y = 46 + ml * 9.6, len = ml % 10 === 0 ? 13 : ml % 5 === 0 ? 9 : 5;
+      s += '<line x1="' + (215 - len) + '" y1="' + y + '" x2="215" y2="' + y +
+           '" stroke="#cfe8ff" stroke-opacity=".65" stroke-width="1.2"/>';
+      if (ml % 10 === 0) s += '<text x="219" y="' + (y + 4) + '" fill="#8fb8dd" font-size="10.5">' + ml + "</text>";
+    }
+    g.innerHTML = s;
+  })();
+
+  /* audio (現行版と同方式) */
+  var actx = null, master = null, muted = false, lastDropSnd = 0;
+  function ensureAudio() {
+    if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      actx = new AC(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination); }
+    if (actx.state === "suspended") actx.resume();
+  }
+  function tone(f0, f1, dur, type, vol, delay) {
+    if (!actx || muted) return;
+    var t = actx.currentTime + (delay || 0);
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    g.gain.setValueAtTime(vol || 0.2, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  $("muteBtn").addEventListener("click", function () {
+    muted = !muted; this.textContent = muted ? "🔇" : "🔊";
+    if (!muted) { ensureAudio(); tone(880, 880, 0.08, "sine", 0.15); }
+  });
+
+  var state = { screen: "start", idx: 0, measured: [], vb: 0, dropCount: 0,
+    angle: 0, pending: 0, flow: 0, dragging: false, lastPointerAngle: 0,
+    timeLeft: TIME, flash: 0, flashTau: 0.4, cal: null, est: [], d50Est: null, d50Reference: null };
+  var drops = [], ripples = [];
+
+  function item() { return ITEMS[state.idx]; }
+  function veq() { return item().veqSteps * DROP; }
+
+  function resetFlask() {
+    state.vb = 0; state.dropCount = 0; state.angle = 0; state.pending = 0;
+    state.flow = 0; state.flash = 0; state.timeLeft = TIME; state.dragging = false;
+    els.cockScene.classList.remove("dragging");
+    drops.forEach(function (d) { d.el.remove(); }); drops = [];
+    ripples.forEach(function (r) { r.el.remove(); }); ripples = [];
+    els.judge.disabled = false;
+  }
+  function updateHUD() {
+    var it = item();
+    els.stepLabel.textContent = it.kind === "std" ? "標準溶液（検量線）" : "照射試料";
+    els.stepText.textContent = (state.idx + 1) + " / " + ITEMS.length;
+    els.sampleText.textContent = it.label;
+    els.hint.textContent = it.kind === "std" ? "濃度 " + it.conc + " mg/100mL" : "残存量は未知";
+    for (var i = 0; i < ITEMS.length; i++)
+      els.dots[i].className = i < state.idx ? "done" : i === state.idx ? "now" : "";
+  }
+  function startItem() { resetFlask(); updateHUD(); state.screen = "play"; }
+  function showMeasureGuide() {
+    var it = item();
+    state.screen = "measureGuide";
+    els.judge.disabled = true;
+    $("measureGuideStep").textContent = "E1.1｜測定 " + (state.idx + 1) + " / " + ITEMS.length;
+    $("measureGuideTitle").textContent = it.label + "を測ります";
+    $("measureGuidePurpose").textContent = it.kind === "std"
+      ? (it.conc === 0 ? "アスコルビン酸を含まない液です。ブランクとして、色が残るまでの滴下量を記録します。"
+        : "濃度が分かっている液です。記録した滴下量を検量線の1点にします。")
+      : (it.dose === 0 ? "未照射の試料です。この濃度を残存率100%の基準にします。"
+        : "この線量で照射した試料です。滴下量を記録し、後で残存率を求めます。");
+    $("measureGuideOverlay").classList.add("show");
+  }
+  function startGame() {
+    ensureAudio();
+    state.idx = 0; state.measured = []; state.cal = null; state.est = [];
+    [els.startOv, els.measOv, els.calOv, els.d50Ov, els.finalOv,
+      $("sampleOverlay"), $("concentrationOverlay")].forEach(function (o) { o.classList.remove("show"); });
+    showMeasureGuide();
+    tone(660, 660, 0.09, "triangle", 0.2); tone(990, 990, 0.12, "triangle", 0.2, 0.1);
+  }
+
+  /* stopcock: 現行版と同一方式（相対回転・感度約3倍・全開11.0mL/s・1滴0.05mL） */
+  function flowFromAngle(angle) {
+    if (angle <= 0) return 0;
+    return 11.0 * Math.pow(angle / 90, 3.4);
+  }
+  function setAngle(a) {
+    var prev = state.angle;
+    state.angle = Math.max(0, Math.min(90, a));
+    if (Math.floor(state.angle / 15) !== Math.floor(prev / 15)) tone(1500, 1500, 0.03, "square", 0.04);
+  }
+  function pointerAngle(e) {
+    var pt = els.cockScene.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var ctm = els.cockScene.getScreenCTM(); if (!ctm) return null;
+    var p = pt.matrixTransform(ctm.inverse());
+    var dx = p.x - 120, dy = p.y - 124;
+    return { deg: Math.atan2(dy, dx) * 180 / Math.PI, dist: Math.hypot(dx, dy) };
+  }
+  els.cockScene.addEventListener("pointerdown", function (e) {
+    if (state.screen !== "play") return;
+    e.preventDefault(); ensureAudio();
+    var p = pointerAngle(e); if (!p) return;
+    state.dragging = true; state.lastPointerAngle = p.deg;
+    els.cockScene.classList.add("dragging");
+    try { els.cockScene.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  els.cockScene.addEventListener("pointermove", function (e) {
+    if (!state.dragging || state.screen !== "play") return;
+    e.preventDefault();
+    var p = pointerAngle(e); if (!p) return;
+    var delta = p.deg - state.lastPointerAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    state.lastPointerAngle = p.deg;
+    if (p.dist < 14) return;
+    setAngle(state.angle + delta * SENS);
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) {
+    els.cockScene.addEventListener(ev, function () {
+      state.dragging = false; els.cockScene.classList.remove("dragging");
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (state.screen !== "play") return;
+    if (e.code === "ArrowRight" || e.code === "ArrowUp") { e.preventDefault(); ensureAudio(); setAngle(state.angle + 9); }
+    else if (e.code === "ArrowLeft" || e.code === "ArrowDown") { e.preventDefault(); ensureAudio(); setAngle(state.angle - 9); }
+    else if (e.code === "Enter") judge(false);
+  });
+
+  function onDrop() {
+    if (drops.length <= 14) {
+      var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", 202); c.setAttribute("cy", 364); c.setAttribute("r", 3.4);
+      c.setAttribute("fill", "#8fb4ff"); els.drops.appendChild(c);
+      drops.push({ el: c, y: 364, vy: 60 });
+    }
+    var now = performance.now();
+    if (now - lastDropSnd >= 75) { lastDropSnd = now;
+      var f = 820 + Math.min(state.flow, 3) * 260;
+      tone(f, f * 0.55, 0.07, "sine", 0.10 + Math.min(0.1, state.flow * 0.07)); }
+    var remain = veq() - state.vb;
+    if (remain > 0 && remain < 2.0) { /* 終点近くの青〜ピンクの閃光（混ざると消える） */
+      state.flash = Math.max(state.flash, 0.25 + 0.6 * (1 - remain / 2.0));
+      state.flashTau = 0.35 + 1.1 * (1 - remain / 2.0);
+    }
+  }
+
+  function judge(timeout) {
+    if (state.screen !== "play") return;
+    state.dragging = false; state.flow = 0; els.judge.disabled = true;
+    els.cockScene.classList.remove("dragging");
+    var it = item();
+    state.measured.push(state.vb);
+    state.screen = "meas";
+    $("measTitle").textContent = timeout ? "時間切れ！" : it.label + " おわり";
+    $("measVol").innerHTML = fmt(state.vb, 2) + "<small> mL</small>";
+    $("measNote").textContent = "この滴下量を記録しました。";
+    $("measNextBtn").textContent =
+      state.idx === 3 ? "試料測定の説明へ" : state.idx === ITEMS.length - 1 ? "検量線へ" : "次の測定へ";
+    els.measOv.classList.add("show");
+    if (timeout) tone(392, 196, 0.45, "square", 0.12);
+    else { tone(740, 740, 0.1, "triangle", 0.2); tone(990, 990, 0.14, "triangle", 0.2, 0.09); }
+  }
+  els.judge.addEventListener("click", function () { ensureAudio(); judge(false); });
+
+  function regress(xs, ys) {
+    var n = xs.length, mx = 0, my = 0, i;
+    for (i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+    mx /= n; my /= n;
+    var sxy = 0, sxx = 0, syy = 0;
+    for (i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) * (xs[i] - mx); syy += (ys[i] - my) * (ys[i] - my); }
+    var slope = sxx === 0 ? 0 : sxy / sxx;
+    var intercept = my - slope * mx;
+    var r2 = (sxx === 0 || syy === 0) ? 0 : (sxy * sxy) / (sxx * syy);
+    return { slope: slope, intercept: intercept, r2: r2 };
+  }
+
+  function drawGraph(svg, pts, line, xMax, yMax, xLabel, yLabel, hlineY, cursor) {
+    var W = 320, H = 190, L = 38, B = 42, T = 22, R = 10;
+    var X = function (x) { return L + (W - L - R) * x / xMax; };
+    var Y = function (y) { return H - B - (H - B - T) * y / yMax; };
+    var s = "";
+    s += '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#3a6b9c" stroke-width="1.5"/>';
+    s += '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="#3a6b9c" stroke-width="1.5"/>';
+    if (hlineY !== null && hlineY !== undefined)
+      s += '<line x1="' + L + '" y1="' + Y(hlineY) + '" x2="' + (W - R) + '" y2="' + Y(hlineY) + '" stroke="#ffb03a" stroke-dasharray="5 4" stroke-width="1.5"/>';
+    var dosePlot = hlineY != null;
+    (dosePlot ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [0, 50, 100, 150, 200]).forEach(function (v) {
+      if (dosePlot) s += '<line x1="' + X(v) + '" y1="' + T + '" x2="' + X(v) + '" y2="' + (H - B) + '" stroke="#28435e" stroke-opacity=".55"/>';
+      s += '<text x="' + X(v) + '" y="' + (H - B + 15) + '" fill="#c4d8ec" font-size="11" text-anchor="middle">' + v + '</text>';
+    });
+    (dosePlot ? [50, 100] : [5, 10]).forEach(function (v) {
+      s += '<text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" fill="#c4d8ec" font-size="11" text-anchor="end">' + v + '</text>';
+    });
+    if (line && line.length > 1) {
+      var coordinates = line.map(function (p) { return X(p[0]) + "," + Y(p[1]); });
+      s += '<polyline points="' + coordinates.join(" ") + '" fill="none" stroke="#38e1ff" stroke-width="2.5"/>';
+    }
+    pts.forEach(function (p) {
+      s += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="5" fill="#ff4fa3" stroke="#fff" stroke-width="1.5"/>';
+    });
+    if (typeof cursor === "number") {
+      var cx = X(cursor), cy = Y(hlineY);
+      s += '<line x1="' + cx + '" y1="' + T + '" x2="' + cx + '" y2="' + (H - B) + '" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#ffb03a" stroke="#fff" stroke-width="1.5"/>';
+    }
+    s += '<text x="' + (W - R) + '" y="' + (H - 8) + '" fill="#8fb8dd" font-size="11" text-anchor="end">' + xLabel + "</text>";
+    s += '<text x="4" y="' + (T + 4) + '" fill="#8fb8dd" font-size="11">' + yLabel + "</text>";
+    s += '<text x="' + (L - 4) + '" y="' + (H - B + 4) + '" fill="#8fb8dd" font-size="10" text-anchor="end">0</text>';
+    svg.innerHTML = s;
+  }
+
+  function showCalibration() {
+    var xs = [0, 50, 100, 200], ys = state.measured.slice(0, 4);
+    state.cal = regress(xs, ys);
+    drawGraph($("calGraph"), xs.map(function (x, i) { return [x, ys[i]]; }),
+      [[0, state.cal.intercept], [200, state.cal.intercept + state.cal.slope * 200]],
+      210, 14, "濃度 mg/100mL", "DCPIP mL", null);
+    $("calStats").textContent = "V = " + fmt(state.cal.slope, 4) + "×C + " + fmt(state.cal.intercept, 2) +
+      "   R² = " + fmt(state.cal.r2, 4);
+    state.screen = "cal";
+    els.calOv.classList.add("show");
+  }
+
+  function estimateSamples() {
+    var cal = state.cal;
+    var concs = [];
+    for (var i = 4; i < 8; i++) {
+      var c = cal.slope > 0.005 ? (state.measured[i] - cal.intercept) / cal.slope : 0;
+      concs.push(Math.max(0, c));
+    }
+    var base = concs[0];
+    state.est = concs.map(function (c, i) {
+      return { dose: ITEMS[4 + i].dose, conc: c, residual: base > 0 ? c / base * 100 : null };
+    });
+  }
+
+  function findHalfDose(points) {
+    if (!points.length || points[0][1] !== 100 || points[points.length - 1][1] > 50) return null;
+    var crossings = [];
+    for (var i = 1; i < points.length; i++) {
+      var previous = points[i - 1], current = points[i];
+      if (previous[1] === 50 && current[1] === 50) return null;
+      if (current[1] === 50) crossings.push(current[0]);
+      else if ((previous[1] - 50) * (current[1] - 50) < 0) {
+        crossings.push(previous[0] + (current[0] - previous[0]) *
+          (50 - previous[1]) / (current[1] - previous[1]));
+      }
+    }
+    return crossings.length === 1 ? Math.round(crossings[0] * 10) / 10 : null;
+  }
+
+  function showConcentrations() {
+    estimateSamples();
+    var validCalibration = state.cal.slope > 0.005;
+    $("concentrationRows").innerHTML = state.est.map(function (e, i) {
+      return "<tr><td>" + e.dose + " kGy</td><td>" + fmt(state.measured[i + 4], 2) +
+        "</td><td>" + (validCalibration ? fmt(e.conc, 1) : "—") +
+        "</td><td>" + (e.residual === null ? "—" : fmt(e.residual, 1) + "%") + "</td></tr>";
+    }).join("");
+    state.screen = "concentrations";
+    $("concentrationOverlay").classList.add("show");
+  }
+
+  function stabilityPoints() {
+    return state.est.filter(function (e) { return e.residual !== null; })
+      .map(function (e) { return [e.dose, e.residual]; });
+  }
+  function renderStabilityGraph(pts) {
+    var yMax = Math.max.apply(null, [115].concat(pts.map(function (p) { return p[1] * 1.1; })));
+    drawGraph($("stabGraph"), pts, pts, 10.5, yMax, "線量 kGy", "残存率 %", 50, state.d50Est);
+  }
+  function showStability() {
+    var pts = stabilityPoints();
+    state.d50Reference = findHalfDose(pts);
+    var readable = state.d50Reference !== null;
+    state.d50Est = readable ? 5 : null;
+    $("d50Slider").hidden = !readable;
+    $("d50Slider").value = 5;
+    $("d50Help").textContent = readable
+      ? "白い縦線を動かして、黄色い丸を青い線に合わせよう。読み取り値との差が±0.5 kGy以内なら満点。"
+      : "今回の測定では50%に対応する線量を一つに絞れません。0 kGyの濃度や50%前後の測定結果を見直してみましょう。";
+    $("d50Val").textContent = readable ? "5.0 kGy" : "推定できません";
+    renderStabilityGraph(pts);
+    state.screen = "d50";
+    els.d50Ov.classList.add("show");
+  }
+  $("d50Slider").addEventListener("input", function () {
+    state.d50Est = parseFloat(this.value);
+    $("d50Val").textContent = fmt(state.d50Est, 1) + " kGy";
+    renderStabilityGraph(stabilityPoints());
+  });
+
+  function scoreAll() {
+    var endpoint = 0, i;
+    for (i = 0; i < 8; i++) {
+      var err = Math.abs(state.measured[i] - ITEMS[i].veqSteps * DROP);
+      endpoint += 5 * Math.max(0, 1 - err / 0.35);
+    }
+    var calScore = 10 * Math.max(0, Math.min(1, (state.cal.r2 - 0.98) / 0.02)) +
+                   10 * Math.max(0, 1 - Math.abs(state.cal.slope - TRUE_SLOPE) / 0.008);
+    var weights = [0, 8, 9, 8], residualScore = 0;
+    for (i = 1; i < 4; i++) {
+      if (state.est[i].residual === null) continue;
+      var d = Math.abs(state.est[i].residual - ITEMS[4 + i].trueResidual);
+      residualScore += weights[i] * Math.max(0, 1 - d / 25);
+    }
+    var d50Score = state.d50Reference === null ? 0 :
+      15 * Math.max(0, 1 - Math.max(0, Math.round(Math.abs(state.d50Est - state.d50Reference) * 10) / 10 - 0.5) / 2);
+    var total = endpoint + calScore + residualScore + d50Score;
+    return { endpoint: endpoint, cal: calScore, residual: residualScore, d50: d50Score,
+             total: Math.round(total * 10) / 10 };
+  }
+
+  function showFinal() {
+    state.screen = "final";
+    var sc = scoreAll();
+    var rank = sc.total >= 90 ? "S" : sc.total >= 80 ? "A" : sc.total >= 65 ? "B" : sc.total >= 50 ? "C" : "D";
+    $("rankBig").textContent = rank;
+    $("finalScore").textContent = fmt(sc.total, 1) + " 点 / 100点";
+    var rows = "";
+    for (var i = 0; i < 4; i++) {
+      rows += "<tr><td>" + ITEMS[4 + i].dose + " kGy</td><td>" + fmt(state.measured[4 + i], 2) +
+        "</td><td>" + (state.est[i].residual === null ? "—" : fmt(state.est[i].residual, 1) + "%") + "</td><td>" + fmt(ITEMS[4 + i].trueResidual, 1) + "%</td></tr>";
+    }
+    $("finalRows").innerHTML = rows;
+    $("endpointRows").innerHTML = ITEMS.map(function (it, i) {
+      var target = it.veqSteps * DROP;
+      var difference = Math.round((state.measured[i] - target) * 100) / 100;
+      return "<tr><td>" + it.label + "</td><td>" + fmt(state.measured[i], 2) +
+        "</td><td>" + fmt(target, 2) + "</td><td>" + (difference > 0 ? "+" : "") +
+        fmt(difference, 2) + "</td></tr>";
+    }).join("");
+    $("scoreBreak").innerHTML =
+      "終点精度 " + fmt(sc.endpoint, 1) + "/40 ・ 検量線 " + fmt(sc.cal, 1) + "/20<br>" +
+      "残存率推定 " + fmt(sc.residual, 1) + "/25 ・ 50%線量 " + fmt(sc.d50, 1) + "/15" +
+      (state.d50Reference === null ? "（推定不可）" :
+        "（回答 " + fmt(state.d50Est, 1) + " / グラフの読み取り値 " + fmt(state.d50Reference, 1) + " kGy）") +
+      "<br>理論モデルによる50%分解線量 " + fmt(D50_TRUE, 2) + " kGy";
+    $("scienceNote").textContent =
+      "DCPIPの滴下量からアスコルビン酸濃度を推定し、0 kGyの試料に対する残存率を求めました。" +
+      "測定点を直線で結んだときの読み取り値と、理論モデルの計算値には差が出ることがあります。" +
+      "10 kGyの0%はゲーム用モデルの値です。食品全般のビタミンC残存率を示すものではありません。";
+    publishResult({
+      gameId: CONFIG.gameId, version: CONFIG.version, score: sc.total, rank: rank,
+      breakdown: { endpoint: Math.round(sc.endpoint * 10) / 10, calibration: Math.round(sc.cal * 10) / 10,
+                   residual: Math.round(sc.residual * 10) / 10, d50: Math.round(sc.d50 * 10) / 10 },
+      measuredMl: state.measured.map(function (v) { return Math.round(v * 100) / 100; }),
+      calibration: { slope: state.cal.slope, intercept: state.cal.intercept, r2: state.cal.r2 },
+      estimatedResidualPct: state.est.map(function (e) { return e.residual === null ? null : Math.round(e.residual * 10) / 10; }),
+      d50Est: state.d50Est, d50Reference: state.d50Reference, finishedAt: new Date().toISOString()
+    });
+    $("shareBtn").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(buildShareText());
+    els.finalOv.classList.add("show");
+    [523, 659, 784, 1046].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.2, i * 0.13); });
+  }
+
+  $("measNextBtn").addEventListener("click", function () {
+    els.measOv.classList.remove("show");
+    if (state.idx === 3) {
+      state.screen = "sampleIntro";
+      $("sampleOverlay").classList.add("show");
+      return;
+    }
+    if (state.idx === ITEMS.length - 1) { showCalibration(); return; }
+    state.idx++; showMeasureGuide();
+  });
+  $("sampleStartBtn").addEventListener("click", function () {
+    $("sampleOverlay").classList.remove("show");
+    state.idx = 4; showMeasureGuide();
+  });
+  $("measureGuideGo").addEventListener("click", function () {
+    $("measureGuideOverlay").classList.remove("show");
+    startItem();
+  });
+  $("calNextBtn").addEventListener("click", function () {
+    els.calOv.classList.remove("show");
+    showConcentrations();
+  });
+  $("concentrationNextBtn").addEventListener("click", function () {
+    $("concentrationOverlay").classList.remove("show");
+    showStability();
+  });
+  $("d50Btn").addEventListener("click", function () {
+    els.d50Ov.classList.remove("show");
+    showFinal();
+  });
+  $("startBtn").addEventListener("click", startGame);
+  $("replayBtn").addEventListener("click", startGame);
+
+  var lastTs = performance.now();
+  function liquidLevelY() { return Math.max(438, 500 - state.vb * 3.2); }
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (state.screen === "play") {
+      state.timeLeft -= dt;
+      state.flow = flowFromAngle(state.angle);
+      state.pending += state.flow * dt;
+      while (state.pending >= DROP && state.dropCount < 500) {
+        state.pending -= DROP;
+        state.dropCount++;
+        state.vb = state.dropCount * DROP; /* 常に0.05mL刻み */
+        onDrop();
+      }
+      if (state.timeLeft <= 0) { state.timeLeft = 0; judge(true); }
+    }
+    state.flash *= Math.exp(-dt / state.flashTau);
+    if (state.flash < 0.003) state.flash = 0;
+
+    var levelY = liquidLevelY();
+    for (var i = drops.length - 1; i >= 0; i--) {
+      var d = drops[i];
+      d.vy += 1500 * dt; d.y += d.vy * dt;
+      if (d.y >= levelY) {
+        d.el.remove(); drops.splice(i, 1);
+        var e = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+        e.setAttribute("cx", 202); e.setAttribute("cy", levelY + 1);
+        e.setAttribute("fill", "none"); e.setAttribute("stroke", "#dbe8ff");
+        els.ripples.appendChild(e); ripples.push({ el: e, t: 0 });
+      } else { d.el.setAttribute("cy", d.y); }
+    }
+    for (var j = ripples.length - 1; j >= 0; j--) {
+      var r = ripples[j]; r.t += dt;
+      var k = r.t / 0.45;
+      if (k >= 1) { r.el.remove(); ripples.splice(j, 1); continue; }
+      r.el.setAttribute("rx", 4 + k * 30); r.el.setAttribute("ry", 1.5 + k * 4);
+      r.el.setAttribute("stroke-opacity", String(0.55 * (1 - k)));
+      r.el.setAttribute("stroke-width", "1.6");
+    }
+
+    /* 色: 終点前は青の閃光が消え、終点を過ぎると薄ピンクが残る */
+    var over = state.vb - veq();
+    var endpoint = over >= -1e-9;
+    var colorStrength = endpoint ? Math.min(1, 0.52 + Math.max(0, over) / 0.5) : state.flash * 0.65;
+    var baseColor = [190, 225, 250], dyeColor = endpoint ? [255, 105, 170] : [70, 110, 245];
+    var mixedColor = baseColor.map(function (base, i) {
+      return Math.round(base + (dyeColor[i] - base) * colorStrength);
+    });
+    els.flaskLiquid.setAttribute("y", levelY);
+    els.flaskLiquid.setAttribute("height", 540 - levelY);
+    els.flaskLiquid.setAttribute("fill", "rgb(" + mixedColor.join(",") + ")");
+    els.flaskLiquid.setAttribute("opacity", String(0.42 + colorStrength * 0.30));
+    els.surface.setAttribute("d", "M104 " + levelY + "H300");
+
+    var bLevel = 46 + state.vb * 9.6;
+    els.buretteLiquid.setAttribute("y", Math.min(306, bLevel));
+    els.buretteLiquid.setAttribute("height", Math.max(0, 306 - bLevel));
+    els.meniscus.setAttribute("y", Math.min(305, bLevel - 1));
+    els.cock.setAttribute("transform", "rotate(" + state.angle + " 202 318.5)");
+    els.cockBig.setAttribute("transform", "rotate(" + state.angle + " 120 124)");
+    if (state.angle > 0.5) {
+      var rad = state.angle * Math.PI / 180;
+      els.angleArc.setAttribute("d", "M222,124 A102,102 0 0 1 " +
+        (120 + 102 * Math.cos(rad)).toFixed(1) + "," + (124 + 102 * Math.sin(rad)).toFixed(1));
+    } else els.angleArc.setAttribute("d", "");
+
+    var streaming = state.flow > 0.4;
+    els.stream.setAttribute("y2", levelY);
+    els.stream.setAttribute("stroke-width", streaming ? String(Math.min(9, 1 + state.flow * 0.75)) : "0");
+    els.stream.setAttribute("opacity", streaming ? "0.9" : "0");
+    els.streamBig.setAttribute("stroke-width", streaming ? String(Math.min(13, 1.5 + state.flow * 1.1)) : "0");
+    els.streamBig.setAttribute("opacity", streaming ? "0.9" : "0");
+    var tipR = (!streaming && state.pending > 0.004) ? 1.2 + 3.0 * (state.pending / DROP) : 0;
+    els.tipDrop.setAttribute("r", String(tipR));
+    els.tipDropBig.setAttribute("r", String(tipR * 1.9));
+    els.angleText.textContent = Math.round(state.angle) + "°";
+    els.flowText.textContent = fmt(state.flow, 2) + " mL/s" +
+      (state.angle <= 0 ? "（全閉）" : state.flow >= 6 ? "（ドバっ）" : streaming ? "（連続流）" : "（滴下）");
+    els.angleBar.style.width = (state.angle / 90 * 100) + "%";
+    els.vol.innerHTML = fmt(state.vb, 2) + "<small> mL</small>";
+    els.time.textContent = fmt(Math.max(0, state.timeLeft), 1);
+    els.time.className = state.timeLeft <= 5.05 && state.screen === "play" ? "danger" : "";
+    els.timeBar.style.width = (Math.max(0, state.timeLeft) / TIME * 100) + "%";
+    els.timeBar.className = state.timeLeft <= 5.05 && state.screen === "play" ? "danger" : "";
+    requestAnimationFrame(frame);
+  }
+  updateHUD();
+  els.judge.disabled = true;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
