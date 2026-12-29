@@ -695,9 +695,12 @@
   var lastResult = null;
   function buildShareText(result) {
     var r = result || lastResult;
-    if (!r) return "中和滴定ゲーム #中和滴定ゲーム " + CONFIG.shareUrl;
-    return "中和滴定ゲーム 5ラウンド合計誤差 " + fmt(r.totalErr, 2) + " mL、ランク" + r.rank +
-           "、スコア " + r.score + "点 #中和滴定ゲーム " + CONFIG.shareUrl;
+    var lines = ["『中和滴定ゲーム』"];
+    if (r) {
+      lines.push("スコア " + r.score.toLocaleString("ja-JP") + "点 ／ ランク " + r.rank);
+      lines.push("5ラウンド合計誤差 " + fmt(r.totalErr, 2) + " mL");
+    }
+    return lines.concat("#中和滴定ゲーム", CONFIG.shareUrl).join("\n");
   }
   function publishResult(result) {
     lastResult = result;

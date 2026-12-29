@@ -427,9 +427,12 @@
   function fmt(v, d) { return v.toFixed(d); }
   function buildShareText(result) {
     var r = result || lastResult;
-    if (!r) return "アスコルビン酸の残存率を測れ #INSO2025滴定 " + CONFIG.shareUrl;
-    return "DCPIP滴定で残存率を測定、スコア " + r.score + "点・ランク" + r.rank +
-           (r.d50Est === null ? "" : "、50%分解線量の推定 " + fmt(r.d50Est, 1) + " kGy") + " #INSO2025滴定 " + CONFIG.shareUrl;
+    var lines = ["『アスコルビン酸の残存率を測れ』"];
+    if (r) {
+      lines.push("スコア " + r.score.toLocaleString("ja-JP") + "点 ／ ランク " + r.rank);
+      if (r.d50Est !== null) lines.push("50%分解線量の推定 " + fmt(r.d50Est, 1) + " kGy");
+    }
+    return lines.concat("#INSO2025滴定", CONFIG.shareUrl).join("\n");
   }
   function publishResult(result) {
     lastResult = result;
