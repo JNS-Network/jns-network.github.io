@@ -210,7 +210,7 @@
   }
 </style>
 <link rel="stylesheet" href="../shared/titration-rankings.css">
-<script src="../shared/titration-rankings.js" defer></script>
+<script src="../shared/titration-rankings.js?v=2" defer></script>
 </head>
 <body>
 <div id="app">
@@ -403,7 +403,7 @@
       <div id="verdictSub">ラウンド 1 結果</div>
       <div class="statGrid">
         <div class="stat"><div class="k">あなたの滴下量</div><div class="v" id="rVol">–</div></div>
-        <div class="stat"><div class="k">真の終点量</div><div class="v" id="rTrue">–</div></div>
+        <div class="stat"><div class="k">色が残る基準量</div><div class="v" id="rTrue">–</div></div>
         <div class="stat hero"><div class="k">誤差</div><div class="v" id="rErr">–</div></div>
         <div class="stat"><div class="k">推定濃度</div><div class="v" id="rEst">–</div></div>
         <div class="stat"><div class="k">真の濃度</div><div class="v" id="rConc">–</div></div>
@@ -420,10 +420,10 @@
       <div id="rankBig">S</div>
       <div id="finalScore">–</div>
       <table>
-        <thead><tr><th>R</th><th>捨て mL</th><th>本滴定 mL</th><th>真の終点 mL</th><th>誤差 mL</th><th>点</th></tr></thead>
+        <thead><tr><th>R</th><th>捨て mL</th><th>本滴定 mL</th><th>基準終点 mL</th><th>誤差 mL</th><th>点</th></tr></thead>
         <tbody id="finalRows"></tbody>
       </table>
-      <div class="science">フェノールフタレインの変色域は pH 8.2–10.0。当量点（pH 7付近）をわずかに過ぎて薄ピンクが残る所が終点で、1滴で pH が跳ね上がるのが滴定の難しさ。</div>
+      <div class="science">フェノールフタレインの変色域は pH 8.2–10.0。このゲームでは、当量点（pH 7付近）の次の1滴で薄ピンクが残ります。その滴下量が採点の基準です。</div>
       <div class="btnRow">
         <button class="bigBtn" id="replayBtn">もう一度</button>
         <button class="ghostBtn" type="button" data-titration-ranking data-register>ランキング</button>
@@ -685,7 +685,7 @@
      HP移植時に CONFIG のURLを差し替える。rankingEndpoint が空の間は送信しない。 */
   var CONFIG = {
     gameId: "titration",
-    version: "1.0.0",
+    version: "1.1.0",
     shareUrl: "https://jns-network.github.io/games/titration/play.html",
     explainUrl: "index.html",
     gameListUrl: "../../games.html",
@@ -749,17 +749,19 @@
       else { tone(740, 740, 0.1, "triangle", 0.2); tone(990, 990, 0.14, "triangle", 0.2, 0.09); }
       return;
     }
-    var err = (state.dropCount - state.veqSteps) * DROP, abs = Math.abs(err);
+    // フェノールフタレインの色が初めて残るのは当量点の次の1滴。
+    var endpointSteps = state.veqSteps + 1;
+    var err = (state.dropCount - endpointSteps) * DROP, abs = Math.abs(err);
     var points = Math.max(0, Math.round(1000 - abs * 800));
     var ph = pHOf(state.vb);
-    var res = { vb: state.vb, veq: state.veq, err: err, abs: abs, points: points,
+    var res = { vb: state.vb, veq: state.veq, endpoint: endpointSteps * DROP, err: err, abs: abs, points: points,
                 cest: CB * state.vb / VA, ca: state.ca, ph: ph, timeout: timeout, roughVb: state.roughVb };
     state.results.push(res);
     state.screen = "round";
 
     var verdict, sub;
     if (timeout) { verdict = "時間切れ！"; sub = "その時点の量で判定"; }
-    else if (abs <= 0.05) { verdict = "ピタリ！"; sub = "1滴以内の誤差"; }
+    else if (abs === 0) { verdict = "ピタリ！"; sub = "薄ピンクが残り始める基準終点"; }
     else if (abs <= 0.10) { verdict = "ほぼ終点！"; sub = err > 0 ? "ほんの少し入れすぎ" : "あとほんの少し"; }
     else if (abs <= 0.30) { verdict = err > 0 ? "入れすぎ" : "あと少し"; sub = "終点はすぐそこだった"; }
     else if (abs <= 0.80) { verdict = err > 0 ? "だいぶ入れすぎ" : "まだ足りない"; sub = err > 0 ? "濃いピンクは行き過ぎのサイン" : "色の変化を待とう"; }
@@ -767,7 +769,7 @@
     $("verdict").textContent = verdict;
     $("verdictSub").textContent = "ラウンド " + (state.round + 1) + " 本滴定 結果" + (timeout ? "（" + sub + "）" : " ・ " + sub);
     $("rVol").innerHTML = fmt(res.vb, 2) + "<small> mL</small>";
-    $("rTrue").innerHTML = fmt(res.veq, 2) + "<small> mL</small>";
+    $("rTrue").innerHTML = fmt(res.endpoint, 2) + "<small> mL</small>";
     $("rErr").innerHTML = (err >= 0 ? "+" : "−") + fmt(abs, 2) + "<small> mL</small>";
     $("rEst").innerHTML = res.cest.toPrecision(4) + "<small> mol/L</small>";
     $("rConc").innerHTML = res.ca.toPrecision(4) + "<small> mol/L</small>";
@@ -804,7 +806,7 @@
     state.results.forEach(function (r, i) {
       totalErr += r.abs; totalPts += r.points;
       rows += "<tr><td>" + (i + 1) + "</td><td>" + (r.roughVb === null ? "–" : fmt(r.roughVb, 2)) +
-              "</td><td>" + fmt(r.vb, 2) + "</td><td>" + fmt(r.veq, 2) +
+              "</td><td>" + fmt(r.vb, 2) + "</td><td>" + fmt(r.endpoint, 2) +
               '</td><td class="err">' + (r.err >= 0 ? "+" : "−") + fmt(r.abs, 2) + "</td><td>" + r.points + "</td></tr>";
     });
     var rank = totalErr <= 0.25 ? "S" : totalErr <= 0.50 ? "A" : totalErr <= 0.90 ? "B" : totalErr <= 1.50 ? "C" : "D";
