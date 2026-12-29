@@ -37,6 +37,7 @@
     run = {
       id: crypto.randomUUID(),
       ...(game === "titration" ? {
+        scoringVersion: event.detail.version === "1.1.0" ? 2 : 1,
         rounds: event.detail.rounds.map(({ vb, veq }) => ({ vb, veq }))
       } : { measuredMl: event.detail.measuredMl, d50Est: event.detail.d50Est })
     };
