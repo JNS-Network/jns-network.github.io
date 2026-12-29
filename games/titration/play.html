@@ -525,7 +525,7 @@
     return 1 / (1 + Math.exp(-(ph - 9.6) / 0.55));
   }
   /* transient pink flash from one drop before it mixes (local excess OH-) */
-  function flashFor(remain) {  // remain = Veq - Vb in mL, > 0 while still acidic
+  function flashFor(remain) {  // remain = Veq - Vb in mL, >= 0 through the equivalence point
     var pts = [[2.0, 0.05, 0.22], [1.5, 0.13, 0.32], [1.0, 0.27, 0.45],
                [0.5, 0.47, 0.68], [0.25, 0.62, 0.95], [0.1, 0.72, 1.25], [0.0, 0.80, 1.6]];
     if (remain >= 2.0) return null;
@@ -619,8 +619,8 @@
   function onDrop() {
     spawnDrop();
     dropSound(state.flow);
-    var remain = state.veq - state.vb;
-    if (remain > 0) {
+    var remain = (state.veqSteps - state.dropCount) * DROP;
+    if (remain >= 0) {
       var f = flashFor(remain);
       if (f) { state.flash = Math.max(state.flash, f.level); state.flashTau = f.tau; }
     }
@@ -888,7 +888,7 @@
     }
 
     /* visuals */
-    var pink = Math.max(permanentPink(pHOf(state.vb)), state.vb < state.veq ? state.flash : 0);
+    var pink = Math.max(permanentPink(pHOf(state.vb)), state.dropCount <= state.veqSteps ? state.flash : 0);
     var bLevel = 46 + state.vb * 4.8;
     els.buretteLiquid.setAttribute("y", bLevel);
     els.buretteLiquid.setAttribute("height", Math.max(0, 306 - bLevel));
