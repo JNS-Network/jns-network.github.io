@@ -19,12 +19,14 @@
     </form>
     <p role="status" data-registration></p>
     <p role="status" data-loading></p>
-    <table><thead><tr><th>順位</th><th>ニックネーム</th><th>スコア</th></tr></thead><tbody></tbody></table>`;
+    <table><thead><tr><th>順位</th><th>ニックネーム</th><th>スコア</th></tr></thead><tbody></tbody></table>
+    <button type="button" data-more hidden>続きを表示</button>`;
   document.body.append(dialog);
   const form = dialog.querySelector("form");
   const registration = dialog.querySelector("[data-registration]");
   const loading = dialog.querySelector("[data-loading]");
   const rows = dialog.querySelector("tbody");
+  const more = dialog.querySelector("[data-more]");
   const submit = form.querySelector('button[type="submit"]');
   const endpoint = new URL(api);
   endpoint.searchParams.set("game", game);
@@ -32,6 +34,10 @@
 
   let run = null;
   let listing = null;
+  let nextOffset = null;
+  let snapshot = null;
+  let previousScore = null;
+  let rank = 0;
   window.addEventListener("jnsnet:result", event => {
     if (event.detail?.gameId !== game) return;
     run = {
@@ -43,29 +49,54 @@
     };
   });
 
-  async function list() {
+  async function list(append = false) {
     listing?.abort();
     const request = new AbortController();
     listing = request;
     loading.textContent = "読み込み中…";
-    rows.replaceChildren();
+    more.disabled = true;
+    if (!append) {
+      rows.replaceChildren();
+      more.hidden = true;
+      nextOffset = null;
+      snapshot = null;
+      previousScore = null;
+      rank = 0;
+    }
+    const url = new URL(endpoint);
+    const offset = nextOffset ?? 0;
+    if (append) {
+      url.searchParams.set("offset", offset);
+      url.searchParams.set("snapshot", snapshot);
+    }
     try {
-      const response = await fetch(endpoint, { headers: apiHeaders, signal: AbortSignal.any([request.signal, AbortSignal.timeout(10000)]) });
+      const response = await fetch(url, { headers: apiHeaders, signal: AbortSignal.any([request.signal, AbortSignal.timeout(10000)]) });
       if (!response.ok) throw new Error("Ranking request failed");
-      const { records } = await response.json();
+      const page = await response.json();
+      const { records } = page;
       if (listing !== request || request.signal.aborted) return;
       for (const [index, record] of records.entries()) {
         const row = rows.insertRow();
-        row.insertCell().textContent = index + 1;
+        if (record.score !== previousScore) {
+          rank = offset + index + 1;
+          previousScore = record.score;
+        }
+        row.insertCell().textContent = rank;
         row.insertCell().textContent = record.nickname;
         row.insertCell().textContent = format.format(record.score);
       }
-      loading.textContent = records.length ? "" : "まだ記録がありません。";
+      nextOffset = page.nextOffset ?? null;
+      snapshot = page.snapshot ?? null;
+      more.hidden = nextOffset === null;
+      loading.textContent = rows.rows.length ? "" : "まだ記録がありません。";
     } catch {
       if (listing === request && !request.signal.aborted) loading.textContent = "ランキングを読み込めませんでした。";
+    } finally {
+      if (listing === request) more.disabled = false;
     }
   }
 
+  more.addEventListener("click", () => list(true));
   document.querySelectorAll("[data-titration-ranking]").forEach(button => {
     button.addEventListener("click", () => {
       form.hidden = !button.hasAttribute("data-register") || !run;
@@ -102,3 +133,4 @@
     }
   });
 })();
+
