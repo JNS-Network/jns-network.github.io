@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>濃縮カスケード！ 0.711%から</title>
+  <meta name="description" content="粒をすくってウラン235の割合を高める全6段の仕分けゲーム。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="濃縮カスケード！ 0.711%から | JNS-Net">
+  <meta property="og:description" content="粒をすくってウラン235の割合を高める全6段の仕分けゲーム。">
+  <meta property="og:url" content="https://jns-network.github.io/games/enrichment-cascade/play.html">
+  <meta property="og:image" content="https://jns-network.github.io/games/enrichment-cascade/share-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="濃縮カスケード！ 0.711%から。回転する粒子のイメージ">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="濃縮カスケード！ 0.711%から | JNS-Net">
+  <meta name="twitter:description" content="粒をすくってウラン235の割合を高める全6段の仕分けゲーム。">
+  <meta name="twitter:image" content="https://jns-network.github.io/games/enrichment-cascade/share-card.png">
+  <link rel="canonical" href="https://jns-network.github.io/games/enrichment-cascade/play.html">
+<link rel="stylesheet" href="rankings.css">
+<script src="rankings.js" defer></script>
+<style>
+:root{
+  --bg:#0e1626; --panel:#16233c; --panel2:#1c2f4f; --ink:#eef4ff; --mut:#9db4d6;
+  --line:#2e4a73; --good:#ffd23f; --good2:#ffb703; --bad:#7fb3e8; --accent:#3ee6c4;
+  --danger:#ff5d73; --track:#22365a;
+  /* Clearance for the host app's bottom navigation bar, which floats over the
+     page and is not covered by env(safe-area-inset-bottom) alone. */
+  --bottom-padding:8px;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#dcebf7; --panel:#ffffff; --panel2:#eef5fc; --ink:#14243e; --mut:#4a6488; --line:#b9d2ea; --track:#d3e4f3; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%; margin:0; overflow:hidden; overscroll-behavior:none;}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--ink); height:100dvh; display:flex; flex-direction:column;}
+button{min-height:40px;}
+#hud{padding:8px 10px 4px; flex:0 0 auto;}
+#hudLine{font-weight:800; font-size:15px; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;}
+#hudLine b{color:var(--good);}
+#gaugeWrap{margin-top:6px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 10px 4px;}
+#gaugeTop{display:flex; justify-content:space-between; font-size:12px; color:var(--mut); font-weight:700;}
+#gaugeTop span b{color:var(--ink); font-size:14px;}
+#fuelLine{font-size:11px; color:var(--mut); font-weight:700; text-align:center; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+#fuelLine b{color:var(--accent); font-size:12.5px;}
+#cntLine{font-size:11px; color:var(--mut); font-weight:700; text-align:center; margin-top:2px; white-space:nowrap;}
+#cntLine .c235{color:#e8a100;}
+#cntLine .c238{color:#5b8fd6;}
+#gauge{position:relative; height:18px; background:var(--track); border-radius:6px; margin:15px 0 2px; overflow:visible;}
+#gaugeFill{position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:linear-gradient(90deg,#3ee6c4,#ffd23f); width:14%;}
+#gaugeTarget{position:absolute; top:-4px; bottom:-4px; width:3px; background:var(--danger); border-radius:2px;}
+#gaugeTarget::after{content:"目標"; position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:9px; color:var(--danger); font-weight:800; white-space:nowrap;}
+#gaugeScale{display:flex; justify-content:space-between; font-size:9px; color:var(--mut);}
+#meters{display:flex; gap:6px; margin-top:6px;}
+.meter{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:4px 7px; font-size:11px; font-weight:700; color:var(--mut); white-space:nowrap; overflow:hidden;}
+.meter b{color:var(--ink); font-size:13px;}
+.bar{height:6px; background:var(--track); border-radius:3px; margin-top:3px; overflow:hidden;}
+.bar i{display:block; height:100%; border-radius:3px;}
+#tailFill{background:var(--danger); width:0%;}
+#prodFill{background:var(--accent); width:0%;}
+#stageRow{display:flex; align-items:center; gap:4px; margin-top:6px; justify-content:center;}
+.stg{width:26px; height:26px; border-radius:50%; border:2px solid var(--line); background:var(--panel); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:var(--mut); flex:0 0 auto;}
+.stg.on{background:var(--good); border-color:var(--good2); color:#3a2a00;}
+.stg.cur{border-color:var(--good); color:var(--ink); box-shadow:0 0 0 2px rgba(255,210,63,.35);}
+#cyl{font-size:11px; color:var(--mut); font-weight:700; margin-left:4px; white-space:nowrap;}
+#stageWrap{flex:1 1 auto; position:relative; min-height:0; display:flex; align-items:center; justify-content:center; padding:4px 8px;}
+#toast{position:absolute; top:8px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--good); color:var(--ink); font-weight:800; font-size:13px; padding:7px 14px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .25s; white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis; z-index:3;}
+#toast.show{opacity:1;}
+.stat.wide{grid-column:1 / -1;}
+#stageWrap,#hud,#controls{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+canvas{display:block; touch-action:none; border-radius:50%;}
+#controls{flex:0 0 auto; padding:6px 12px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); display:flex; align-items:center; gap:10px;}
+#controls label{font-size:12px; font-weight:800; white-space:nowrap;}
+#widthVal{font-size:12px; font-weight:800; color:var(--good); min-width:74px; text-align:center; white-space:nowrap;}
+input[type=range]{flex:1; height:44px; accent-color:var(--good);}
+.iconBtn{width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:18px; flex:0 0 auto; cursor:pointer;}
+.overlay{position:fixed; inset:0; background:rgba(6,12,24,.72); display:flex; align-items:center; justify-content:center; padding:14px 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index:10;}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:16px; max-width:520px; width:100%; max-height:96dvh; padding:16px 18px; text-align:center;}
+.card h1{font-size:22px; margin:2px 0 2px; line-height:1.25;}
+.card h2{font-size:20px; margin:2px 0 6px;}
+.sub{color:var(--good); font-weight:800; font-size:13px; margin:0 0 8px;}
+.rules{font-size:13.5px; line-height:1.65; text-align:left; margin:8px auto; max-width:440px;}
+.memo{font-size:11px; line-height:1.55; color:var(--mut); text-align:left; background:var(--panel2); border-radius:10px; padding:8px 10px; margin:8px 0;}
+.bigBtn{background:var(--good); color:#2a2000; border:none; font-weight:900; font-size:17px; padding:12px 34px; border-radius:999px; cursor:pointer; min-height:48px;}
+.shareBtn{display:block; margin:0 auto 10px; background:#000; color:#fff; border:1px solid #333; font-weight:800; font-size:15px; padding:11px 28px; border-radius:999px; cursor:pointer; min-height:48px;}
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:10px 0; text-align:left;}
+.stat{background:var(--panel2); border-radius:10px; padding:7px 10px; font-size:12px; color:var(--mut); font-weight:700;}
+.stat b{display:block; font-size:18px; color:var(--ink);}
+.hidden{display:none !important;}
+#flash{position:fixed; inset:0; pointer-events:none; background:radial-gradient(circle, rgba(255,210,63,.35), transparent 65%); opacity:0; z-index:5;}
+.card{max-height:100%;overflow:auto;overscroll-behavior:contain;}
+.overlay{padding:12px 12px calc(12px + env(safe-area-inset-bottom));}
+.result-actions,.game-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;}
+.result-actions .shareBtn{margin:0;}
+.game-links a{color:var(--ink);padding:.45rem .4rem;font-size:.8rem;}
+.secondaryBtn{font:inherit;font-weight:750;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.5rem .8rem;}
+@media (max-width:380px),(max-height:620px){
+  #controls{gap:6px;padding-inline:8px;} #controls input{min-width:0;} #widthVal{min-width:52px;}
+  .card{padding:10px;} .stats{gap:4px;margin:6px 0;} .stat{padding:4px 6px;}
+  .stat b{font-size:15px;} .result-actions .bigBtn,.result-actions .shareBtn{padding:6px 14px;min-height:40px;}
+}
+@media (orientation:landscape) and (max-height:560px){
+  body{display:grid;grid-template-columns:minmax(215px,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;}
+  #hud{grid-row:1;grid-column:1;align-self:start;} #stageWrap{grid-row:1 / 3;grid-column:2;}
+  #controls{grid-row:2;grid-column:1;flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="hud">
+  <div id="hudLine">段1：目標 <b>1.00%</b> ・ 回収あと <b>28.0kg</b> ・ あと <b>25秒</b></div>
+  <div id="gaugeWrap">
+    <div id="gaugeTop"><span>濃縮度 <b id="concVal">0.71%</b></span><span id="scoreVal">SCORE 0</span><span id="comboVal">コンボ 0</span></div>
+    <div id="fuelLine">ゲーム内レベル：<b id="fuelVal">レベル1</b></div>
+    <div id="cntLine">この段の回収 <span class="c235">235 ×<span id="cnt235">0</span></span> ・ <span class="c238">238 ×<span id="cnt238">0</span></span></div>
+    <div id="gauge"><div id="gaugeFill"></div><div id="gaugeTarget"></div></div>
+    <div id="gaugeScale"><span>0%</span><span>1%</span><span>2%</span><span>3%</span><span>4%</span><span>5%</span></div>
+  </div>
+  <div id="meters">
+    <div class="meter">回収量 <b id="prodVal">0.0kg</b><div class="bar"><i id="prodFill"></i></div></div>
+    <div class="meter">回収ロス <b id="tailVal">0%</b><div class="bar"><i id="tailFill"></i></div></div>
+  </div>
+  <div id="stageRow">
+    <div class="stg cur" data-s="1">1</div><div class="stg" data-s="2">2</div><div class="stg" data-s="3">3</div><div class="stg" data-s="4">4</div><div class="stg" data-s="5">5</div><div class="stg" data-s="6">6</div>
+    <span id="cyl">ボンベ 0本</span>
+  </div>
+</div>
+<div id="stageWrap"><div id="toast"></div><canvas id="cv"></canvas></div>
+<div id="controls">
+  <label for="widthRange">口の広さ</label>
+  <input type="range" id="widthRange" min="14" max="46" step="2" value="26" aria-label="取り出し口の広さ">
+  <span id="widthVal">標準 26</span>
+  <button class="iconBtn" id="muteBtn" aria-label="音のオン・オフ">♪</button>
+</div>
+
+<div class="overlay" id="startOv">
+  <div class="card">
+    <p class="sub">遠心分離 仕分けアクション</p>
+    <h1>濃縮カスケード！<br>0.711%から</h1>
+    <div class="rules">
+      ドラッグで中心寄りの <b style="color:#e8a100">235</b> をすくう。<b style="color:#5b8fd6">238</b> が混ざると薄まる。<br>
+      各段25秒で濃縮度と回収量の目標を達成し、全6段で4.5%を目指す。<br>
+      235を外へ流すとロス。プレイ中は、薄い流れが混ざると濃縮度が下がる。
+    </div>
+    <div class="memo">遠心分離でウラン235の割合を少しずつ高める仕組みを、粒をすくうゲームにしました。粒は気体の流れを表します。動く取り出し口、混ざり方、回収量、ステージ構成はゲーム用です。</div>
+    <button class="bigBtn" id="startBtn">回転スタート</button>
+    <button class="secondaryBtn" type="button" data-enrichment-ranking>ランキング</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resultOv">
+  <div class="card">
+    <h2 id="resTitle">結果</h2>
+    <p class="sub" id="resSub"></p>
+    <div class="stats">
+      <div class="stat">到達した濃縮度<b id="rConc">0.00%</b></div>
+      <div class="stat wide">ゲーム内レベル<b id="rFuel">レベル1</b></div>
+      <div class="stat">ゲーム内回収量（累計）<b id="rProd">0.0kg</b></div>
+      <div class="stat">回収ロス<b id="rTail">0%</b></div>
+      <div class="stat">最大コンボ<b id="rCombo">0</b></div>
+      <div class="stat">スコア<b id="rScore">0</b></div>
+      <div class="stat">到達段<b id="rStage">1 / 6</b></div>
+      <div class="stat">回収した数（累計）<b id="rCounts">235 ×0 ・ 238 ×0</b></div>
+    </div>
+    <p id="rShort" style="font-size:13px; font-weight:700; margin:4px 0 10px;"></p>
+    <div class="result-actions">
+      <button class="bigBtn" id="retryBtn">もう一度回す</button>
+      <button class="secondaryBtn" type="button" data-enrichment-ranking data-register id="resultRanking">ランキング</button>
+      <button class="shareBtn" id="shareBtn">𝕏 で結果を共有</button>
+    </div>
+    <nav class="game-links" aria-label="関連ページ">
+      <a href="index.html">遊び方と科学の解説</a>
+      <a href="../../games.html">ゲーム一覧</a>
+      <a href="../../index.html">JNS-Net公式HP</a>
+    </nav>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+var wrap=document.getElementById('stageWrap');
+var W=0,H=0,CX=0,CY=0,R=0,DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  var r=wrap.getBoundingClientRect();
+  var s=Math.max(100, Math.min(r.width, r.height)-8);
+  W=s; H=s; CX=s/2; CY=s/2; R=s/2-6;
+  cv.style.width=s+'px'; cv.style.height=s+'px';
+  cv.width=s*DPR; cv.height=s*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize);
+
+// ---- Audio ----
+var AC=null, muted=false;
+function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,dur,type,vol,when){
+  if(muted) return; var ac=audio(); if(!ac) return;
+  var t=ac.currentTime+(when||0);
+  var o=ac.createOscillator(), g=ac.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function sndGood(combo){ var f=440*Math.pow(1.059, Math.min(combo,24)); tone(f,0.14,'triangle',0.16); tone(f*1.5,0.1,'sine',0.08,0.02); }
+function sndBad(){ tone(160,0.18,'sawtooth',0.07); }
+function sndStage(){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.22,'triangle',0.14,i*0.07); }); }
+function sndFail(){ [392,330,262,196].forEach(function(f,i){ tone(f,0.25,'triangle',0.13,i*0.09); }); }
+function sndTail(){ tone(220,0.12,'square',0.05); }
+
+// ---- Game data ----
+// conc scale single definition: 0..5 %
+var CONC_MAX=5;
+var STAGES=[
+  {target:1.00, kg:28},
+  {target:1.40, kg:35},
+  {target:2.00, kg:42},
+  {target:2.80, kg:48},
+  {target:3.60, kg:54},
+  {target:4.50, kg:60}
+];
+// Game levels for the existing concentration thresholds.
+var FUELS=[
+  {min:0,   name:'レベル1'},
+  {min:1.0, name:'レベル2'},
+  {min:2.0, name:'レベル3'},
+  {min:3.0, name:'レベル4'},
+  {min:4.5, name:'レベル5'}
+];
+function fuelIdxFor(c){ var idx=0; for(var i=0;i<FUELS.length;i++){ if(c>=FUELS[i].min) idx=i; } return idx; }
+function fuelName(c){ return FUELS[fuelIdxFor(c)].name; }
+var FEED235=[0.21,0.24,0.28,0.32,0.36,0.40]; // exaggerated 235 share per stage (fixed counts, not Bernoulli)
+var STAGE_TIME=25;
+var N=72;
+// --- Predictable radial bands (anti-luck design) ---
+// Each particle has a fixed home radius: 235 homes sit center-side, 238 homes
+// outer-side, with only a narrow overlap. Radius springs back to home, so a
+// 238 never randomly dives to the center. The only inward 238 movement is the
+// telegraphed inflow wave (fixed schedule, ring + chevrons shown 1.2s ahead).
+// Spawns never pop in near the scoop: 238 re-enters at the outer edge (r=0.96),
+// 235 at the mid feed ring (r=0.52), both fading in for FADE_TIME with no
+// collection, at an angle kept away from the scoop, after a fixed delay —
+// a steady rhythm, so collect rate is supply-capped and seed variance is small.
+// Gas-like scatter (anti-spiral): home radii are stratified but assigned to
+// angular sectors in shuffled order, so radius and angle are uncorrelated —
+// assigning both monotonically by particle index drew a perfect spiral chain.
+// On top of that each particle breathes radially inside its band (reflected
+// at the band edges, so 238 still never crosses inward outside the wave) and
+// its angular speed wobbles per-particle with zero mean, so no chain or clump
+// can form or persist, while angular/radial density stays near-uniform.
+var H235_MIN=0.14, H235_MAX=0.52, H238_MIN=0.48, H238_MAX=0.92;
+var SPAWN_R_235=0.52, SPAWN_R_238=0.96;
+var RESPAWN_DELAY_235=0.95, DELAY235_STAGE_STEP=0.13, RESPAWN_DELAY_238=0.6;
+var FADE_TIME=1.2;
+var SPAWN_GRACE_238=0.35; // extra no-collect time after a 238 fade-in completes
+var SPRING_K_235=0.75, SPRING_K_238=0.7;
+var BREATHE_AMP_235=0.030, BREATHE_AMP_238=0.040; // radial breathing, reflected in-band
+var SPIN_WOBBLE=0.07; // per-particle angular-speed wobble (zero mean)
+// A 235 left uncollected slowly drifts outward after AGE_START and eventually
+// exits as tail loss — visible, gradual pressure to go get mid-radius 235s.
+var AGE_START=6, AGE_RATE=0.04;
+var WAVE_TIMES=[6,13,20], WAVE_TELEGRAPH=1.2, WAVE_RAMP=0.8, WAVE_HOLD=2.2, WAVE_SHIFT=0.08;
+function waveShiftAt(t){
+  for(var i=0;i<WAVE_TIMES.length;i++){
+    var dt=t-WAVE_TIMES[i];
+    if(dt<0) continue;
+    if(dt<WAVE_RAMP) return WAVE_SHIFT*(dt/WAVE_RAMP);
+    if(dt<WAVE_RAMP+WAVE_HOLD) return WAVE_SHIFT;
+    if(dt<WAVE_RAMP+WAVE_HOLD+WAVE_RAMP) return WAVE_SHIFT*(1-(dt-WAVE_RAMP-WAVE_HOLD)/WAVE_RAMP);
+  }
+  return 0;
+}
+function waveWarnAt(t){ // telegraph or active: 238 band is (about to be) shifted inward
+  for(var i=0;i<WAVE_TIMES.length;i++){
+    if(t>=WAVE_TIMES[i]-WAVE_TELEGRAPH && t<=WAVE_TIMES[i]+WAVE_RAMP+WAVE_HOLD) return true;
+  }
+  return false;
+}
+// Product concentration model: mass-weighted average of this stage's product stock.
+// The stock starts as STOCK0 kg of the previous stage's product (at stageStartConc);
+// each collected 235 joins as an enriched stream (SEP x feed conc), each collected
+// 238 as a depleted stream (DEP x feed conc). Because the formula is cumulative over
+// the whole stage, 238 mass scooped early permanently dilutes the stock — farming the
+// outer ring first and rushing the center later can no longer undo it.
+// DEP was lowered 0.3 -> 0.1: each kg of 238 now dilutes the stock 3x harder.
+// Mixing decay: feed at stageStartConc keeps flowing into the stock at MIX_RATE kg/s
+// (the S.mix term), so concentration drifts back toward the feed value unless the
+// player keeps collecting 235 — banking concentration early and waiting no longer works.
+var STOCK0=6, SEP=2.0, DEP=0.1;
+var MIX_RATE=0.4;
+function calcConc(){
+  var C0=S.stageStartConc;
+  var m235=S.n235*0.5, m238=S.n238*0.25;
+  return Math.min(4.98,(STOCK0*C0 + m235*C0*SEP + m238*C0*DEP + S.mix*C0)/(STOCK0+m235+m238+S.mix));
+}
+
+var S=null;
+function newGame(){
+  S={ state:'ready', stage:0, conc:0.711, stageStartConc:0.711,
+      stageKg:0, totalKg:0, tail:0, score:0, combo:0, maxCombo:0,
+      timeLeft:STAGE_TIME, stageT:0, cyl:0, particles:[], pops:[], fuelIdx:0,
+      n235:0, n238:0, tot235:0, tot238:0, mix:0, spawnSeq:0,
+      scoop:{x:0,y:-0.25}, scoopR:26, elapsed:0 };
+  setupParticles();
+}
+// Reflect x into [lo,hi] (triangle wave): breathing stays inside the band
+// without piling particles up on the band edges.
+function reflectBand(x, lo, hi){
+  var w=hi-lo, y=(x-lo)%(2*w);
+  if(y<0) y+=2*w;
+  return lo + (y<=w ? y : 2*w-y);
+}
+// Effective home radius right now: breathing inside the band, plus the 235
+// aging drift outward, minus the 238 inflow-wave shift. Outside the wave a
+// 238 home is therefore never below H238_MIN.
+function homeEff(p, shift){
+  if(p.is235){
+    var h=reflectBand(p.home + Math.sin(S.stageT*p.brFreq + p.brPhase)*BREATHE_AMP_235,
+                      H235_MIN, H235_MAX);
+    if(p.age>AGE_START) h += (p.age-AGE_START)*AGE_RATE; // slow outward escape
+    return h;
+  }
+  return reflectBand(p.home + Math.sin(S.stageT*p.brFreq + p.brPhase)*BREATHE_AMP_238,
+                     H238_MIN, H238_MAX) - shift;
+}
+// Fixed composition + stratified radii/angles: density is the same every run,
+// so clear/fail is decided by play, not by the seed. The stratified home
+// radii are dealt to angular sectors in shuffled order — dealing them in
+// index order correlated radius with angle and drew a spiral chain.
+function setupParticles(){
+  var n235=Math.round(FEED235[S.stage]*N), i;
+  S.particles=[];
+  function mkSpecies(is235, count){
+    var lo=is235?H235_MIN:H238_MIN, hi=is235?H235_MAX:H238_MAX, homes=[], k;
+    for(k=0;k<count;k++){
+      var frac = count<=1 ? 0.5 : k/(count-1);
+      homes.push(Math.min(hi, Math.max(lo, lo+frac*(hi-lo) + (Math.random()-0.5)*0.03)));
+    }
+    for(k=homes.length-1;k>0;k--){ // shuffle: decorrelate radius from angle
+      var j=Math.floor(Math.random()*(k+1)), tmp=homes[k];
+      homes[k]=homes[j]; homes[j]=tmp;
+    }
+    for(k=0;k<count;k++){
+      var p={ is235:is235, home:homes[k], r:homes[k],
+        a:((k+0.1+0.8*Math.random())/count)*Math.PI*2 + (is235?0:Math.PI/count),
+        brPhase:Math.random()*Math.PI*2, brFreq:0.30+Math.random()*0.25,
+        spinPhase:Math.random()*Math.PI*2, spinFreq:0.35+Math.random()*0.25,
+        state:'active', stateT:0, age:Math.random()*4, spawned:false };
+      p.r=homeEff(p,0);
+      S.particles.push(p);
+    }
+  }
+  mkSpecies(true,n235);
+  mkSpecies(false,N-n235);
+  for(i=S.particles.length-1;i>0;i--){ // shuffle update order only
+    var j=Math.floor(Math.random()*(i+1)), tmp=S.particles[i];
+    S.particles[i]=S.particles[j]; S.particles[j]=tmp;
+  }
+}
+function queueRespawn(p){ p.state='wait'; p.stateT=0; p.age=0; }
+function startFade(p){
+  p.state='fade'; p.stateT=0; p.spawned=true;
+  // Spawn ring with a little radial jitter so respawns don't line up on a
+  // perfect circle either (238 stays clear of the 0.985 tail-exit radius).
+  p.r = p.is235 ? SPAWN_R_235 + (Math.random()-0.5)*0.06
+                : SPAWN_R_238 + (Math.random()-0.5)*0.03;
+  // Golden-angle sequence plus jitter (even angular coverage, no pattern),
+  // rotated away from the scoop so a respawn can never appear on the player.
+  S.spawnSeq++;
+  var a=(S.spawnSeq*2.399963)%(Math.PI*2) + (Math.random()-0.5)*0.7;
+  var scoopA=Math.atan2(S.scoop.y,S.scoop.x);
+  var d=Math.abs(((a-scoopA)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
+  if(d < (p.is235?0.7:1.0)) a+=Math.PI;
+  p.a=a;
+}
+
+// ---- Input: relative stick ----
+var stick=null;
+function ptrPos(e){ var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+cv.addEventListener('pointerdown', function(e){
+  audio();
+  if(!S||S.state!=='play') return;
+  cv.setPointerCapture(e.pointerId);
+  var p=ptrPos(e);
+  stick={id:e.pointerId, ox:p.x, oy:p.y, dx:0, dy:0};
+});
+cv.addEventListener('pointermove', function(e){
+  if(!stick||e.pointerId!==stick.id) return;
+  var p=ptrPos(e);
+  stick.dx=p.x-stick.ox; stick.dy=p.y-stick.oy;
+});
+function endStick(e){ if(stick&&e.pointerId===stick.id) stick=null; }
+cv.addEventListener('pointerup',endStick);
+cv.addEventListener('pointercancel',endStick);
+var keys={};
+window.addEventListener('keydown',function(e){ keys[e.key]=true; });
+window.addEventListener('keyup',function(e){ keys[e.key]=false; });
+
+var widthRange=document.getElementById('widthRange'), widthVal=document.getElementById('widthVal');
+function updWidth(){
+  var v=+widthRange.value;
+  if(S) S.scoopR=v;
+  widthVal.textContent=(v<=20?'狭い ':v>=36?'広い ':'標準 ')+v;
+}
+widthRange.addEventListener('input',updWidth);
+document.getElementById('muteBtn').addEventListener('click',function(){
+  muted=!muted; this.textContent=muted?'×':'♪'; this.style.opacity=muted?0.5:1; if(!muted) audio();
+});
+
+// ---- HUD ----
+var el=function(id){return document.getElementById(id);};
+function concToX(c){ return (c/CONC_MAX*100); } // single scale used by fill, target, color
+function renderHUD(){
+  var st=STAGES[S.stage];
+  var remainKg=Math.max(0, st.kg - S.stageKg);
+  el('hudLine').innerHTML='段'+(S.stage+1)+'：目標 <b>'+st.target.toFixed(2)+'%</b> ・ 回収あと <b>'+remainKg.toFixed(1)+'kg</b> ・ あと <b>'+Math.ceil(S.timeLeft)+'秒</b>';
+  el('concVal').textContent=S.conc.toFixed(2)+'%';
+  el('fuelVal').textContent=fuelName(S.conc);
+  el('cnt235').textContent=S.n235;
+  el('cnt238').textContent=S.n238;
+  el('concVal').style.color = S.conc>=st.target ? '#1db954' : '';
+  el('scoreVal').textContent='SCORE '+S.score.toLocaleString();
+  el('comboVal').textContent='コンボ '+S.combo;
+  el('gaugeFill').style.width=concToX(S.conc)+'%';
+  el('gaugeTarget').style.left='calc('+concToX(st.target)+'% - 1px)';
+  el('prodVal').textContent=S.stageKg.toFixed(1)+' / '+st.kg+'kg';
+  el('prodFill').style.width=Math.min(100,S.stageKg/st.kg*100)+'%';
+  el('tailVal').textContent=Math.floor(S.tail)+'%';
+  el('tailFill').style.width=Math.min(100,S.tail)+'%';
+  el('cyl').textContent='ボンベ '+S.cyl+'本';
+  var dots=document.querySelectorAll('.stg');
+  dots.forEach(function(d,i){ d.classList.toggle('on', i<S.stage || (S.state==='win'&&i<=S.stage)); d.classList.toggle('cur', i===S.stage && S.state==='play'); });
+}
+
+// ---- Logic ----
+var toastTimer=null;
+function showToast(txt){
+  var t=el('toast'); t.textContent=txt; t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },2000);
+}
+function checkFuelTier(){
+  var idx=fuelIdxFor(S.conc);
+  if(idx===S.fuelIdx) return;
+  var up=idx>S.fuelIdx;
+  S.fuelIdx=idx;
+  S.pops.push({x:CX, y:CY-R*0.55, txt:(up?'レベルアップ！ ':'ゲーム内レベル：')+FUELS[idx].name, col:up?'#e8a100':'#5b8fd6', life:1.7, t:0});
+  if(up){ tone(880,0.16,'triangle',0.14); tone(1318,0.2,'sine',0.1,0.06); }
+}
+var rankingRun=null;
+function collect(p){
+  if(rankingRun) rankingRun.stages[S.stage].events+=p.is235?'a':'b';
+  var px=CX+Math.cos(p.a)*p.r*R, py=CY+Math.sin(p.a)*p.r*R;
+  if(p.is235){
+    S.n235++; S.tot235++;
+    S.stageKg+=0.5; S.totalKg+=0.5;
+    S.combo++; S.maxCombo=Math.max(S.maxCombo,S.combo);
+    var pts=100+S.combo*15;
+    S.score+=pts;
+    S.pops.push({x:px,y:py,txt:'+'+pts+'点',col:'#e8a100',life:0.9,t:0});
+    sndGood(S.combo);
+  }else{
+    S.n238++; S.tot238++;
+    S.stageKg+=0.25; S.totalKg+=0.25;
+    if(S.combo>=2) S.pops.push({x:px,y:py,txt:'薄まった…',col:'#5b8fd6',life:0.9,t:0});
+    else S.pops.push({x:px,y:py,txt:'238混入',col:'#5b8fd6',life:0.7,t:0});
+    S.combo=0; S.score+=10;
+    sndBad();
+  }
+  // Concentration is recomputed from the stage's cumulative 235/238 take,
+  // not incremented per scoop: early 238 stays in the stock all stage.
+  S.conc=calcConc();
+  checkFuelTier();
+  queueRespawn(p);
+}
+function tailExit(p){
+  if(p.is235){
+    S.tail+=6;
+    var px=CX+Math.cos(p.a)*R, py=CY+Math.sin(p.a)*R;
+    S.pops.push({x:px,y:py-6,txt:'235ロス!',col:'#ff5d73',life:0.9,t:0});
+    sndTail();
+  }
+  queueRespawn(p);
+}
+function stageClear(){
+  var st=STAGES[S.stage];
+  showToast('段'+(S.stage+1)+'クリア！ '+fuelName(S.conc));
+  var bonusSeconds=Math.round(S.timeLeft);
+  S.score+=1000 + bonusSeconds*20;
+  if(rankingRun) rankingRun.stages[S.stage].seconds=bonusSeconds;
+  S.cyl += 1 + Math.floor(st.kg/8);
+  S.tail=Math.max(0,S.tail-15);
+  sndStage();
+  var f=el('flash'); f.style.transition='none'; f.style.opacity=1;
+  setTimeout(function(){ f.style.transition='opacity .6s'; f.style.opacity=0; },60);
+  if(S.stage>=STAGES.length-1){ endGame(true); return; }
+  S.stage++;
+  if(rankingRun) rankingRun.stages.push({events:'',seconds:null});
+  S.stageStartConc=S.conc;
+  S.stageKg=0; S.timeLeft=STAGE_TIME; S.stageT=0; S.combo=0;
+  S.n235=0; S.n238=0; S.mix=0; // per-stage cumulative take resets; the stock's seed is the new stageStartConc
+  S.scoop.x=0; S.scoop.y=-0.25; // predictable restart position, away from the 238 band
+  setupParticles();
+}
+function endGame(win){
+  S.state=win?'win':'over';
+  if(!win) sndFail();
+  el('resTitle').textContent=win?'全6段クリア！ 目標4.5%に到達':'濃縮ストップ';
+  el('resSub').textContent=win?'ウラン235の割合 0.711%からスタート':'段'+(S.stage+1)+'で止まりました';
+  el('rConc').textContent=S.conc.toFixed(2)+'%';
+  el('rFuel').textContent=fuelName(S.conc);
+  el('rProd').textContent=S.totalKg.toFixed(1)+'kg';
+  el('rTail').textContent=Math.floor(S.tail)+'%';
+  el('rCombo').textContent=S.maxCombo;
+  el('rScore').textContent=S.score.toLocaleString();
+  el('rStage').textContent=(win?6:S.stage+1)+' / 6';
+  el('rCounts').textContent='235 ×'+S.tot235+' ・ 238 ×'+S.tot238;
+  var st=STAGES[S.stage], msg='';
+  if(win) msg='不足なし。カスケード完走！';
+  else if(S.tail>=100) msg='敗因：回収ロスが上限に到達（235を外へ流しすぎ）';
+  else{
+    // Show only the items actually short of the goal: an achieved item must not
+    // render as "あと 0.00%" / "あと 0.0kg". Use the formatted value as the test
+    // so a sub-display-precision deficit (e.g. 0.004%) is also suppressed.
+    var dc=st.target-S.conc, dk=st.kg-S.stageKg, parts=[];
+    if(dc>0 && dc.toFixed(2)!=='0.00') parts.push('あと '+dc.toFixed(2)+'%');
+    if(dk>0 && dk.toFixed(1)!=='0.0') parts.push('あと '+dk.toFixed(1)+'kg');
+    msg=parts.length
+      ? '敗因：時間切れ ／ '+parts.join(' ・ ')+' 足りませんでした'
+      : '敗因：時間切れ（目標はほぼ達成でした）';
+  }
+  el('rShort').textContent=msg;
+  el('resultRanking').toggleAttribute('data-register',Boolean(rankingRun && S.score>0));
+  if(rankingRun) window.dispatchEvent(new CustomEvent('jnsnet:enrichment-result',{detail:rankingRun}));
+  el('resultOv').classList.remove('hidden');
+}
+
+var lastT=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!S) return;
+  var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
+  if(S.state==='play'){
+    S.elapsed+=dt; S.timeLeft-=dt; S.stageT+=dt;
+    // mixing decay: feed inflow accumulates every frame, pulling conc toward stageStartConc
+    S.mix += MIX_RATE*dt;
+    S.conc=calcConc();
+    checkFuelTier();
+    // scoop movement (relative stick: offset from press origin)
+    var vx=0, vy=0;
+    if(stick){ vx=stick.dx*3.2; vy=stick.dy*3.2; }
+    var sp=260*dt/R;
+    if(keys['ArrowLeft']) vx=-260; if(keys['ArrowRight']) vx=260;
+    if(keys['ArrowUp']) vy=-260; if(keys['ArrowDown']) vy=260;
+    if(vx||vy){
+      S.scoop.x += vx*dt/R*2.2; S.scoop.y += vy*dt/R*2.2;
+      var d=Math.hypot(S.scoop.x,S.scoop.y), maxD=1-(S.scoopR+4)/R;
+      if(d>maxD){ S.scoop.x*=maxD/d; S.scoop.y*=maxD/d; }
+    }
+    var omega=0.55 + S.stage*0.13; // rad/s, faster each stage
+    var shift=waveShiftAt(S.stageT);
+    var sx=CX+S.scoop.x*R, sy=CY+S.scoop.y*R;
+    for(var i=0;i<S.particles.length;i++){
+      var p=S.particles[i];
+      if(p.state==='wait'){
+        p.stateT+=dt;
+        var delay=p.is235 ? Math.max(0.5, RESPAWN_DELAY_235 - S.stage*DELAY235_STAGE_STEP)
+                          : RESPAWN_DELAY_238;
+        if(p.stateT>=delay) startFade(p);
+        continue;
+      }
+      // Differential rotation (inner faster) x per-particle zero-mean wobble:
+      // neighbours continually drift in/out of alignment, so no chain persists,
+      // but mean angular speed is unchanged and density stays uniform.
+      p.a += omega*(1.15-p.r*0.5)
+           * (1 + SPIN_WOBBLE*Math.sin(S.stageT*p.spinFreq + p.spinPhase))*dt;
+      if(p.state==='fade'){ // visible fade-in at the spawn ring, not collectable yet
+        p.stateT+=dt;
+        if(p.stateT>=FADE_TIME){ p.state='active'; p.stateT=0; }
+        continue;
+      }
+      p.age+=dt;
+      // Breathing home inside the band; only the telegraphed wave (shift)
+      // moves a 238 home inward of H238_MIN.
+      p.r += (homeEff(p,shift)-p.r)*Math.min(1,(p.is235?SPRING_K_235:SPRING_K_238)*dt);
+      if(p.r<0.05) p.r=0.05;
+      if(p.r>=0.985){ tailExit(p); continue; }
+      var px=CX+Math.cos(p.a)*p.r*R, py=CY+Math.sin(p.a)*p.r*R;
+      var dd=Math.hypot(px-sx,py-sy);
+      // A freshly spawned 238 also gets a short post-fade grace, so it can
+      // never be scooped in the same instant it becomes solid.
+      if(dd < S.scoopR && (p.is235 || p.age>=SPAWN_GRACE_238)) collect(p);
+    }
+    // stage clear check
+    var st=STAGES[S.stage];
+    if(S.conc>=st.target && S.stageKg>=st.kg){ stageClear(); }
+    else if(S.tail>=100){ S.tail=100; endGame(false); }
+    else if(S.timeLeft<=0){ S.timeLeft=0; endGame(false); }
+    for(var j=S.pops.length-1;j>=0;j--){ var q=S.pops[j]; q.t+=dt; q.y-=28*dt; if(q.t>q.life) S.pops.splice(j,1); }
+    renderHUD();
+  }
+  draw();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // rotor
+  var g=ctx.createRadialGradient(CX,CY,R*0.05,CX,CY,R);
+  var dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+  g.addColorStop(0, dark?'#20365e':'#eaf4fd'); g.addColorStop(0.55, dark?'#16294a':'#cfe4f7'); g.addColorStop(1, dark?'#0f1e38':'#a9c8e8');
+  ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+  ctx.lineWidth=5; ctx.strokeStyle=dark?'#3f6296':'#5b84b5'; ctx.stroke();
+  // guide rings
+  ctx.lineWidth=1; ctx.strokeStyle=dark?'rgba(255,255,255,.14)':'rgba(20,50,90,.15)';
+  [0.33,0.66].forEach(function(rr){ ctx.beginPath(); ctx.arc(CX,CY,R*rr,0,Math.PI*2); ctx.stroke(); });
+  // center zone label
+  ctx.fillStyle=dark?'rgba(255,255,255,.45)':'rgba(20,50,90,.5)';
+  ctx.font='700 10px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('中心：235寄り', CX, CY-R*0.86);
+  // tail outlet (top outer)
+  ctx.save(); ctx.translate(CX, CY-R); ctx.fillStyle='#ff5d73';
+  ctx.fillRect(-16,-2,32,10);
+  ctx.fillStyle='#fff'; ctx.font='800 8px sans-serif'; ctx.fillText('排出',0,6);
+  ctx.restore();
+  ctx.fillStyle='#ff5d73'; ctx.font='700 9px sans-serif'; ctx.fillText('外周：238寄り→テール', CX, CY+R-16);
+  if(!S) return;
+  // 238 inflow wave telegraph: pulsing ring + inward chevrons at the 238 band's
+  // inner edge, shown before/during the shift so retreating is a readable choice.
+  if(S.state==='play' && waveWarnAt(S.stageT)){
+    var shiftNow=waveShiftAt(S.stageT);
+    var ringR=R*(H238_MIN-shiftNow);
+    var pulse=0.55+0.45*Math.sin(S.stageT*10);
+    ctx.save();
+    ctx.globalAlpha=0.35+0.4*pulse;
+    ctx.lineWidth=2.5; ctx.strokeStyle='#5b8fd6';
+    ctx.setLineDash([7,6]);
+    ctx.beginPath(); ctx.arc(CX,CY,ringR,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#5b8fd6';
+    for(var ci=0;ci<8;ci++){
+      var ca=ci/8*Math.PI*2 + S.stageT*0.4;
+      var cxp=CX+Math.cos(ca)*(ringR+13), cyp=CY+Math.sin(ca)*(ringR+13);
+      ctx.save(); ctx.translate(cxp,cyp); ctx.rotate(ca+Math.PI); // point inward
+      ctx.beginPath(); ctx.moveTo(6,0); ctx.lineTo(-4,-5); ctx.lineTo(-4,5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  // particles
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(var i=0;i<S.particles.length;i++){
+    var p=S.particles[i];
+    if(p.state==='wait') continue; // not yet re-entered
+    var px=CX+Math.cos(p.a)*p.r*R, py=CY+Math.sin(p.a)*p.r*R;
+    var alpha = p.state==='fade' ? 0.15+0.85*(p.stateT/FADE_TIME) : 1;
+    ctx.globalAlpha=alpha;
+    ctx.beginPath(); ctx.arc(px,py,11,0,Math.PI*2);
+    ctx.fillStyle=p.is235?'#ffd23f':'#7fb3e8'; ctx.fill();
+    // escaping 235 (drifting out toward tail) gets a pulsing warning outline
+    if(p.is235 && p.state==='active' && p.r>0.62){
+      ctx.lineWidth=2.5;
+      ctx.strokeStyle='rgba(255,93,115,'+(0.55+0.45*Math.sin(S.stageT*8))+')';
+    }else{
+      ctx.lineWidth=1.5; ctx.strokeStyle=p.is235?'#b8860b':'#3a6ea8';
+    }
+    ctx.stroke();
+    if(p.state==='fade' || (!p.is235 && p.spawned && p.age<SPAWN_GRACE_238)){
+      // spawn ring marker while not yet collectable (fade-in + 238 grace)
+      ctx.beginPath(); ctx.arc(px,py,15,0,Math.PI*2);
+      ctx.lineWidth=1.5; ctx.strokeStyle=p.is235?'#e8a100':'#5b8fd6'; ctx.stroke();
+    }
+    ctx.fillStyle=p.is235?'#4a3500':'#0d2c4d';
+    ctx.font='800 8px sans-serif';
+    ctx.fillText(p.is235?'235':'238', px, py+0.5);
+    ctx.globalAlpha=1;
+  }
+  // scoop
+  var sx=CX+S.scoop.x*R, sy=CY+S.scoop.y*R;
+  ctx.beginPath(); ctx.arc(sx,sy,S.scoopR,0,Math.PI*2);
+  ctx.fillStyle='rgba(62,230,196,.20)'; ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle='#12b886'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(sx,sy,3,0,Math.PI*2); ctx.fillStyle='#12b886'; ctx.fill();
+  ctx.fillStyle=dark?'#bff5e8':'#0a6b52'; ctx.font='800 9px sans-serif';
+  ctx.fillText('取り出し口', sx, sy - S.scoopR - 8);
+  // stick indicator
+  if(stick){
+    ctx.beginPath(); ctx.arc(stick.ox,stick.oy,30,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(stick.ox+Math.max(-30,Math.min(30,stick.dx)), stick.oy+Math.max(-30,Math.min(30,stick.dy)),12,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,.75)'; ctx.fill();
+  }
+  // pops
+  for(var j=0;j<S.pops.length;j++){
+    var q=S.pops[j];
+    ctx.globalAlpha=Math.max(0,1-q.t/q.life);
+    ctx.fillStyle=q.col; ctx.font='900 13px sans-serif';
+    ctx.fillText(q.txt, q.x, q.y-14);
+    ctx.globalAlpha=1;
+  }
+  ctx.textBaseline='alphabetic';
+}
+
+function start(){
+  audio(); newGame(); updWidth();
+  rankingRun=window.crypto?.randomUUID ? {id:window.crypto.randomUUID(),version:1,stages:[{events:'',seconds:null}]} : null;
+  S.state='play';
+  el('startOv').classList.add('hidden');
+  el('resultOv').classList.add('hidden');
+  renderHUD();
+}
+el('startBtn').addEventListener('click',start);
+el('retryBtn').addEventListener('click',start);
+el('shareBtn').addEventListener('click',function(){
+  if(!S) return;
+  var win = S.state==='win';
+  var stageReached = win ? 6 : S.stage+1;
+  var text =
+    '『濃縮カスケード！ 0.711%から』で遊んだ！\n' +
+    'スコア ' + S.score.toLocaleString() + '点\n' +
+    '到達した濃縮度 ' + S.conc.toFixed(2) + '%\n' +
+    '到達段 ' + stageReached + ' / 6' + (win ? ' 全段クリア！' : '') + '\n' +
+    'ゲーム内回収量 ' + S.totalKg.toFixed(1) + 'kg ・ 最大コンボ ' + S.maxCombo + ' ・ 回収ロス ' + Math.floor(S.tail) + '%\n' +
+    '#濃縮カスケード\nhttps://jns-network.github.io/games/enrichment-cascade/play.html';
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+});
+
+resize(); newGame(); updWidth(); renderHUD();
+requestAnimationFrame(function(ts){ lastT=ts; requestAnimationFrame(loop); });
+setTimeout(resize,50);
+})();
+</script>
+</body>
+</html>
