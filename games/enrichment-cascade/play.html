@@ -108,6 +108,7 @@ input[type=range]{flex:1; height:44px; accent-color:var(--good);}
   #controls{grid-row:2;grid-column:1;flex-wrap:wrap;}
 }
 </style>
+<script src="../../script.js" defer></script>
 </head>
 <body>
 <div id="flash"></div>
@@ -540,6 +541,8 @@ function endGame(win){
   el('resultRanking').toggleAttribute('data-register',Boolean(rankingRun && S.score>0));
   if(rankingRun) window.dispatchEvent(new CustomEvent('jnsnet:enrichment-result',{detail:rankingRun}));
   el('resultOv').classList.remove('hidden');
+  window.trackJnsGameEvent?.('game_end');
+  if(win) window.trackJnsGameEvent?.('game_clear');
 }
 
 var lastT=0;
@@ -714,11 +717,13 @@ function start(){
   el('startOv').classList.add('hidden');
   el('resultOv').classList.add('hidden');
   renderHUD();
+  window.trackJnsGameEvent?.('game_start');
 }
 el('startBtn').addEventListener('click',start);
 el('retryBtn').addEventListener('click',start);
 el('shareBtn').addEventListener('click',function(){
   if(!S) return;
+  window.trackJnsGameEvent?.('game_share_click');
   var win = S.state==='win';
   var stageReached = win ? 6 : S.stage+1;
   var text =

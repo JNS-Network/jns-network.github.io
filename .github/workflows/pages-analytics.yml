@@ -1,0 +1,61 @@
+name: Pages analytics build
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-analytics-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline analytics checks
+        run: |
+          python3 tools/test-analytics.py
+          node --check script.js
+          node tools/test-analytics-runtime.mjs
+      - name: Check source coverage while branch publishing is active
+        if: vars.JNS_PAGES_ANALYTICS_ENABLED != 'true'
+        run: python3 tools/prepare-analytics.py . --check
+      - name: Prepare tracked public files
+        run: |
+          mkdir -p "$RUNNER_TEMP/jns-site"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/jns-site"
+          # This repo is the public distribution only; don't serve build/test files.
+          rm -rf "$RUNNER_TEMP/jns-site/.github" "$RUNNER_TEMP/jns-site/tools"
+          python3 tools/prepare-analytics.py "$RUNNER_TEMP/jns-site"
+          python3 tools/prepare-analytics.py "$RUNNER_TEMP/jns-site" --check
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.JNS_PAGES_ANALYTICS_ENABLED == 'true'
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.JNS_PAGES_ANALYTICS_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/jns-site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.JNS_PAGES_ANALYTICS_ENABLED == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

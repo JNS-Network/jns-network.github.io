@@ -73,8 +73,10 @@ function isValidGoogleFormsUrl(value) {
   }
   window.gtag = gtag;
 
+  const gameId = window.location.pathname.match(/^\/games\/([a-z0-9-]+)\//)?.[1];
   gtag("js", new Date());
   gtag("config", measurementId, {
+    ...(gameId ? { game_id: gameId } : {}),
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
@@ -87,7 +89,6 @@ function isValidGoogleFormsUrl(value) {
   const notice = document.querySelector("[data-analytics-notice]");
   if (notice) notice.hidden = false;
 
-  const gameId = window.location.pathname.match(/^\/games\/([a-z0-9-]+)\//)?.[1];
   const gameEvents = new Set([
     "game_start",
     "game_end",

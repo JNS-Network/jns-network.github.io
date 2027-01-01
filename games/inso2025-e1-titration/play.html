@@ -148,6 +148,7 @@
 </style>
 <link rel="stylesheet" href="../shared/titration-rankings.css">
 <script src="../shared/titration-rankings.js" defer></script>
+  <script src="../../script.js" defer></script>
 </head>
 <body>
 <div id="app">
@@ -381,7 +382,7 @@
       <div class="btnRow">
         <button class="bigBtn" id="replayBtn">もう一度</button>
         <button class="ghostBtn" type="button" data-titration-ranking data-register>ランキング</button>
-        <a class="ghostBtn" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 で共有</a>
+        <a class="ghostBtn" id="shareBtn" data-game-share href="#" target="_blank" rel="noopener">𝕏 で共有</a>
       </div>
       <nav class="linkRow" aria-label="関連リンク">
         <a id="linkExplain" href="#">解説ページ</a>
@@ -541,6 +542,7 @@
   }
   function startGame() {
     ensureAudio();
+    window.trackJnsGameEvent?.("game_start");
     state.idx = 0; state.measured = []; state.cal = null; state.est = [];
     [els.startOv, els.measOv, els.calOv, els.d50Ov, els.finalOv,
       $("sampleOverlay"), $("concentrationOverlay")].forEach(function (o) { o.classList.remove("show"); });
@@ -821,6 +823,8 @@
     });
     $("shareBtn").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(buildShareText());
     els.finalOv.classList.add("show");
+    window.trackJnsGameEvent?.("game_end");
+    window.trackJnsGameEvent?.("game_clear");
     [523, 659, 784, 1046].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.2, i * 0.13); });
   }
 
